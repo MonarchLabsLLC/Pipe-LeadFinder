@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 // Shared mocks
 // ---------------------------------------------------------------------------
 const db = vi.hoisted(() => ({
-  jobRun: { findUnique: vi.fn() },
+  jobRun: { findUnique: vi.fn(), update: vi.fn() },
   searchHistory: { findUnique: vi.fn(), update: vi.fn() },
   user: { findUnique: vi.fn() },
   pendingCreditCharge: { upsert: vi.fn() },
@@ -54,10 +54,12 @@ const payload = {
 
 beforeEach(() => {
   for (const fn of [
-    db.jobRun.findUnique, db.searchHistory.findUnique, db.searchHistory.update,
+    db.jobRun.findUnique, db.jobRun.update, db.searchHistory.findUnique, db.searchHistory.update,
     calls.executeSearch, calls.persist, calls.deduct, calls.markFailed, calls.progress,
   ]) fn.mockReset()
   db.jobRun.findUnique.mockResolvedValue({ id: "job1", payload })
+  db.jobRun.update.mockResolvedValue({})
+  db.user.findUnique.mockResolvedValue({ apifyLeadSource: true, firecrawlLeadSource: false })
   calls.progress.mockResolvedValue(undefined)
   db.searchHistory.update.mockResolvedValue({})
 })

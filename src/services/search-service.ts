@@ -5,6 +5,10 @@ import {
   findWebsiteEmails,
   normalizeWebsiteUrl,
 } from "@/lib/website-email-discovery"
+import {
+  applyFirecrawlResearch,
+  productionResearchDeps,
+} from "@/services/firecrawl-research"
 import { readLimitedText, safeFetch } from "@/lib/safe-url"
 
 // Map search type to Apify actor ID from env vars
@@ -1068,6 +1072,8 @@ export async function executeSearch(
   runOptions: {
     existingRunId?: string | null
     onRunStarted?: (runId: string) => Promise<void>
+    /** When on, Firecrawl fills gaps after Apify. It does not replace the search. */
+    firecrawl?: boolean
   } = {}
 ) {
   assertSearchConfigured(type, params)
@@ -1075,7 +1081,28 @@ export async function executeSearch(
 
   if (type === "DOMAIN") {
     const results = await executeDomainPeopleSearch(params, limit)
-    if (results.length > 0) return dedupeResults(results).slice(0, limit)
+    if (results.length > 0) {
+      const researched = runOptions.firecrawl
+        ? await applyFirecrawlResearch(results, productionResearchDeps())
+        : results
+      return dedupeResults(researched).slice(0, limit)
+    }
+
+    if (runOptions.firecrawl) {
+      const researched = await applyFirecrawlResearch(
+        [{ companyWebsite: params.domain ?? params.companyNameOrWebsite, companyName: params.companyNameOrWebsite }],
+        productionResearchDeps()
+      )
+      return dedupeResults(
+        researched.filter((lead) => {
+          const raw = lead.rawData
+          const findings = raw && typeof raw === "object" && !Array.isArray(raw)
+            && Array.isArray((raw as { firecrawlFindings?: unknown }).firecrawlFindings)
+            && ((raw as { firecrawlFindings: unknown[] }).firecrawlFindings.length > 0)
+          return Boolean(lead.email || findings)
+        })
+      ).slice(0, limit)
+    }
 
     return dedupeResults(await fallbackDomainContacts(params, limit)).slice(0, limit)
   }
@@ -1111,7 +1138,10 @@ export async function executeSearch(
       .listItems({ limit })
 
     const results = normalizeResults(type, items as Record<string, unknown>[])
-    return dedupeResults(await enrichWebsiteEmails(type, results)).slice(0, limit)
+    const researched = runOptions.firecrawl && type !== "INFLUENCER"
+      ? await applyFirecrawlResearch(results, productionResearchDeps())
+      : await enrichWebsiteEmails(type, results)
+    return dedupeResults(researched).slice(0, limit)
   } catch (error) {
     throw error
   }

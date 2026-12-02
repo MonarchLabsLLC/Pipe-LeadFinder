@@ -14,6 +14,8 @@ import {
 } from "@/services/search-persistence"
 import { deductCredits } from "@/lib/credit-guard"
 import { ensureCreditsAvailable } from "@/services/credits-service"
+import { LEAD_SOURCE_CREDITS, LeadSourceError, sumFirecrawlCharges, type FirecrawlChargeCounts } from "@/lib/lead-sources"
+import { getLeadSources } from "@/services/lead-source-service"
 import {
   requireApprovedJob,
   chargeApprovedJob,
@@ -28,6 +30,11 @@ const searchJobPayloadSchema = z.object({
   searchParams: z.record(z.string(), z.unknown()),
   duplicatePolicy: z.enum(["ONLY_NEW", "ADD_EXISTING", "RETURN_ALL"]),
   focusedAgentApprovalId: z.string().uuid().optional(),
+  firecrawlCharges: z.object({
+    websiteEmail: z.number().int().nonnegative(),
+    findings: z.number().int().nonnegative(),
+    workEmail: z.number().int().nonnegative(),
+  }).optional(),
 })
 
 export type SearchJobPayload = z.infer<typeof searchJobPayloadSchema>
@@ -53,6 +60,25 @@ function billableCount(
   return leads.length
 }
 
+const APIFY_REQUIRED = "People, local, company, domain, and influencer search use Apify. Turn Apify on under Lead sources."
+
+async function chargeFirecrawl(
+  userId: string,
+  email: string | null | undefined,
+  counts: FirecrawlChargeCounts,
+  meta: { listId: string; searchId: string; jobRunId: string; searchType: string }
+) {
+  const charges = [
+    ["firecrawl:website-email", counts.websiteEmail],
+    ["firecrawl:findings", counts.findings],
+    ["firecrawl:work-email", counts.workEmail],
+  ] as const
+  for (const [action, count] of charges) {
+    if (count <= 0) continue
+    await deductCredits(userId, action, count, meta, email)
+  }
+}
+
 export async function enqueueSearchJob(input: {
   userId: string
   userEmail?: string | null
@@ -64,6 +90,8 @@ export async function enqueueSearchJob(input: {
   focusedAgentApprovalId?: string
 }) {
   assertSearchConfigured(input.searchType, input.searchParams)
+  const sources = await getLeadSources(input.userId)
+  if (!sources.apify) throw new LeadSourceError(APIFY_REQUIRED)
   if (input.idempotencyKey) {
     const existing = await prisma.jobRun.findUnique({
       where: {
@@ -180,10 +208,18 @@ export async function processSearchJob(jobRunId: string) {
     let resultCount = searchRecord?.resultCount ?? 0
     let charged = searchRecord?.billableCount ?? 0
     if (!resumeCharge) {
+      const sources = approval
+        ? { apify: true, firecrawl: false }
+        : await getLeadSources(payload.userId)
+      if (!sources.apify) {
+        await markSearchFailed(payload.searchId)
+        throw new LeadSourceError(APIFY_REQUIRED)
+      }
       const results = await executeSearch(
         payload.searchType,
         payload.searchParams,
         {
+          firecrawl: sources.firecrawl,
           existingRunId: searchRecord?.apifyRunId,
           onRunStarted: async (apifyRunId) => {
             await prisma.searchHistory.update({
@@ -226,6 +262,29 @@ export async function processSearchJob(jobRunId: string) {
       providerResultCount = results.length
       resultCount = leads.length
       charged = billableCount(payload.searchType, leads)
+      const chargedAfter = Date.now() - 10 * 60 * 1000
+      const firecrawlCharges = sumFirecrawlCharges(
+        leads.filter((lead) => {
+          const created = new Date(lead.createdAt).getTime()
+          return Number.isFinite(created) && created >= chargedAfter
+        })
+      )
+      payload.firecrawlCharges = firecrawlCharges
+      await prisma.jobRun.update({
+        where: { id: jobRunId },
+        data: {
+          payload: JSON.parse(JSON.stringify({ ...payload, firecrawlCharges })),
+        },
+      })
+      await prisma.searchHistory.update({
+        where: { id: payload.searchId },
+        data: {
+          firecrawlCredits:
+            firecrawlCharges.websiteEmail * LEAD_SOURCE_CREDITS.firecrawlWebsiteEmail +
+            firecrawlCharges.findings * LEAD_SOURCE_CREDITS.firecrawlFindings +
+            firecrawlCharges.workEmail * LEAD_SOURCE_CREDITS.firecrawlWorkEmail,
+        },
+      })
     }
 
     await updateJobProgress(jobRunId, {
@@ -252,6 +311,19 @@ export async function processSearchJob(jobRunId: string) {
         },
         payload.userEmail
       )
+    if (payload.firecrawlCharges) {
+      await chargeFirecrawl(
+        payload.userId,
+        payload.userEmail,
+        payload.firecrawlCharges,
+        {
+          listId: payload.listId,
+          searchType: payload.searchType,
+          searchId: payload.searchId,
+          jobRunId,
+        }
+      )
+    }
 
     await updateJobProgress(jobRunId, {
       stage: "Completed",

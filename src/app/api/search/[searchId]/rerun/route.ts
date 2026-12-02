@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import { enqueueSearchJob } from "@/services/search-job"
+import { LeadSourceError } from "@/lib/lead-sources"
 import { guardCredits } from "@/lib/credit-guard"
 import {
   companySearchSchema,
@@ -51,15 +52,23 @@ export async function POST(
 
   const { listId: _storedListId, duplicatePolicy, ...searchParams } = parsed.data
   void _storedListId
-  const queued = await enqueueSearchJob({
-    userId: session.user.id,
-    userEmail: session.user.email,
-    searchType: prior.searchType,
-    listId: prior.list.id,
-    searchParams,
-    duplicatePolicy,
-    idempotencyKey: request.headers.get("Idempotency-Key"),
-  })
+  let queued: Awaited<ReturnType<typeof enqueueSearchJob>>
+  try {
+    queued = await enqueueSearchJob({
+      userId: session.user.id,
+      userEmail: session.user.email,
+      searchType: prior.searchType,
+      listId: prior.list.id,
+      searchParams,
+      duplicatePolicy,
+      idempotencyKey: request.headers.get("Idempotency-Key"),
+    })
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Failed to queue search" },
+      { status: error instanceof LeadSourceError ? 400 : 500 }
+    )
+  }
 
   return NextResponse.json(
     {

@@ -2,6 +2,9 @@ import { enrichApifyClient } from "@/lib/apify"
 import { prisma } from "@/lib/prisma"
 import { extractPrimaryEmail } from "@/lib/contact-info"
 import { findWebsiteEmails } from "@/lib/website-email-discovery"
+import { LeadSourceError } from "@/lib/lead-sources"
+import { getLeadSources } from "@/services/lead-source-service"
+import { applyFirecrawlResearch, productionResearchDeps } from "@/services/firecrawl-research"
 import type { Lead } from "@/generated/prisma/client"
 
 // Optional approval guard keeps the ordinary product API compatible while making
@@ -121,9 +124,11 @@ export async function enrichEmail(leadId: string, guard?: EnrichmentGuard) {
     return lead
   }
 
-  const inputs = buildEmailActorInputs(lead)
+  const sources = await getLeadSources(lead.userId)
+  const inputs = sources.apify ? buildEmailActorInputs(lead) : []
   let email: string | null = null
   let emailStatus: "FOUND" | "NOT_FOUND" | "POTENTIAL" = "NOT_FOUND"
+  let researchedRaw: Record<string, unknown> | null = null
 
   if (inputs.length) {
     try {
@@ -146,12 +151,36 @@ export async function enrichEmail(leadId: string, guard?: EnrichmentGuard) {
     }
   }
 
-  if (!email) {
+  if (!email && sources.firecrawl) {
+    const [researched] = await applyFirecrawlResearch(
+      [lead as unknown as Record<string, unknown>],
+      productionResearchDeps()
+    )
+    const found = typeof researched?.email === "string" ? researched.email : null
+    if (found) {
+      email = found
+      const raw = researched?.rawData
+      const viaProvider = Boolean(
+        raw && typeof raw === "object" && "workEmailSource" in raw
+      )
+      emailStatus = viaProvider ? "FOUND" : "POTENTIAL"
+    }
+    if (researched?.rawData && typeof researched.rawData === "object") {
+      const rest = { ...(researched.rawData as Record<string, unknown>) }
+      delete rest.firecrawlCharges
+      delete rest.firecrawlCredits
+      if (Object.keys(rest).length) researchedRaw = rest
+    }
+  } else if (!email) {
     const websiteEmails = await findWebsiteEmails(lead.companyWebsite, 1)
     if (websiteEmails[0]) {
       email = websiteEmails[0]
       emailStatus = "POTENTIAL"
     }
+  }
+
+  if (!sources.apify && !sources.firecrawl) {
+    throw new LeadSourceError("Turn a lead source on to look up an email.")
   }
 
   await guard?.beforePersist()
@@ -160,6 +189,7 @@ export async function enrichEmail(leadId: string, guard?: EnrichmentGuard) {
     data: {
       email: email ?? lead.email,
       emailStatus: email || !lead.email ? emailStatus : lead.emailStatus,
+      ...(researchedRaw ? { rawData: researchedRaw as object } : {}),
     },
   })
 
@@ -176,6 +206,11 @@ export async function enrichPhone(leadId: string, guard?: EnrichmentGuard) {
   })
   if (!lead) throw new Error(`Lead not found: ${leadId}`)
   if (lead.phone && lead.phoneStatus === "FOUND") return lead
+
+  const sources = await getLeadSources(lead.userId)
+  if (!sources.apify) {
+    throw new LeadSourceError("Phone lookup uses Apify. Turn Apify on under Lead sources.")
+  }
 
   const actorId = getPhoneActorId()
   const input = buildPhoneActorInput(lead)

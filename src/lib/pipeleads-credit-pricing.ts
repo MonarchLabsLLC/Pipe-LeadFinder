@@ -12,6 +12,9 @@ export const CREDIT_COSTS = {
   "search:influencer": 25, // per profile
   "enrich:email": 25, // per lead
   "enrich:phone": 25, // per lead
+  "firecrawl:website-email": 10, // only when a new email is kept
+  "firecrawl:findings": 30, // per company with new facts
+  "firecrawl:work-email": 25, // only when a new work email is kept
 } as const
 
 export const PIPELEADS_PRICING_MODELS = {
@@ -22,6 +25,9 @@ export const PIPELEADS_PRICING_MODELS = {
   "search:influencer": "pipeleads.search.influencer",
   "enrich:email": "pipeleads.enrich.email",
   "enrich:phone": "pipeleads.enrich.phone",
+  "firecrawl:website-email": "pipeleads.firecrawl.website-email",
+  "firecrawl:findings": "pipeleads.firecrawl.findings",
+  "firecrawl:work-email": "pipeleads.firecrawl.work-email",
 } as const
 
 export type PipeLeadsCreditAction = keyof typeof CREDIT_COSTS

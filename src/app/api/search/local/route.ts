@@ -5,6 +5,7 @@ import { ensureUser } from "@/lib/ensure-user"
 import { assertSearchConfigured } from "@/services/search-service"
 import { localSearchSchema } from "@/lib/validators/search"
 import { guardCredits } from "@/lib/credit-guard"
+import { LeadSourceError } from "@/lib/lead-sources"
 import { validateSearchTarget } from "@/lib/search-target"
 import { enqueueSearchJob } from "@/services/search-job"
 
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Failed to queue search" },
-      { status: 500 }
+      { status: error instanceof LeadSourceError ? 400 : 500 }
     )
   }
 }

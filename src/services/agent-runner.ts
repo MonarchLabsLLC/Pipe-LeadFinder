@@ -11,6 +11,8 @@ import {
   type CreditAction,
 } from "@/services/credits-service"
 import { deductCredits } from "@/lib/credit-guard"
+import { LeadSourceError, sumFirecrawlCharges } from "@/lib/lead-sources"
+import { getLeadSources } from "@/services/lead-source-service"
 import { CREDIT_COSTS } from "@/lib/pipeleads-credit-pricing"
 import { reportAgentSearchCompleted } from "@/server/plugins/job-events"
 import {
@@ -323,7 +325,11 @@ export async function runAgent(
       data: { status: "RUNNING" },
     })
 
-    const results = await executeSearch(searchType, searchParams)
+    const sources = await getLeadSources(user.id)
+    if (!sources.apify) {
+      throw new LeadSourceError("This saved search uses Apify. Turn Apify on under Lead sources.")
+    }
+    const results = await executeSearch(searchType, searchParams, { firecrawl: sources.firecrawl })
     const leads = await persistSearchResults({
       searchId: searchHistory.id,
       userId: user.id,
@@ -341,6 +347,20 @@ export async function runAgent(
       { listId, searchType },
       user.email
     )
+    const chargedAfter = Date.now() - 10 * 60 * 1000
+    const firecrawlCharges = sumFirecrawlCharges(
+      leads.filter((lead) => new Date(lead.createdAt).getTime() >= chargedAfter)
+    )
+    const firecrawlMeta = { listId, searchType }
+    if (firecrawlCharges.websiteEmail) {
+      await deductCredits(user.id, "firecrawl:website-email", firecrawlCharges.websiteEmail, firecrawlMeta, user.email)
+    }
+    if (firecrawlCharges.findings) {
+      await deductCredits(user.id, "firecrawl:findings", firecrawlCharges.findings, firecrawlMeta, user.email)
+    }
+    if (firecrawlCharges.workEmail) {
+      await deductCredits(user.id, "firecrawl:work-email", firecrawlCharges.workEmail, firecrawlMeta, user.email)
+    }
 
     const actions = config.actions ?? []
     const actionErrors: Array<{ leadId: string; action: string; error: string }> = []
