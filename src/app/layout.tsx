@@ -1,3 +1,4 @@
+import { AccountLocaleProvider } from "@/lib/localization/account-provider"
 import type { Metadata } from "next"
 import { Inter, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
@@ -49,7 +50,7 @@ export default function RootLayout({
         >
           <QueryProvider>
             <SessionProvider useDevAuth={useDevAuth}>
-              <CreditsProvider>{children}</CreditsProvider>
+              <CreditsProvider><AccountLocaleProvider>{children}</AccountLocaleProvider></CreditsProvider>
             </SessionProvider>
           </QueryProvider>
           <Toaster />

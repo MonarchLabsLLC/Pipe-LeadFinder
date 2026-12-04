@@ -1,6 +1,8 @@
 "use client"
 
 import { SessionProvider as NextAuthSessionProvider } from "next-auth/react"
+import { usePathname } from "next/navigation"
+import { isMarketingPath } from "@/lib/localization/message"
 import { KeycloakProvider } from "@/contexts/keycloak-context"
 
 export function SessionProvider({
@@ -10,8 +12,10 @@ export function SessionProvider({
   children: React.ReactNode
   useDevAuth: boolean
 }) {
-  // In dev mode, skip Keycloak entirely — dev-auto-login handles auth
-  if (useDevAuth) {
+  const pathname = usePathname()
+  const isLanding = isMarketingPath(pathname)
+  // Public landing pages never mount the Keycloak login gate.
+  if (useDevAuth || isLanding) {
     return <NextAuthSessionProvider>{children}</NextAuthSessionProvider>
   }
 

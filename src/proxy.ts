@@ -1,3 +1,4 @@
+import { isMarketingPath } from "@/lib/localization/message"
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { enforceScaleWorkspaceGate } from "@/lib/scale-workspace/gate"
@@ -25,7 +26,7 @@ const isDevMode =
 
 export async function proxy(req: NextRequest) {
   const isApiRoute = req.nextUrl.pathname.startsWith("/api")
-  const isLandingPage = req.nextUrl.pathname === "/"
+  const isLandingPage = isMarketingPath(req.nextUrl.pathname)
   const isAuthPage = req.nextUrl.pathname.startsWith("/login")
 
   // API routes perform their own session checks. The public landing and auth
