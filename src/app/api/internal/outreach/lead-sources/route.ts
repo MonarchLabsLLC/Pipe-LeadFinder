@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { LEAD_SOURCE_CREDITS, LeadSourceError, leadSourceLabel } from "@/lib/lead-sources"
+import { DEFAULT_LEAD_SOURCES, LEAD_SOURCE_CREDITS, LeadSourceError, leadSourceLabel } from "@/lib/lead-sources"
+import { tregMultiplier } from "@/lib/treg-pricing"
+import { isTregConfigured } from "@/services/treg-client"
 import { verifySignedRequest } from "@/lib/suite-link/signing"
 import {
   getLeadSourcesBySubject,
@@ -16,6 +18,7 @@ const bodySchema = z.object({
   action: z.enum(["get", "set"]),
   apify: z.boolean().optional(),
   firecrawl: z.boolean().optional(),
+  treg: z.boolean().optional(),
 })
 
 /**
@@ -56,11 +59,13 @@ export async function POST(req: NextRequest) {
   try {
     const settings = parsed.data.action === "set"
       ? await setLeadSourcesBySubject(parsed.data.subject, parsed.data.email, parsed.data)
-      : (await getLeadSourcesBySubject(parsed.data.subject)) ?? { apify: true, firecrawl: true }
+      : (await getLeadSourcesBySubject(parsed.data.subject)) ?? DEFAULT_LEAD_SOURCES
     return NextResponse.json({
       ...settings,
       label: leadSourceLabel(settings),
       prices: LEAD_SOURCE_CREDITS,
+      tregConfigured: isTregConfigured(),
+      tregPriceMultiplier: tregMultiplier(),
     })
   } catch (error) {
     if (error instanceof LeadSourceError) {

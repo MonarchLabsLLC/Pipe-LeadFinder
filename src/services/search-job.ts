@@ -12,9 +12,25 @@ import {
   persistSearchResults,
   type DuplicatePolicy,
 } from "@/services/search-persistence"
-import { deductCredits } from "@/lib/credit-guard"
+import { deductCredits, deductTregCredits } from "@/lib/credit-guard"
 import { ensureCreditsAvailable } from "@/services/credits-service"
-import { LEAD_SOURCE_CREDITS, LeadSourceError, sumFirecrawlCharges, type FirecrawlChargeCounts } from "@/lib/lead-sources"
+import {
+  LEAD_SOURCE_CREDITS,
+  LeadSourceError,
+  noSearchSourceMessage,
+  searchEngineFor,
+  sumFirecrawlCharges,
+  type FirecrawlChargeCounts,
+  type LeadSourceSettings,
+} from "@/lib/lead-sources"
+import {
+  isTregSearchLead,
+  sumTregCostMicro,
+  totalTregCostMicro,
+  tregDisplayCredits,
+  type TregChargeKind,
+} from "@/lib/treg-pricing"
+import { isTregConfigured } from "@/services/treg-client"
 import { getLeadSources } from "@/services/lead-source-service"
 import {
   requireApprovedJob,
@@ -35,6 +51,12 @@ const searchJobPayloadSchema = z.object({
     findings: z.number().int().nonnegative(),
     workEmail: z.number().int().nonnegative(),
   }).optional(),
+  /** What treg charged our team for the saved leads, micro-USD per kind. */
+  tregCostMicro: z.object({
+    search: z.number().int().nonnegative(),
+    email: z.number().int().nonnegative(),
+    phone: z.number().int().nonnegative(),
+  }).optional(),
 })
 
 export type SearchJobPayload = z.infer<typeof searchJobPayloadSchema>
@@ -50,17 +72,44 @@ function creditAction(type: SearchType): CreditAction {
   return actions[type]
 }
 
-function billableCount(
+/**
+ * Leads billed at the Apify per-result price. Leads a treg search produced are
+ * billed at treg's cost instead (deductTregCredits), never both.
+ */
+export function billableCount(
   type: SearchType,
-  leads: Array<{ email?: string | null }>
+  leads: Array<{ email?: string | null; rawData?: unknown }>
 ) {
+  const apifyLeads = leads.filter((lead) => !isTregSearchLead(lead))
   if (type === "LOCAL" || type === "DOMAIN") {
-    return leads.filter((lead) => Boolean(lead.email)).length
+    return apifyLeads.filter((lead) => Boolean(lead.email)).length
   }
-  return leads.length
+  return apifyLeads.length
 }
 
-const APIFY_REQUIRED = "People, local, company, domain, and influencer search use Apify. Turn Apify on under Lead sources."
+function assertSearchSource(type: SearchType, sources: LeadSourceSettings) {
+  const engine = searchEngineFor(type, sources, isTregConfigured())
+  if (!engine) throw new LeadSourceError(noSearchSourceMessage(type))
+  return engine
+}
+
+async function chargeTreg(
+  userId: string,
+  email: string | null | undefined,
+  costs: Record<TregChargeKind, number>,
+  meta: { listId: string; searchId: string; jobRunId: string; searchType: string }
+) {
+  for (const kind of ["search", "email", "phone"] as const) {
+    if (costs[kind] <= 0) continue
+    await deductTregCredits(
+      userId,
+      kind,
+      costs[kind],
+      { ...meta, idempotencyKey: `PipeLeads:${meta.jobRunId}:treg:${kind}` },
+      email
+    )
+  }
+}
 
 async function chargeFirecrawl(
   userId: string,
@@ -89,9 +138,9 @@ export async function enqueueSearchJob(input: {
   idempotencyKey?: string | null
   focusedAgentApprovalId?: string
 }) {
-  assertSearchConfigured(input.searchType, input.searchParams)
   const sources = await getLeadSources(input.userId)
-  if (!sources.apify) throw new LeadSourceError(APIFY_REQUIRED)
+  const engine = assertSearchSource(input.searchType, sources)
+  if (engine === "apify") assertSearchConfigured(input.searchType, input.searchParams)
   if (input.idempotencyKey) {
     const existing = await prisma.jobRun.findUnique({
       where: {
@@ -208,18 +257,25 @@ export async function processSearchJob(jobRunId: string) {
     let resultCount = searchRecord?.resultCount ?? 0
     let charged = searchRecord?.billableCount ?? 0
     if (!resumeCharge) {
-      const sources = approval
-        ? { apify: true, firecrawl: false }
+      // An approved Agent job runs exactly what was approved and priced: Apify only.
+      const sources: LeadSourceSettings = approval
+        ? { apify: true, firecrawl: false, treg: false }
         : await getLeadSources(payload.userId)
-      if (!sources.apify) {
+      try {
+        assertSearchSource(payload.searchType, sources)
+      } catch (error) {
         await markSearchFailed(payload.searchId)
-        throw new LeadSourceError(APIFY_REQUIRED)
+        throw error
       }
       const results = await executeSearch(
         payload.searchType,
         payload.searchParams,
         {
           firecrawl: sources.firecrawl,
+          apify: sources.apify,
+          treg: sources.treg,
+          customer: payload.userId,
+          tregKey: `PipeLeads:${jobRunId}:treg`,
           existingRunId: searchRecord?.apifyRunId,
           onRunStarted: async (apifyRunId) => {
             await prisma.searchHistory.update({
@@ -270,12 +326,32 @@ export async function processSearchJob(jobRunId: string) {
         })
       )
       payload.firecrawlCharges = firecrawlCharges
+      const tregCostMicro = sumTregCostMicro(
+        leads.filter((lead) => {
+          const created = new Date(lead.createdAt).getTime()
+          return Number.isFinite(created) && created >= chargedAfter
+        })
+      )
+      payload.tregCostMicro = tregCostMicro
       await prisma.jobRun.update({
         where: { id: jobRunId },
         data: {
-          payload: JSON.parse(JSON.stringify({ ...payload, firecrawlCharges })),
+          payload: JSON.parse(JSON.stringify({ ...payload, firecrawlCharges, tregCostMicro })),
         },
       })
+      const tregTotal = totalTregCostMicro(tregCostMicro)
+      if (tregTotal > 0) {
+        await prisma.searchHistory.update({
+          where: { id: payload.searchId },
+          data: {
+            tregCostMicro: tregTotal,
+            tregCredits:
+              tregDisplayCredits(tregCostMicro.search) +
+              tregDisplayCredits(tregCostMicro.email) +
+              tregDisplayCredits(tregCostMicro.phone),
+          },
+        })
+      }
       await prisma.searchHistory.update({
         where: { id: payload.searchId },
         data: {
@@ -311,6 +387,19 @@ export async function processSearchJob(jobRunId: string) {
         },
         payload.userEmail
       )
+    if (payload.tregCostMicro) {
+      await chargeTreg(
+        payload.userId,
+        payload.userEmail,
+        payload.tregCostMicro,
+        {
+          listId: payload.listId,
+          searchType: payload.searchType,
+          searchId: payload.searchId,
+          jobRunId,
+        }
+      )
+    }
     if (payload.firecrawlCharges) {
       await chargeFirecrawl(
         payload.userId,

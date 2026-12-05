@@ -9,23 +9,34 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Switch } from "@/components/ui/switch"
 import { LEAD_SOURCE_CREDITS, leadSourceLabel, type LeadSourceSettings } from "@/lib/lead-sources"
 
+type PriceRow = { label: string; credits: number | null; note?: string }
+
 type LeadSourceResponse = LeadSourceSettings & {
   canEdit: boolean
   label: string
   recommendation: string
   apifyNeeds: string
   firecrawlNote: string
+  tregNote: string
+  tregConfigured: boolean
+  tregPriceMultiplier: number
   prices: {
-    apify: Array<{ label: string; credits: number }>
-    firecrawl: Array<{ label: string; credits: number }>
+    apify: PriceRow[]
+    firecrawl: PriceRow[]
+    treg: PriceRow[]
   }
 }
 
 const fallback: LeadSourceResponse = {
   apify: true,
   firecrawl: true,
+  treg: true,
   canEdit: true,
-  label: leadSourceLabel({ apify: true, firecrawl: true }),
+  label: leadSourceLabel({ apify: true, firecrawl: true, treg: true }),
+  tregConfigured: false,
+  tregPriceMultiplier: 2,
+  tregNote:
+    "treg uses our key. It searches people from a plain description, then looks up missing work emails and phones across many data providers. You pay 2x what treg charges us, and only for what it finds.",
   recommendation:
     "Use both. Apify is best at people, local businesses, and social profiles. Firecrawl is best at company websites and a work email Apify missed. Matches are merged into one lead. You pay for each source that adds something new, not a second copy of the same email.",
   apifyNeeds: "People, local, company, domain, and influencer search use Apify.",
@@ -42,16 +53,19 @@ const fallback: LeadSourceResponse = {
       { label: "Company findings", credits: LEAD_SOURCE_CREDITS.firecrawlFindings },
       { label: "Work email, only when found", credits: LEAD_SOURCE_CREDITS.firecrawlWorkEmail },
     ],
+    treg: [{ label: "Person, email, or phone found", credits: null, note: "2x treg's cost per find" }],
   },
 }
 
-function PriceList({ rows }: { rows: Array<{ label: string; credits: number }> }) {
+function PriceList({ rows }: { rows: PriceRow[] }) {
   return (
     <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
       {rows.map((row) => (
         <li key={row.label} className="flex justify-between gap-3">
           <span>{row.label}</span>
-          <span className="shrink-0 tabular-nums">{row.credits} credits</span>
+          <span className="shrink-0 tabular-nums">
+            {row.credits === null ? row.note : `${row.credits} credits`}
+          </span>
         </li>
       ))}
     </ul>
@@ -59,7 +73,7 @@ function PriceList({ rows }: { rows: Array<{ label: string; credits: number }> }
 }
 
 /**
- * Always-available lead source control. Both engines default on. The same
+ * Always-available lead source control. Every engine defaults on. The same
  * preference is what a search charges against.
  */
 export function LeadSourcesButton() {
@@ -151,6 +165,29 @@ export function LeadSourcesButton() {
             </div>
             <PriceList rows={data.prices.firecrawl} />
             <p className="text-xs text-muted-foreground">{data.firecrawlNote}</p>
+          </div>
+          <div className="space-y-3 rounded-md border p-3">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-medium">treg</p>
+                <p className="text-xs text-muted-foreground">
+                  People from a plain description, plus missing emails and phones.
+                </p>
+              </div>
+              <Switch
+                checked={data.treg}
+                disabled={saving || !data.canEdit}
+                aria-label="Use treg"
+                onCheckedChange={(checked) => void update({ treg: checked })}
+              />
+            </div>
+            <PriceList rows={data.prices.treg ?? fallback.prices.treg} />
+            <p className="text-xs text-muted-foreground">{data.tregNote}</p>
+            {!data.tregConfigured ? (
+              <p className="text-xs text-muted-foreground">
+                Not connected yet. treg is skipped until the server has a treg key.
+              </p>
+            ) : null}
           </div>
         </div>
       </PopoverContent>

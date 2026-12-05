@@ -10,6 +10,11 @@ import {
   CREDIT_COSTS,
   type CreditAction,
 } from "@/services/credits-service"
+import {
+  tregDisplayCredits,
+  tregMultiplier,
+  type TregChargeKind,
+} from "@/lib/treg-pricing"
 
 /**
  * Pre-check: ensure user has credits before running a search/enrichment.
@@ -67,6 +72,46 @@ export async function deductCredits(
     },
   }, email).catch((err) => {
     console.error("[CreditGuard] Deduction failed:", err)
+    return null
+  })
+}
+
+/**
+ * Charge the customer for treg results we kept: what treg charged our team
+ * (micro-USD) times TREG_PRICE_MULTIPLIER, as display credits. Sent as fixed
+ * usage with a stable idempotency key, so a retried job never charges twice.
+ */
+export async function deductTregCredits(
+  userId: string,
+  kind: TregChargeKind,
+  costMicro: number,
+  meta: {
+    idempotencyKey: string
+    listId?: string
+    leadId?: string
+    searchId?: string
+    jobRunId?: string
+    searchType?: string
+    resultCount?: number
+  },
+  email?: string | null
+) {
+  const multiplier = tregMultiplier()
+  const credits = tregDisplayCredits(costMicro, multiplier)
+  if (credits <= 0) return null
+
+  return consumeCredits(userId, {
+    amount: credits,
+    description: `treg ${kind} (cost x ${multiplier})`,
+    metadata: {
+      ...meta,
+      action: `treg:${kind}`,
+      provider: "treg",
+      tregCostMicro: Math.round(costMicro),
+      tregMultiplier: multiplier,
+    },
+  }, email).catch((err) => {
+    console.error("[CreditGuard] treg deduction failed:", err)
     return null
   })
 }

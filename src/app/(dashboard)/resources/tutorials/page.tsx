@@ -159,6 +159,7 @@ const GUIDE_TOPICS: GuideTopic[] = [
   { title: "Welcome to PipeLeads", keywords: "overview introduction start what is", tab: "getting-started", sub: "overview" },
   { title: "Getting around: sidebar, header and account menu", keywords: "dashboard navigation sidebar menu header client services suite apps crm projectbaser calendarbug invoicer docsigner breadcrumb search palette", tab: "getting-started", sub: "dashboard" },
   { title: "Credits, prices and the Credit Wallet", keywords: "credits balance buy top up wallet cost price billing low amber red", tab: "getting-started", sub: "credits" },
+  { title: "Lead sources: Apify, Firecrawl and treg", keywords: "lead sources apify firecrawl treg providers email finder phone finder data source switch", tab: "getting-started", sub: "credits" },
   { title: "The five search types", keywords: "search types cards list people local company domain influencer", tab: "lead-search", sub: "search-types" },
   { title: "Talk to the Pro Max agent", keywords: "agent pro max chat conversation approval card approve reject ask", tab: "lead-search", sub: "agent" },
   { title: "Describe who you want, examples and recent searches", keywords: "describe set up my search examples try recent searches run again auto-named list cost estimate", tab: "lead-search", sub: "welcome" },
@@ -189,6 +190,13 @@ const GUIDE_TOPICS: GuideTopic[] = [
 type WhatsNewEntry = { date: string; title: string; body: string; tab?: string; sub?: string }
 
 const WHATS_NEW: WhatsNewEntry[] = [
+  {
+    date: "Dec 5, 2026",
+    title: "treg joins your lead sources",
+    body: "treg checks many email and phone providers in turn, so more of your leads come back with contact details. It can also run People and Domain searches from a plain description when Apify is off. You pay only for what it finds.",
+    tab: "getting-started",
+    sub: "credits",
+  },
   {
     date: "Sep 28, 2026",
     title: "A fuller User Guide",
@@ -276,7 +284,7 @@ const FAQ = [
   },
   {
     q: "Are the email addresses verified?",
-    a: "Not yet. Email found means we found an address; Possible email means it was guessed from the company website. Treat both as unverified.",
+    a: "Not yet. Email found means we found an address; Possible email means it was guessed from the company website or found by treg's email providers. Treat both as unverified.",
   },
   {
     q: "Can I export my leads?",
@@ -658,6 +666,7 @@ export default function TutorialsPage() {
                           ["Influencer Search (per profile)", INFLUENCER_SEARCH_CREDIT_LABEL, `Email enrichment: ${ENRICH_EMAIL_CREDIT_TEXT} when found`],
                           ["Email Enrichment", ENRICH_EMAIL_CREDIT_LABEL, "Charged only when contact info is found"],
                           ["Phone Enrichment", ENRICH_PHONE_CREDIT_LABEL, "Charged only when contact info is found"],
+                          ["treg: person, email or phone", "varies", "Twice what treg charges us, only when found"],
                           ["AI Actions (messages, etc.)", "usage-based", "Regular AI credits by token usage"],
                           ["CSV Export", "0", "Always free"],
                         ].map(([action, cost, note]) => (
@@ -696,6 +705,46 @@ export default function TutorialsPage() {
                     </a>{" "}
                     where you can purchase more.
                   </p>
+                </CardContent>
+              </Card>
+
+              {/* ── Lead sources ── */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Lead Sources: Apify, Firecrawl and treg</CardTitle>
+                  <CardDescription>
+                    Choose which data sources find your leads and fill in missing contacts
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-sm text-muted-foreground">
+                    Click <strong>Lead sources</strong> in the header to turn each source on or
+                    off. All three start on, and each one only fills what the others missed.
+                  </p>
+                  <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+                    <li>
+                      <strong>Apify</strong> runs your People, Local, Company, Domain and
+                      Influencer searches.
+                    </li>
+                    <li>
+                      <strong>Firecrawl</strong> reads each company&apos;s website for an email and a
+                      few facts, and looks up a work email Apify missed.
+                    </li>
+                    <li>
+                      <strong>treg</strong> checks many email and phone providers in turn for
+                      contacts that are still missing. With Apify off, People and Domain searches
+                      run on treg from your plain description.
+                    </li>
+                  </ul>
+                  <p className="text-sm text-muted-foreground">
+                    treg is priced at twice what it charges us, and only for a lead, email or
+                    phone it finds. An email from treg shows
+                    as <strong>Possible email</strong> until you verify it.
+                  </p>
+                  <Tip>
+                    <strong>Before you send:</strong> verify a treg email before you add it to a
+                    campaign. A found email is the provider&apos;s best match, not a confirmed one.
+                  </Tip>
                 </CardContent>
               </Card>
 

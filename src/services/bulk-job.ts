@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto"
 import { z } from "zod"
 import { prisma } from "@/lib/prisma"
 import { createAndEnqueueJob, updateJobProgress } from "@/lib/jobs/service"
-import { enrichEmail, enrichPhone } from "@/services/enrich-service"
+import { enrichEmailWithSource, enrichPhoneWithSource } from "@/services/enrich-service"
+import { chargeEnrichment } from "@/services/enrichment-billing"
 import { scoreLeadsForList } from "@/services/lead-scoring-service"
-import { deductCredits } from "@/lib/credit-guard"
 import {
   requireApprovedJob,
   chargeApprovedJob,
@@ -249,10 +249,11 @@ export async function processBulkJob(jobRunId: string) {
                 },
               }
             : undefined
-          const updated =
+          const outcome =
             payload.action === "ENRICH_EMAIL"
-              ? await enrichEmail(entry.leadId, guard)
-              : await enrichPhone(entry.leadId, guard)
+              ? await enrichEmailWithSource(entry.leadId, guard)
+              : await enrichPhoneWithSource(entry.leadId, guard)
+          const updated = outcome.lead
           const found =
             payload.action === "ENRICH_EMAIL"
               ? updated.emailStatus === "FOUND" ||
@@ -266,12 +267,10 @@ export async function processBulkJob(jobRunId: string) {
                 `focused-agent:${approval.proposalId}:${entry.leadId}`
               )
             else
-              await deductCredits(
+              await chargeEnrichment(
                 payload.userId,
-                payload.action === "ENRICH_EMAIL"
-                  ? "enrich:email"
-                  : "enrich:phone",
-                1,
+                payload.action === "ENRICH_EMAIL" ? "email" : "phone",
+                outcome,
                 { listId: payload.listId, leadId: entry.leadId, jobRunId },
                 payload.userEmail
               )

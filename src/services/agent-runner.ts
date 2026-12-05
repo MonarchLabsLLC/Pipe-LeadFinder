@@ -4,14 +4,17 @@ import {
   assertSearchConfigured,
   executeSearch,
 } from "@/services/search-service"
-import { enrichEmail, enrichPhone } from "@/services/enrich-service"
+import { enrichEmailWithSource, enrichPhoneWithSource } from "@/services/enrich-service"
+import { chargeEnrichment } from "@/services/enrichment-billing"
 import {
   ensureCreditsAvailable,
   consumeTokenCredits,
   type CreditAction,
 } from "@/services/credits-service"
-import { deductCredits } from "@/lib/credit-guard"
-import { LeadSourceError, sumFirecrawlCharges } from "@/lib/lead-sources"
+import { deductCredits, deductTregCredits } from "@/lib/credit-guard"
+import { LeadSourceError, noSearchSourceMessage, searchEngineFor, sumFirecrawlCharges } from "@/lib/lead-sources"
+import { isTregSearchLead, sumTregCostMicro } from "@/lib/treg-pricing"
+import { isTregConfigured } from "@/services/treg-client"
 import { getLeadSources } from "@/services/lead-source-service"
 import { CREDIT_COSTS } from "@/lib/pipeleads-credit-pricing"
 import { reportAgentSearchCompleted } from "@/server/plugins/job-events"
@@ -126,11 +129,13 @@ function getSearchCreditAction(searchType: SearchType): CreditAction {
   }
 }
 
+/** Leads billed at the Apify price; treg-search leads are billed at treg's cost. */
 function countBillableSearchResults(searchType: SearchType, leads: Lead[]) {
+  const apifyLeads = leads.filter((lead) => !isTregSearchLead(lead))
   if (searchType === "LOCAL" || searchType === "DOMAIN") {
-    return leads.filter((lead) => Boolean(lead.email)).length
+    return apifyLeads.filter((lead) => Boolean(lead.email)).length
   }
-  return leads.length
+  return apifyLeads.length
 }
 
 /**
@@ -326,10 +331,16 @@ export async function runAgent(
     })
 
     const sources = await getLeadSources(user.id)
-    if (!sources.apify) {
-      throw new LeadSourceError("This saved search uses Apify. Turn Apify on under Lead sources.")
+    if (!searchEngineFor(searchType, sources, isTregConfigured())) {
+      throw new LeadSourceError(noSearchSourceMessage(searchType))
     }
-    const results = await executeSearch(searchType, searchParams, { firecrawl: sources.firecrawl })
+    const results = await executeSearch(searchType, searchParams, {
+      firecrawl: sources.firecrawl,
+      apify: sources.apify,
+      treg: sources.treg,
+      customer: user.id,
+      tregKey: `PipeLeads:agent:${searchHistory.id}:treg`,
+    })
     const leads = await persistSearchResults({
       searchId: searchHistory.id,
       userId: user.id,
@@ -361,6 +372,23 @@ export async function runAgent(
     if (firecrawlCharges.workEmail) {
       await deductCredits(user.id, "firecrawl:work-email", firecrawlCharges.workEmail, firecrawlMeta, user.email)
     }
+    const tregCosts = sumTregCostMicro(
+      leads.filter((lead) => new Date(lead.createdAt).getTime() >= chargedAfter)
+    )
+    for (const kind of ["search", "email", "phone"] as const) {
+      if (tregCosts[kind] <= 0) continue
+      await deductTregCredits(
+        user.id,
+        kind,
+        tregCosts[kind],
+        {
+          ...firecrawlMeta,
+          searchId: searchHistory.id,
+          idempotencyKey: `PipeLeads:agent:${searchHistory.id}:treg:${kind}`,
+        },
+        user.email
+      )
+    }
 
     const actions = config.actions ?? []
     const actionErrors: Array<{ leadId: string; action: string; error: string }> = []
@@ -370,15 +398,10 @@ export async function runAgent(
         if (!lead.email) {
           try {
             await ensureAgentCredits(user, guard ? CREDIT_COSTS["enrich:email"] : 0)
-            const updated = await enrichEmail(lead.id)
+            const outcome = await enrichEmailWithSource(lead.id)
+            const updated = outcome.lead
             if (updated.emailStatus === "FOUND" || updated.emailStatus === "POTENTIAL") {
-              await deductCredits(
-                user.id,
-                "enrich:email",
-                1,
-                { leadId: lead.id },
-                user.email
-              )
+              await chargeEnrichment(user.id, "email", outcome, { leadId: lead.id }, user.email)
             }
           } catch (err) {
             actionErrors.push({
@@ -394,15 +417,10 @@ export async function runAgent(
         if (!lead.phone) {
           try {
             await ensureAgentCredits(user, guard ? CREDIT_COSTS["enrich:phone"] : 0)
-            const updated = await enrichPhone(lead.id)
+            const outcome = await enrichPhoneWithSource(lead.id)
+            const updated = outcome.lead
             if (updated.phoneStatus === "FOUND") {
-              await deductCredits(
-                user.id,
-                "enrich:phone",
-                1,
-                { leadId: lead.id },
-                user.email
-              )
+              await chargeEnrichment(user.id, "phone", outcome, { leadId: lead.id }, user.email)
             }
           } catch (err) {
             actionErrors.push({

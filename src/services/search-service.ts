@@ -10,6 +10,9 @@ import {
   productionResearchDeps,
 } from "@/services/firecrawl-research"
 import { readLimitedText, safeFetch } from "@/lib/safe-url"
+import { isTregConfigured } from "@/services/treg-client"
+import { LeadSourceError, noSearchSourceMessage } from "@/lib/lead-sources"
+import { applyTregEmailFind, executeTregPeopleSearch } from "@/services/treg-leads"
 
 // Map search type to Apify actor ID from env vars
 function getActorId(type: SearchType): string {
@@ -1065,27 +1068,82 @@ function dedupeResults(leads: Array<Record<string, unknown>>) {
   })
 }
 
+export type SearchRunOptions = {
+  existingRunId?: string | null
+  onRunStarted?: (runId: string) => Promise<void>
+  /** When on, Firecrawl fills gaps after the search. It does not replace the search. */
+  firecrawl?: boolean
+  /** Apify runs the search when on (the default). */
+  apify?: boolean
+  /**
+   * When on and TREG_API_KEY is set, treg fills missing work emails after the
+   * search, runs people and domain searches when Apify is off, and takes over a
+   * people or domain search Apify returned nothing for.
+   */
+  treg?: boolean
+  /** Lead Finder user the search is for (treg customer tag). */
+  customer?: string | null
+  /** Stable per-job prefix for treg idempotency keys. */
+  tregKey?: string
+}
+
+async function tregSearch(
+  type: "PEOPLE" | "DOMAIN",
+  params: Record<string, unknown>,
+  limit: number,
+  runOptions: SearchRunOptions
+) {
+  const outcome = await executeTregPeopleSearch(type, params, limit, {
+    customer: runOptions.customer,
+    idempotencyKey: runOptions.tregKey ? `${runOptions.tregKey}:search` : undefined,
+  })
+  if (outcome.error && !outcome.leads.length) {
+    throw new Error(`treg search failed: ${outcome.error.slice(0, 200)}`)
+  }
+  return outcome.leads
+}
+
 // Main search execution function
 export async function executeSearch(
   type: SearchType,
   params: Record<string, unknown>,
-  runOptions: {
-    existingRunId?: string | null
-    onRunStarted?: (runId: string) => Promise<void>
-    /** When on, Firecrawl fills gaps after Apify. It does not replace the search. */
-    firecrawl?: boolean
-  } = {}
+  runOptions: SearchRunOptions = {}
 ) {
-  assertSearchConfigured(type, params)
+  const apifyOn = runOptions.apify !== false
+  const tregOn = Boolean(runOptions.treg) && isTregConfigured()
   const limit = getResultLimit(params.resultsLimit, type === "PEOPLE" ? 100 : 50)
+
+  // Order of work: the search (Apify, or treg), then Firecrawl research, then
+  // treg for any work email still missing. Each step only fills gaps.
+  const finish = async (results: Array<Record<string, unknown>>, research: boolean) => {
+    let leads = research && runOptions.firecrawl
+      ? await applyFirecrawlResearch(results, productionResearchDeps())
+      : results
+    if (tregOn && type !== "INFLUENCER") {
+      leads = await applyTregEmailFind(leads, {
+        customer: runOptions.customer,
+        keyPrefix: runOptions.tregKey,
+      })
+    }
+    return dedupeResults(leads).slice(0, limit)
+  }
+
+  if (!apifyOn) {
+    if (tregOn && (type === "PEOPLE" || type === "DOMAIN")) {
+      return finish(await tregSearch(type, params, limit, runOptions), true)
+    }
+    throw new LeadSourceError(noSearchSourceMessage(type))
+  }
+
+  assertSearchConfigured(type, params)
 
   if (type === "DOMAIN") {
     const results = await executeDomainPeopleSearch(params, limit)
-    if (results.length > 0) {
-      const researched = runOptions.firecrawl
-        ? await applyFirecrawlResearch(results, productionResearchDeps())
-        : results
-      return dedupeResults(researched).slice(0, limit)
+    if (results.length > 0) return finish(results, true)
+
+    if (tregOn) {
+      const tregResults = await tregSearch("DOMAIN", params, limit, runOptions)
+      if (tregResults.length > 0) return finish(tregResults, true)
     }
 
     if (runOptions.firecrawl) {
@@ -1123,28 +1181,25 @@ export async function executeSearch(
   const actorId = getActorId(type)
   const input = buildActorInput(type, params)
 
-  try {
-    const run = runOptions.existingRunId
-      ? await apifyClient.run(runOptions.existingRunId).waitForFinish()
-      : await apifyClient.actor(actorId).start(input).then(async (started) => {
-          await runOptions.onRunStarted?.(started.id)
-          return apifyClient.run(started.id).waitForFinish()
-        })
-    if (run.status !== "SUCCEEDED") {
-      throw new Error(`Search provider run ended with status ${run.status}`)
-    }
-    const { items } = await apifyClient
-      .dataset(run.defaultDatasetId)
-      .listItems({ limit })
-
-    const results = normalizeResults(type, items as Record<string, unknown>[])
-    const researched = runOptions.firecrawl && type !== "INFLUENCER"
-      ? await applyFirecrawlResearch(results, productionResearchDeps())
-      : await enrichWebsiteEmails(type, results)
-    return dedupeResults(researched).slice(0, limit)
-  } catch (error) {
-    throw error
+  const run = runOptions.existingRunId
+    ? await apifyClient.run(runOptions.existingRunId).waitForFinish()
+    : await apifyClient.actor(actorId).start(input).then(async (started) => {
+        await runOptions.onRunStarted?.(started.id)
+        return apifyClient.run(started.id).waitForFinish()
+      })
+  if (run.status !== "SUCCEEDED") {
+    throw new Error(`Search provider run ended with status ${run.status}`)
   }
+  const { items } = await apifyClient
+    .dataset(run.defaultDatasetId)
+    .listItems({ limit })
+
+  const results = normalizeResults(type, items as Record<string, unknown>[])
+  if (type === "PEOPLE" && results.length === 0 && tregOn) {
+    return finish(await tregSearch("PEOPLE", params, limit, runOptions), true)
+  }
+  if (runOptions.firecrawl && type !== "INFLUENCER") return finish(results, true)
+  return finish(await enrichWebsiteEmails(type, results), false)
 }
 
 export { getActorId, buildActorInput, normalizeResults }
