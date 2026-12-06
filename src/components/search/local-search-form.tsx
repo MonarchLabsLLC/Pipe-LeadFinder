@@ -1,5 +1,7 @@
 "use client"
 
+import { useFeatureCopy as useControlLocale } from "@/lib/localization/account-provider";
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useEffect } from "react"
 import { useForm, Controller, useWatch, type Resolver } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -32,6 +34,8 @@ interface LocalSearchFormProps {
 }
 
 export function LocalSearchForm({ onSubmit, onCancel, isLoading, initialValues }: LocalSearchFormProps) {
+  const controlText = useControlLocale("interface-controls");
+  const regionalText = useFeatureCopy("search");
   const defaults: Partial<LocalSearchInput> = {
     businessType: "",
     location: "",
@@ -65,33 +69,27 @@ export function LocalSearchForm({ onSubmit, onCancel, isLoading, initialValues }
 
         {/* ── Search Criteria Section ─────────────────── */}
         <div className="pb-6">
-          <h3 className="text-base font-semibold">
-            Search Criteria
-          </h3>
+          <h3 className="text-base font-semibold">{regionalText("Search Criteria")}</h3>
           <Separator className="mt-2 mb-4" />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="space-y-1.5">
-              <Label htmlFor="businessType" className="text-sm font-medium text-foreground">
-                Business Type
-              </Label>
+              <Label htmlFor="businessType" className="text-sm font-medium text-foreground">{regionalText("Business Type")}</Label>
               <Input
                 id="businessType"
-                placeholder="Eg: Hairdresser"
+                placeholder={regionalText("Eg: Hairdresser")}
                
                 aria-invalid={!!errors.businessType}
                 {...register("businessType")}
               />
               {errors.businessType && (
                 <p className="text-xs text-destructive">
-                  {errors.businessType.message ?? "Business type is required"}
+                  {errors.businessType.message ?? regionalText("Business type is required")}
                 </p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="location" className="text-sm font-medium text-foreground">
-                Location
-              </Label>
+              <Label htmlFor="location" className="text-sm font-medium text-foreground">{regionalText("Location")}</Label>
               <Controller
                 control={control}
                 name="location"
@@ -99,21 +97,19 @@ export function LocalSearchForm({ onSubmit, onCancel, isLoading, initialValues }
                   <LocationAutocomplete
                     value={field.value || ""}
                     onChange={field.onChange}
-                    placeholder="City, State or ZIP..."
+                    placeholder={regionalText("City, State or ZIP...")}
                   />
                 )}
               />
               {errors.location && (
                 <p className="text-xs text-destructive">
-                  {errors.location.message ?? "Location is required"}
+                  {errors.location.message ?? regionalText("Location is required")}
                 </p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="resultsLimit" className="text-sm font-medium text-foreground">
-                Results Limit
-              </Label>
+              <Label htmlFor="resultsLimit" className="text-sm font-medium text-foreground">{regionalText("Results Limit")}</Label>
               <Controller
                 name="resultsLimit"
                 control={control}
@@ -123,7 +119,7 @@ export function LocalSearchForm({ onSubmit, onCancel, isLoading, initialValues }
                     onValueChange={(val) => field.onChange(Number(val))}
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select limit" />
+                      <SelectValue placeholder={controlText("Select limit")} />
                     </SelectTrigger>
                     <SelectContent>
                       {[10, 25, 50].map((val) => (
@@ -146,9 +142,7 @@ export function LocalSearchForm({ onSubmit, onCancel, isLoading, initialValues }
 
         {/* ── Save & Run Section ──────────────────────── */}
         <div className="pt-6">
-          <h3 className="text-base font-semibold">
-            Save & Run
-          </h3>
+          <h3 className="text-base font-semibold">{regionalText("Save & Run")}</h3>
           <Separator className="mt-2 mb-4" />
 
           <ListSelector
@@ -162,15 +156,13 @@ export function LocalSearchForm({ onSubmit, onCancel, isLoading, initialValues }
 
           {/* Action Buttons */}
           <div className="mt-4 flex items-center justify-end gap-3">
-            <Button type="button" variant="ghost" onClick={onCancel} disabled={isLoading} className="text-muted-foreground">
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={onCancel} disabled={isLoading} className="text-muted-foreground">{regionalText("Cancel")}</Button>
             <Button
               type="submit"
               disabled={isLoading || !listId}
               className="min-w-32"
             >
-              {isLoading ? "Searching..." : "Continue"}
+              {isLoading ? regionalText("Searching...") : regionalText("Continue")}
               {!isLoading && <ArrowRight className="ml-2 size-4" />}
             </Button>
           </div>

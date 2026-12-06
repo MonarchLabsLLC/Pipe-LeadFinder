@@ -2,6 +2,8 @@
 
 /* eslint-disable react/no-unescaped-entities */
 
+import { useFeatureCopy as useControlLocale } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import Link from "next/link"
 import {
@@ -57,8 +59,6 @@ import { cn } from "@/lib/utils"
 import {
   CREDIT_COSTS,
   formatDisplayCredits,
-  formatScaledCreditLabel,
-  formatScaledCreditText,
   getScaledDisplayCredits,
 } from "@/lib/pipeleads-credit-pricing"
 
@@ -103,50 +103,6 @@ function Step({
     </div>
   )
 }
-
-const PEOPLE_SEARCH_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["search:people"],
-  "contact"
-)
-const PEOPLE_SEARCH_CREDIT_TEXT = formatScaledCreditText(
-  CREDIT_COSTS["search:people"],
-  "contact"
-)
-const LOCAL_SEARCH_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["search:local"],
-  "business"
-)
-const LOCAL_SEARCH_CREDIT_TEXT = formatScaledCreditText(
-  CREDIT_COSTS["search:local"],
-  "business"
-)
-const COMPANY_SEARCH_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["search:company"],
-  "company"
-)
-const DOMAIN_SEARCH_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["search:domain"],
-  "contact"
-)
-const DOMAIN_SEVEN_CONTACTS_CREDITS = formatDisplayCredits(
-  getScaledDisplayCredits(CREDIT_COSTS["search:domain"]) * 7
-)
-const INFLUENCER_SEARCH_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["search:influencer"],
-  "profile"
-)
-const ENRICH_EMAIL_CREDIT_TEXT = formatScaledCreditText(
-  CREDIT_COSTS["enrich:email"],
-  "profile"
-)
-const ENRICH_EMAIL_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["enrich:email"],
-  "lead"
-)
-const ENRICH_PHONE_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["enrich:phone"],
-  "lead"
-)
 
 // ─── Guide search index ───────────────────────────────────────────────────────
 // Every topic the guide covers, with the tab (and sub-tab) that holds it, so the
@@ -299,6 +255,22 @@ const FAQ = [
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function TutorialsPage() {
+  const controlText = useControlLocale("interface-controls");
+  const regionalText = useFeatureCopy("resources");
+  const guideText = useFeatureCopy("guide-topics")
+  const locale = useFormattingLocale()
+  const creditText = (source: string, count: number) => guideText(source).replace("{credits}", formatDisplayCredits(count, locale))
+  const DOMAIN_SEVEN_CONTACTS_CREDITS = formatDisplayCredits(getScaledDisplayCredits(CREDIT_COSTS["search:domain"]) * 7, locale)
+  const PEOPLE_SEARCH_CREDIT_LABEL = creditText("{credits} credits / contact", CREDIT_COSTS["search:people"])
+  const PEOPLE_SEARCH_CREDIT_TEXT = creditText("{credits} credits per contact", CREDIT_COSTS["search:people"])
+  const LOCAL_SEARCH_CREDIT_LABEL = creditText("{credits} credits / business", CREDIT_COSTS["search:local"])
+  const LOCAL_SEARCH_CREDIT_TEXT = creditText("{credits} credits per business", CREDIT_COSTS["search:local"])
+  const COMPANY_SEARCH_CREDIT_LABEL = creditText("{credits} credits / company", CREDIT_COSTS["search:company"])
+  const DOMAIN_SEARCH_CREDIT_LABEL = creditText("{credits} credits / contact", CREDIT_COSTS["search:domain"])
+  const INFLUENCER_SEARCH_CREDIT_LABEL = creditText("{credits} credits / profile", CREDIT_COSTS["search:influencer"])
+  const ENRICH_EMAIL_CREDIT_TEXT = creditText("{credits} credits per profile", CREDIT_COSTS["enrich:email"])
+  const ENRICH_EMAIL_CREDIT_LABEL = creditText("{credits} credits / lead", CREDIT_COSTS["enrich:email"])
+  const ENRICH_PHONE_CREDIT_LABEL = creditText("{credits} credits / lead", CREDIT_COSTS["enrich:phone"])
   const [activeTab, setActiveTab] = useState("whats-new")
   const [activeSubTab, setActiveSubTab] = useState<Record<string, string>>({
     "getting-started": "overview",
@@ -315,12 +287,13 @@ export default function TutorialsPage() {
     setActiveSubTab((prev) => ({ ...prev, [main]: value }))
   }
 
-  const trimmedQuery = query.trim().toLowerCase()
+  const normalize = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(locale)
+  const trimmedQuery = normalize(query.trim())
   const searchResults = trimmedQuery
     ? GUIDE_TOPICS.filter((topic) =>
         trimmedQuery
           .split(/\s+/)
-          .every((word) => `${topic.title} ${topic.keywords}`.toLowerCase().includes(word))
+          .every((word) => normalize(`${guideText(topic.title)} ${guideText(topic.keywords)} ${guideText(topic.title)} ${topic.keywords}`).includes(word))
       ).slice(0, 8)
     : []
 
@@ -345,21 +318,17 @@ export default function TutorialsPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <PageHeader
-        title="User Guide & Tutorials"
-        description="Everything you need to find, enrich, and connect with your ideal leads in PipeLeads Lead Finder"
+        title={regionalText("User Guide & Tutorials")}
+        description={regionalText("Everything you need to find, enrich, and connect with your ideal leads in PipeLeads Lead Finder")}
         actions={
           <>
             <Button asChild variant="outline">
               <Link href="/lead-search/new-search">
-                <ArrowLeft aria-hidden="true" className="size-4" />
-                Back to search
-              </Link>
+                <ArrowLeft aria-hidden="true" className="size-4" />{regionalText("Back to search")}</Link>
             </Button>
             <Button asChild variant="outline">
               <Link href="/resources/support">
-                <HelpCircle aria-hidden="true" className="size-4" />
-                Support Center
-              </Link>
+                <HelpCircle aria-hidden="true" className="size-4" />{regionalText("Support Center")}</Link>
             </Button>
           </>
         }
@@ -379,28 +348,25 @@ export default function TutorialsPage() {
             if (event.key === "Enter" && searchResults[0]) openTopic(searchResults[0])
             if (event.key === "Escape") setQuery("")
           }}
-          placeholder="Search the guide — try “export”, “credits” or “webhook”"
-          aria-label="Search the user guide"
+          placeholder={regionalText("Search the guide — try “export”, “credits” or “webhook”")}
+          aria-label={regionalText("Search the user guide")}
           className="h-11 pr-10 pl-9"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
-            aria-label="Clear search"
+            aria-label={regionalText("Clear search")}
             className="absolute top-1/2 right-3 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground"
           >
             <X aria-hidden="true" className="size-4" />
           </button>
         )}
         {trimmedQuery && (
-          <div className="mt-2 rounded-xl border bg-card p-1.5" role="region" aria-label="Search results">
+          <div className="mt-2 rounded-xl border bg-card p-1.5" role="region" aria-label={regionalText("Search results")}>
             {searchResults.length === 0 ? (
-              <p className="px-3 py-2 text-sm text-muted-foreground">
-                No topics match “{query.trim()}”. Try a simpler word, or open the{" "}
-                <Link href="/resources/support" className="text-primary hover:underline">
-                  Support Center
-                </Link>
+              <p className="px-3 py-2 text-sm text-muted-foreground">{regionalText("No topics match “")}{query.trim()}{regionalText("”. Try a simpler word, or open the")}{" "}
+                <Link href="/resources/support" className="text-primary hover:underline">{regionalText("Support Center")}</Link>
                 .
               </p>
             ) : (
@@ -415,9 +381,9 @@ export default function TutorialsPage() {
                         "hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
                       )}
                     >
-                      <span className="font-medium">{topic.title}</span>
+                      <span className="font-medium">{guideText(topic.title)}</span>
                       <span className="shrink-0 text-xs text-muted-foreground">
-                        {categories.find((c) => c.id === topic.tab)?.label}
+                        {guideText(categories.find((c) => c.id === topic.tab)?.label ?? "")}
                       </span>
                     </button>
                   </li>
@@ -440,7 +406,7 @@ export default function TutorialsPage() {
                 className="h-auto flex-none gap-2 rounded-lg border-0 px-4 py-2.5 text-sm font-medium text-muted-foreground shadow-none hover:bg-muted hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
               >
                 <cat.icon aria-hidden="true" className="size-4" />
-                <span>{cat.label}</span>
+                <span>{guideText(cat.label)}</span>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -463,7 +429,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -472,27 +438,12 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Radar className="h-5 w-5 text-primary" />
-                    Welcome to PipeLeads
-                  </CardTitle>
-                  <CardDescription>
-                    Your all-in-one AI platform for finding and connecting with your ideal customers
-                  </CardDescription>
+                    <Radar className="h-5 w-5 text-primary" />{regionalText("Welcome to PipeLeads")}</CardTitle>
+                  <CardDescription>{regionalText("Your all-in-one AI platform for finding and connecting with your ideal customers")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    PipeLeads helps you find the right people to reach out to—whether that's
-                    local business owners, professionals on LinkedIn, social media influencers,
-                    or every contact at a specific company. Instead of spending hours manually
-                    researching prospects, you describe who you're looking for and our system
-                    finds them for you, complete with contact information.
-                  </p>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Think of it like having a research assistant who never sleeps. You tell them
-                    "find me dentists in Boca Raton who might need marketing help," and a few
-                    minutes later you have a list of contacts with names, job titles, email
-                    addresses, and LinkedIn profiles—ready for your outreach campaign.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("PipeLeads helps you find the right people to reach out to—whether that's local business owners, professionals on LinkedIn, social media influencers, or every contact at a specific company. Instead of spending hours manually researching prospects, you describe who you're looking for and our system finds them for you, complete with contact information.")}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Think of it like having a research assistant who never sleeps. You tell them \"find me dentists in Boca Raton who might need marketing help,\" and a few minutes later you have a list of contacts with names, job titles, email addresses, and LinkedIn profiles—ready for your outreach campaign.")}</p>
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     {[
@@ -522,18 +473,15 @@ export default function TutorialsPage() {
                           <item.icon className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold">{item.title}</p>
-                          <p className="text-xs text-muted-foreground">{item.desc}</p>
+                          <p className="text-sm font-semibold">{guideText(item.title)}</p>
+                          <p className="text-xs text-muted-foreground">{guideText(item.desc)}</p>
                         </div>
                       </div>
                     ))}
                   </div>
 
                   <Tip>
-                    <strong>New here?</strong> The fastest way to get value is to run a
-                    Local Search first. It's the simplest search type—just a business type
-                    and a city—and you'll have a list of warm leads in under two minutes.
-                  </Tip>
+                    <strong>{regionalText("New here?")}</strong>{" "}{regionalText("The fastest way to get value is to run a Local Search first. It's the simplest search type—just a business type and a city—and you'll have a list of warm leads in under two minutes.")}</Tip>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -541,17 +489,11 @@ export default function TutorialsPage() {
             <TabsContent value="dashboard" className="space-y-4">
               <Card>
                 <CardHeader>
-                  <CardTitle>Your Dashboard at a Glance</CardTitle>
-                  <CardDescription>
-                    Here's what you'll see every time you log in and where everything lives
-                  </CardDescription>
+                  <CardTitle>{regionalText("Your Dashboard at a Glance")}</CardTitle>
+                  <CardDescription>{regionalText("Here's what you'll see every time you log in and where everything lives")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground">
-                    Lead Finder uses the same frame as the rest of the PipeLeads family, so the
-                    sidebar and header work the same in every app. The left sidebar is your main
-                    navigation. Here's a quick tour, from top to bottom:
-                  </p>
+                  <p className="text-sm text-muted-foreground">{regionalText("Lead Finder uses the same frame as the rest of the PipeLeads family, so the sidebar and header work the same in every app. The left sidebar is your main navigation. Here's a quick tour, from top to bottom:")}</p>
 
                   <div className="space-y-4">
                     {[
@@ -591,21 +533,17 @@ export default function TutorialsPage() {
                           <item.icon className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold">{item.label}</p>
-                          <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
+                          <p className="text-sm font-semibold">{guideText(item.label)}</p>
+                          <p className="text-xs text-muted-foreground leading-relaxed">{guideText(item.desc)}</p>
                         </div>
                       </div>
                     ))}
                   </div>
 
-                  <Note>
-                    Your credit balance sits under your name in the <strong>account row</strong> at
-                    the bottom-left of the sidebar. Each search and enrichment action uses credits.
-                    Click your name and choose <strong>Open Credit Wallet</strong> to buy more.
-                  </Note>
+                  <Note>{regionalText("Your credit balance sits under your name in the")}{" "}<strong>{regionalText("account row")}</strong>{" "}{regionalText("at the bottom-left of the sidebar. Each search and enrichment action uses credits. Click your name and choose")}{" "}<strong>{regionalText("Open Credit Wallet")}</strong>{" "}{regionalText("to buy more.")}</Note>
 
                   <div className="space-y-3">
-                    <p className="text-sm font-semibold">Quick-start checklist:</p>
+                    <p className="text-sm font-semibold">{regionalText("Quick-start checklist:")}</p>
                     <div className="space-y-2">
                       {[
                         "Fill in your Knowledge Base with your business details",
@@ -628,25 +566,19 @@ export default function TutorialsPage() {
             <TabsContent value="credits" className="space-y-4">
               <Card>
                 <CardHeader>
-                  <CardTitle>How Credits Work</CardTitle>
-                  <CardDescription>
-                    Credits are the currency of PipeLeads—here's exactly what they cost
-                  </CardDescription>
+                  <CardTitle>{regionalText("How Credits Work")}</CardTitle>
+                  <CardDescription>{regionalText("Credits are the currency of PipeLeads—here's exactly what they cost")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground">
-                    Every time PipeLeads finds you a new lead or enriches contact data, it
-                    uses a small number of credits. Your current price is shown in the app
-                    before you begin, and enrichment is charged only when contact data is found.
-                  </p>
+                  <p className="text-sm text-muted-foreground">{regionalText("Every time PipeLeads finds you a new lead or enriches contact data, it uses a small number of credits. Your current price is shown in the app before you begin, and enrichment is charged only when contact data is found.")}</p>
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="border-b">
-                          <th className="text-left pb-2 font-semibold">Action</th>
-                          <th className="text-right pb-2 font-semibold">Credits Used</th>
-                          <th className="text-right pb-2 font-semibold text-muted-foreground">Notes</th>
+                          <th className="text-left pb-2 font-semibold">{regionalText("Action")}</th>
+                          <th className="text-right pb-2 font-semibold">{regionalText("Credits Used")}</th>
+                          <th className="text-right pb-2 font-semibold text-muted-foreground">{regionalText("Notes")}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y">
@@ -655,16 +587,16 @@ export default function TutorialsPage() {
                           ["Local Search (per business)", LOCAL_SEARCH_CREDIT_LABEL, "Free if no email found"],
                           ["Company Search (per company)", COMPANY_SEARCH_CREDIT_LABEL, "Business profile data"],
                           ["Domain Search (per contact)", DOMAIN_SEARCH_CREDIT_LABEL, "All contacts at one company"],
-                          ["Influencer Search (per profile)", INFLUENCER_SEARCH_CREDIT_LABEL, `Email enrichment: ${ENRICH_EMAIL_CREDIT_TEXT} when found`],
+                          ["Influencer Search (per profile)", INFLUENCER_SEARCH_CREDIT_LABEL, guideText("Email enrichment: {price} when found").replace("{price}", ENRICH_EMAIL_CREDIT_TEXT)],
                           ["Email Enrichment", ENRICH_EMAIL_CREDIT_LABEL, "Charged only when contact info is found"],
                           ["Phone Enrichment", ENRICH_PHONE_CREDIT_LABEL, "Charged only when contact info is found"],
                           ["AI Actions (messages, etc.)", "usage-based", "Regular AI credits by token usage"],
                           ["CSV Export", "0", "Always free"],
                         ].map(([action, cost, note]) => (
                           <tr key={action}>
-                            <td className="py-2">{action}</td>
-                            <td className="py-2 text-right font-medium">{cost}</td>
-                            <td className="py-2 text-right text-xs text-muted-foreground">{note}</td>
+                            <td className="py-2">{guideText(action)}</td>
+                            <td className="py-2 text-right font-medium">{guideText(cost)}</td>
+                            <td className="py-2 text-right text-xs text-muted-foreground">{guideText(note)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -672,20 +604,12 @@ export default function TutorialsPage() {
                   </div>
 
                   <Tip>
-                    <strong>Save credits:</strong> Run a Local Search first to validate your
-                    target market before spending {PEOPLE_SEARCH_CREDIT_TEXT} on a People Search.
-                    Local searches are the most affordable way to test a new niche or city.
-                  </Tip>
+                    <strong>{regionalText("Save credits:")}</strong>{" "}{regionalText("Run a Local Search first to validate your target market before spending")}{" "}{PEOPLE_SEARCH_CREDIT_TEXT}{" "}{regionalText("on a People Search. Local searches are the most affordable way to test a new niche or city.")}</Tip>
 
-                  <p className="text-sm text-muted-foreground">
-                    Your live credit balance is always visible under your name at the
-                    bottom-left of the sidebar. If it runs out, searches and enrichment pause
-                    until you add more credits.
-                  </p>
+                  <p className="text-sm text-muted-foreground">{regionalText("Your live credit balance is always visible under your name at the bottom-left of the sidebar. If it runs out, searches and enrichment pause until you add more credits.")}</p>
 
-                  <p className="text-sm text-muted-foreground">
-                    To buy more credits, click your name at the bottom-left and choose{" "}
-                    <strong>Open Credit Wallet</strong> — it links directly to{" "}
+                  <p className="text-sm text-muted-foreground">{regionalText("To buy more credits, click your name at the bottom-left and choose")}{" "}
+                    <strong>{regionalText("Open Credit Wallet")}</strong>{" "}{regionalText("— it links directly to")}{" "}
                     <a
                       href="https://credits.scaleplus.gg/"
                       target="_blank"
@@ -693,9 +617,7 @@ export default function TutorialsPage() {
                       className="text-primary underline"
                     >
                       credits.scaleplus.gg
-                    </a>{" "}
-                    where you can purchase more.
-                  </p>
+                    </a>{" "}{regionalText("where you can purchase more.")}</p>
                 </CardContent>
               </Card>
 
@@ -703,21 +625,11 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Wallet aria-hidden="true" className="h-5 w-5 text-primary" />
-                    Your Account &amp; Credits
-                  </CardTitle>
-                  <CardDescription>
-                    Your balance, always in view and never in the way
-                  </CardDescription>
+                    <Wallet aria-hidden="true" className="h-5 w-5 text-primary" />{regionalText("Your Account & Credits")}</CardTitle>
+                  <CardDescription>{regionalText("Your balance, always in view and never in the way")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground">
-                    The account row at the bottom-left of the sidebar shows your name and, under
-                    it, your live balance, for example <strong>273,281 credits</strong>. With the
-                    sidebar collapsed to icons, point at your avatar to see the balance. On a
-                    phone the balance also shows as a small chip in the header; tap it to open
-                    the menu.
-                  </p>
+                  <p className="text-sm text-muted-foreground">{regionalText("The account row at the bottom-left of the sidebar shows your name and, under it, your live balance, for example")}{" "}<strong>{regionalText("273,281 credits")}</strong>{controlText(". With the sidebar collapsed to icons, point at your avatar to see the balance. On a phone the balance also shows as a small chip in the header; tap it to open the menu.")}</p>
                   <div className="space-y-2 text-sm text-muted-foreground">
                     {[
                       ["Grey", "All good. Plenty of credits for your next searches."],
@@ -725,19 +637,14 @@ export default function TutorialsPage() {
                       ["Red", "Out of credits. Searches and enrichment pause until you top up."],
                     ].map(([state, desc]) => (
                       <div key={state} className="flex gap-2">
-                        <span className="w-16 shrink-0 font-medium text-foreground">{state}</span>
-                        <span>{desc}</span>
+                        <span className="w-16 shrink-0 font-medium text-foreground">{guideText(state)}</span>
+                        <span>{guideText(desc)}</span>
                       </div>
                     ))}
                   </div>
                   <Tip>
-                    <strong>Click your name</strong> (or Tab to it and press Enter) to open the
-                    account menu: credits remaining, the credits you've used,{" "}
-                    <strong>What things cost</strong> (the price per result for each search
-                    type), an <strong>Open Credit Wallet</strong> button, then Integrations,
-                    Theme, Help &amp; Tutorials, Support and Log out. You're only charged for
-                    results we find.
-                  </Tip>
+                    <strong>{regionalText("Click your name")}</strong>{" "}{regionalText("(or Tab to it and press Enter) to open the account menu: credits remaining, the credits you've used,")}{" "}
+                    <strong>{regionalText("What things cost")}</strong>{" "}{regionalText("(the price per result for each search type), an")}{" "}<strong>{regionalText("Open Credit Wallet")}</strong>{" "}{regionalText("button, then Integrations, Theme, Help & Tutorials, Support and Log out. You're only charged for results we find.")}</Tip>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -765,7 +672,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -775,55 +682,28 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-primary" />
-                    Talk to the Lead Finder agent
-                  </CardTitle>
-                  <CardDescription>
-                    Pro Max: say who you want in your own words; approve each step
-                  </CardDescription>
+                    <Sparkles className="h-5 w-5 text-primary" />{regionalText("Talk to the Lead Finder agent")}</CardTitle>
+                  <CardDescription>{regionalText("Pro Max: say who you want in your own words; approve each step")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    With Pro Max, <strong>Lead Search → New Search</strong> opens on
-                    "Who do you want to find?". Type who you're after, or tap{" "}
-                    <strong>Find people</strong>, <strong>Find local businesses</strong>,{" "}
-                    <strong>Find companies</strong> or <strong>Find creators</strong> first. The
-                    same conversation opens from <strong>Agent</strong> in the header on any page.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("With Pro Max,")}{" "}<strong>{regionalText("Lead Search → New Search")}</strong>{" "}{regionalText("opens on \"Who do you want to find?\". Type who you're after, or tap")}{" "}
+                    <strong>{regionalText("Find people")}</strong>, <strong>{regionalText("Find local businesses")}</strong>,{" "}
+                    <strong>{regionalText("Find companies")}</strong>{" "}{regionalText("or")}{" "}<strong>{regionalText("Find creators")}</strong>{" "}{regionalText("first. The same conversation opens from")}{" "}<strong>{regionalText("Agent")}</strong>{" "}{regionalText("in the header on any page.")}</p>
                   <div className="space-y-4">
-                    <Step number={1} title="Describe who you want">
-                      For example "dentists in Tampa, I need their emails" or "HR managers in
-                      Chicago, 10 results".
+                    <Step number={1} title={regionalText("Describe who you want")}>{regionalText("For example \"dentists in Tampa, I need their emails\" or \"HR managers in Chicago, 10 results\".")}</Step>
+                    <Step number={2} title={regionalText("Answer a quick question or two")}>{regionalText("If something is missing — the city, how many results, which list — the agent asks with tap-to-answer buttons. Tap one, or choose")}{" "}
+                      <strong>{regionalText("Something else")}</strong>{" "}{regionalText("and type your own answer.")}</Step>
+                    <Step number={3} title={regionalText("Review the approval card")}>{regionalText("The card shows the search type, the criteria, the most it can cost and the list it saves to (a new list is marked")}{" "}<strong>{regionalText("New")}</strong>{regionalText("). Press")}{" "}
+                      <strong>{regionalText("Approve & run")}</strong>, <strong>{regionalText("Edit")}</strong>{" "}{regionalText("to open the search form already filled in, or")}{" "}<strong>{regionalText("Reject")}</strong>.
                     </Step>
-                    <Step number={2} title="Answer a quick question or two">
-                      If something is missing — the city, how many results, which list — the agent
-                      asks with tap-to-answer buttons. Tap one, or choose{" "}
-                      <strong>Something else</strong> and type your own answer.
-                    </Step>
-                    <Step number={3} title="Review the approval card">
-                      The card shows the search type, the criteria, the most it can cost and the
-                      list it saves to (a new list is marked <strong>New</strong>). Press{" "}
-                      <strong>Approve &amp; run</strong>, <strong>Edit</strong> to open the search
-                      form already filled in, or <strong>Reject</strong>.
-                    </Step>
-                    <Step number={4} title="See the results and keep going">
-                      When the search finishes, a results card shows how many leads were found,
-                      how many have an email or phone, and a few examples. Tap{" "}
-                      <strong>Open list</strong>, or a next step such as{" "}
-                      <strong>Enrich the ones without email</strong>,{" "}
-                      <strong>Score them</strong> or <strong>Send to PipeLeads CRM</strong>.
+                    <Step number={4} title={regionalText("See the results and keep going")}>{regionalText("When the search finishes, a results card shows how many leads were found, how many have an email or phone, and a few examples. Tap")}{" "}
+                      <strong>{regionalText("Open list")}</strong>{regionalText(", or a next step such as")}{" "}
+                      <strong>{regionalText("Enrich the ones without email")}</strong>,{" "}
+                      <strong>{regionalText("Score them")}</strong>{" "}{regionalText("or")}{" "}<strong>{regionalText("Send to PipeLeads CRM")}</strong>.
                     </Step>
                   </div>
-                  <Tip>
-                    You can also ask it to apply or remove a label, give you the CSV export link,
-                    add leads to a MailBaser list, run a recent search again, tell you your credit
-                    balance, or save a search as a daily, weekly or monthly AI Agent.
-                  </Tip>
-                  <Note>
-                    Nothing that costs credits or changes your data happens until you approve its
-                    card. The conversation itself uses a small amount of AI credits. Without Pro
-                    Max you keep "Describe who you want" and see a link to upgrade.
-                  </Note>
+                  <Tip>{regionalText("You can also ask it to apply or remove a label, give you the CSV export link, add leads to a MailBaser list, run a recent search again, tell you your credit balance, or save a search as a daily, weekly or monthly AI Agent.")}</Tip>
+                  <Note>{regionalText("Nothing that costs credits or changes your data happens until you approve its card. The conversation itself uses a small amount of AI credits. Without Pro Max you keep \"Describe who you want\" and see a link to upgrade.")}</Note>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -833,73 +713,41 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <WandSparkles className="h-5 w-5 text-primary" />
-                    Describe who you want
-                  </CardTitle>
-                  <CardDescription>
-                    The fastest way to start: say it in your own words and we set up the search for you
-                  </CardDescription>
+                    <WandSparkles className="h-5 w-5 text-primary" />{regionalText("Describe who you want")}</CardTitle>
+                  <CardDescription>{regionalText("The fastest way to start: say it in your own words and we set up the search for you")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div className="space-y-4">
-                    <Step number={1} title="Type a sentence">
-                      At the top of <strong>Lead Search → New Search</strong>, type who you're looking
-                      for — for example "dentists in Tampa, FL", "marketing directors at SaaS companies
-                      in Texas" or "people who work at acme.com" — and click{" "}
-                      <strong>Set up my search</strong>.
+                    <Step number={1} title={regionalText("Type a sentence")}>{regionalText("At the top of")}{" "}<strong>{regionalText("Lead Search → New Search")}</strong>{regionalText(", type who you're looking for — for example \"dentists in Tampa, FL\", \"marketing directors at SaaS companies in Texas\" or \"people who work at acme.com\" — and click")}{" "}
+                      <strong>{regionalText("Set up my search")}</strong>.
                     </Step>
-                    <Step number={2} title="Check what we picked">
-                      We choose the matching search, open its form already filled in, and tell you why
-                      in one line ("We picked Local search because you described businesses in a
-                      place"). If it's not what you meant, click{" "}
-                      <strong>Not right? Choose another search</strong>.
+                    <Step number={2} title={regionalText("Check what we picked")}>{regionalText("We choose the matching search, open its form already filled in, and tell you why in one line (\"We picked Local search because you described businesses in a place\"). If it's not what you meant, click")}{" "}
+                      <strong>{regionalText("Not right? Choose another search")}</strong>.
                     </Step>
-                    <Step number={3} title="Review, then run">
-                      Nothing runs until you click <strong>Continue</strong>. Change any field first — we
-                      only fill in what you actually said.
-                    </Step>
+                    <Step number={3} title={regionalText("Review, then run")}>{regionalText("Nothing runs until you click")}{" "}<strong>{regionalText("Continue")}</strong>{controlText(". Change any field first — we only fill in what you actually said.")}</Step>
                   </div>
-                  <Note>
-                    Reading your description uses a small amount of AI credits, like the other AI
-                    tools. If we can't tell what you mean, we say so and you can rephrase or pick a
-                    search yourself — nothing else is charged.
-                  </Note>
+                  <Note>{regionalText("Reading your description uses a small amount of AI credits, like the other AI tools. If we can't tell what you mean, we say so and you can rephrase or pick a search yourself — nothing else is charged.")}</Note>
                 </CardContent>
               </Card>
 
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-primary" />
-                    Examples, lists and cost
-                  </CardTitle>
-                  <CardDescription>What the search cards and forms now show you before you spend anything</CardDescription>
+                    <Sparkles className="h-5 w-5 text-primary" />{regionalText("Examples, lists and cost")}</CardTitle>
+                  <CardDescription>{regionalText("What the search cards and forms now show you before you spend anything")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4 text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
                   <p>
-                    <strong>Search cards.</strong> Each card says what it finds, who it's best for, what
-                    you get back and its price per result. Click a <strong>Try "…"</strong> example to
-                    open that search already filled in.
+                    <strong>{regionalText("Search cards.")}</strong>{" "}{regionalText("Each card says what it finds, who it's best for, what you get back and its price per result. Click a")}{" "}<strong>{regionalText("Try \"…\"")}</strong>{" "}{regionalText("example to open that search already filled in.")}</p>
+                  <p>
+                    <strong>{regionalText("No list to make first.")}</strong>{" "}{regionalText("\"Save results to\" starts on")}{" "}
+                    <strong>{regionalText("New list (auto-named)")}</strong>{controlText(". When you run the search we create a list named from your criteria and the date, like \"Dentist – Tampa, FL – Sep 24\". You can still pick one of your existing lists of the same search type, or choose")}{" "}
+                    <strong>{regionalText("New list with my own name")}</strong>.
                   </p>
                   <p>
-                    <strong>No list to make first.</strong> "Save results to" starts on{" "}
-                    <strong>New list (auto-named)</strong>. When you run the search we create a list
-                    named from your criteria and the date, like "Dentist – Tampa, FL – Sep 24". You
-                    can still pick one of your existing lists of the same search type, or choose{" "}
-                    <strong>New list with my own name</strong>.
-                  </p>
+                    <strong>{regionalText("Cost before you search.")}</strong>{" "}{regionalText("Under the Continue button you'll see the most a search can cost, for example \"Up to 25 results × 50 credits = 1,250 credits\". You're only charged for results we actually find. If that's more than your balance, a note links to your Credit Wallet.")}</p>
                   <p>
-                    <strong>Cost before you search.</strong> Under the Continue button you'll see the
-                    most a search can cost, for example "Up to 25 results × 50 credits = 1,250
-                    credits". You're only charged for results we actually find. If that's more than
-                    your balance, a note links to your Credit Wallet.
-                  </p>
-                  <p>
-                    <strong>Pick up where you left off.</strong> Below the cards you'll find your last
-                    six searches with how many results each found. Click <strong>Open list</strong>{" "}
-                    to see the leads, or <strong>Run again</strong> to repeat the same search into the
-                    same list (it's charged like a new search).
-                  </p>
+                    <strong>{regionalText("Pick up where you left off.")}</strong>{" "}{regionalText("Below the cards you'll find your last six searches with how many results each found. Click")}{" "}<strong>{regionalText("Open list")}</strong>{" "}{regionalText("to see the leads, or")}{" "}<strong>{regionalText("Run again")}</strong>{" "}{regionalText("to repeat the same search into the same list (it's charged like a new search).")}</p>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -908,20 +756,12 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Search className="h-5 w-5 text-primary" />
-                    Choosing the Right Search Type
-                  </CardTitle>
-                  <CardDescription>
-                    PipeLeads has five ways to find leads — each one is designed for a different goal
-                  </CardDescription>
+                    <Search className="h-5 w-5 text-primary" />{regionalText("Choosing the Right Search Type")}</CardTitle>
+                  <CardDescription>{regionalText("PipeLeads has five ways to find leads — each one is designed for a different goal")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    When you click <strong>Lead Search → New Search</strong>, you can describe who
-                    you want in your own words (see <strong>Describe &amp; Examples</strong>) or pick
-                    one of five search cards. Click a card to select it — you'll see a checkmark
-                    appear — then fill in the form that appears below and click{" "}
-                    <strong>→ Continue</strong>.
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("When you click")}{" "}<strong>{regionalText("Lead Search → New Search")}</strong>{regionalText(", you can describe who you want in your own words (see")}{" "}<strong>{regionalText("Describe & Examples")}</strong>{controlText(") or pick one of five search cards. Click a card to select it — you'll see a checkmark appear — then fill in the form that appears below and click")}{" "}
+                    <strong>{regionalText("→ Continue")}</strong>.
                   </p>
 
                   <div className="space-y-3">
@@ -958,7 +798,7 @@ export default function TutorialsPage() {
                         icon: Instagram,
                         label: "Influencer Search",
                         cost: INFLUENCER_SEARCH_CREDIT_LABEL,
-                        desc: `Find influencers on Instagram, TikTok, or YouTube. Filter by follower count, engagement rate, niche, language, and more. Add email enrichment for ${ENRICH_EMAIL_CREDIT_TEXT} when found.`,
+                        desc: guideText("Find influencers on Instagram, TikTok, or YouTube. Filter by follower count, engagement rate, niche, language, and more. Add email enrichment for {price} when found.").replace("{price}", ENRICH_EMAIL_CREDIT_TEXT),
                         best: "Influencer marketing campaigns, partnership outreach",
                       },
                     ].map((item) => (
@@ -966,27 +806,21 @@ export default function TutorialsPage() {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2 font-semibold text-sm">
                             <item.icon className="h-4 w-4 text-primary" />
-                            {item.label}
+                            {guideText(item.label)}
                           </div>
                           <span className="text-xs bg-muted px-2 py-0.5 rounded-full font-medium">
-                            {item.cost}
+                            {guideText(item.cost)}
                           </span>
                         </div>
-                        <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{guideText(item.desc)}</p>
                         <p className="text-xs text-primary/80">
-                          <strong>Best for:</strong> {item.best}
+                          <strong>{regionalText("Best for:")}</strong> {guideText(item.best)}
                         </p>
                       </div>
                     ))}
                   </div>
 
-                  <Note>
-                    Every search saves leads to a <strong>list</strong>. By default we create a new
-                    list named after your search, or you can pick an existing one. This lets you keep
-                    different campaigns organized in separate lists. Your credit balance is
-                    checked before every search — if it's negative, the search won't run
-                    until you add more credits.
-                  </Note>
+                  <Note>{regionalText("Every search saves leads to a")}{" "}<strong>{regionalText("list")}</strong>{controlText(". By default we create a new list named after your search, or you can pick an existing one. This lets you keep different campaigns organized in separate lists. Your credit balance is checked before every search — if it's negative, the search won't run until you add more credits.")}</Note>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -995,81 +829,37 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Users className="h-5 w-5 text-primary" />
-                    People Search
-                  </CardTitle>
-                  <CardDescription>
-                    Find specific professionals on LinkedIn with powerful filtering
-                  </CardDescription>
+                    <Users className="h-5 w-5 text-primary" />{regionalText("People Search")}</CardTitle>
+                  <CardDescription>{regionalText("Find specific professionals on LinkedIn with powerful filtering")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    The People Search is the most detailed search in PipeLeads. It searches
-                    LinkedIn's professional database, so you'll get results with full professional
-                    profiles—job title, company, location, and often an email address.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("The People Search is the most detailed search in PipeLeads. It searches LinkedIn's professional database, so you'll get results with full professional profiles—job title, company, location, and often an email address.")}</p>
 
                   <div className="space-y-3">
-                    <p className="text-sm font-semibold">How to run a People Search:</p>
+                    <p className="text-sm font-semibold">{regionalText("How to run a People Search:")}</p>
                     <div className="space-y-4">
-                      <Step number={1} title="Select People Search">
-                        On the New Search page, click the <strong>People Search</strong> card.
-                        You'll see a checkmark appear on it, and the search form will open below.
-                      </Step>
-                      <Step number={2} title="Enter a Description">
-                        In the <strong>Description</strong> field, describe the type of person
-                        you're looking for. Examples: "Web Designer", "HR Manager at tech
-                        companies", "Real Estate Agent". Be descriptive but not too narrow.
-                      </Step>
-                      <Step number={3} title="Set Location">
-                        Start typing a city or region in the <strong>Location</strong> field.
-                        After you type 3 or more characters, a dropdown will appear with matching
-                        locations—select one from the list to make sure the spelling is exactly
-                        right. This matters: LinkedIn search is location-sensitive.
-                      </Step>
-                      <Step number={4} title="Set Results Limit">
-                        Choose how many contacts to return. Each contact costs {PEOPLE_SEARCH_CREDIT_TEXT},
-                        so start with a small test search before committing to a larger one.
-                      </Step>
-                      <Step number={5} title="Use Advanced Filters (optional)">
-                        Click <strong>Advanced filters</strong> to access 15+ extra fields:
-                        Job Title, Department, Management Level, Skills, Years of Experience,
-                        Company Name, Industry, Company Size, Education, and more. Only fill in
-                        what matters—leaving filters blank is fine.
-                      </Step>
-                      <Step number={6} title="Pick a List and Search">
-                        Choose an existing list from the dropdown, or type a name and click
-                        <strong> Create new list</strong>. Then click <strong>→ Continue</strong>.
-                        When the search completes, open the list to review the results.
-                      </Step>
+                      <Step number={1} title={controlText("Select People Search")}>{regionalText("On the New Search page, click the")}{" "}<strong>{regionalText("People Search")}</strong>{" "}{regionalText("card. You'll see a checkmark appear on it, and the search form will open below.")}</Step>
+                      <Step number={2} title={regionalText("Enter a Description")}>{regionalText("In the")}{" "}<strong>{regionalText("Description")}</strong>{" "}{regionalText("field, describe the type of person you're looking for. Examples: \"Web Designer\", \"HR Manager at tech companies\", \"Real Estate Agent\". Be descriptive but not too narrow.")}</Step>
+                      <Step number={3} title={regionalText("Set Location")}>{regionalText("Start typing a city or region in the")}{" "}<strong>{regionalText("Location")}</strong>{" "}{controlText("field. After you type 3 or more characters, a dropdown will appear with matching locations—select one from the list to make sure the spelling is exactly right. This matters: LinkedIn search is location-sensitive.")}</Step>
+                      <Step number={4} title={regionalText("Set Results Limit")}>{regionalText("Choose how many contacts to return. Each contact costs")}{" "}{PEOPLE_SEARCH_CREDIT_TEXT}{regionalText(", so start with a small test search before committing to a larger one.")}</Step>
+                      <Step number={5} title={regionalText("Use Advanced Filters (optional)")}>{regionalText("Click")}{" "}<strong>{regionalText("Advanced filters")}</strong>{" "}{regionalText("to access 15+ extra fields: Job Title, Department, Management Level, Skills, Years of Experience, Company Name, Industry, Company Size, Education, and more. Only fill in what matters—leaving filters blank is fine.")}</Step>
+                      <Step number={6} title={regionalText("Pick a List and Search")}>{regionalText("Choose an existing list from the dropdown, or type a name and click")}<strong>{" "}{regionalText("Create new list")}</strong>{controlText(". Then click")}{" "}<strong>{regionalText("→ Continue")}</strong>{controlText(". When the search completes, open the list to review the results.")}</Step>
                     </div>
                   </div>
 
                   <Tip>
-                    <strong>Pro tip — Start broad, then narrow:</strong> If you over-filter,
-                    LinkedIn returns fewer results or even zero. Start with just a Description
-                    and Location. Once you see the results, you'll know what additional filters
-                    would help refine them.
-                  </Tip>
+                    <strong>{regionalText("Pro tip — Start broad, then narrow:")}</strong>{" "}{regionalText("If you over-filter, LinkedIn returns fewer results or even zero. Start with just a Description and Location. Once you see the results, you'll know what additional filters would help refine them.")}</Tip>
 
                   <div className="space-y-2">
-                    <p className="text-sm font-semibold">Common Questions:</p>
+                    <p className="text-sm font-semibold">{regionalText("Common Questions:")}</p>
                     <div className="space-y-3">
                       <div className="rounded-lg bg-muted/50 p-3">
-                        <p className="text-xs font-semibold mb-1">Why did I get zero results?</p>
-                        <p className="text-xs text-muted-foreground">
-                          Usually this means your filters are too specific. Try removing some
-                          advanced filters, or check that your location was selected from the
-                          dropdown (not typed manually).
-                        </p>
+                        <p className="text-xs font-semibold mb-1">{regionalText("Why did I get zero results?")}</p>
+                        <p className="text-xs text-muted-foreground">{regionalText("Usually this means your filters are too specific. Try removing some advanced filters, or check that your location was selected from the dropdown (not typed manually).")}</p>
                       </div>
                       <div className="rounded-lg bg-muted/50 p-3">
-                        <p className="text-xs font-semibold mb-1">Not all results have emails. Is that normal?</p>
-                        <p className="text-xs text-muted-foreground">
-                          Yes—email availability depends on what's publicly linked to a LinkedIn
-                          profile. Use the <strong>Data Enrichment</strong> feature to find
-                          missing emails after your search.
-                        </p>
+                        <p className="text-xs font-semibold mb-1">{regionalText("Not all results have emails. Is that normal?")}</p>
+                        <p className="text-xs text-muted-foreground">{regionalText("Yes—email availability depends on what's publicly linked to a LinkedIn profile. Use the")}{" "}<strong>{regionalText("Data Enrichment")}</strong>{" "}{regionalText("feature to find missing emails after your search.")}</p>
                       </div>
                     </div>
                   </div>
@@ -1081,53 +871,23 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <MapPin className="h-5 w-5 text-primary" />
-                    Local Search
-                  </CardTitle>
-                  <CardDescription>
-                    The simplest way to find local businesses in any city
-                  </CardDescription>
+                    <MapPin className="h-5 w-5 text-primary" />{regionalText("Local Search")}</CardTitle>
+                  <CardDescription>{regionalText("The simplest way to find local businesses in any city")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Local Search finds brick-and-mortar businesses and local service providers
-                    using Google Maps data. It's the easiest search to start with—just two
-                    fields—and it costs {LOCAL_SEARCH_CREDIT_TEXT} (and
-                    free if no email is found).
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Local Search finds brick-and-mortar businesses and local service providers using Google Maps data. It's the easiest search to start with—just two fields—and it costs")}{" "}{LOCAL_SEARCH_CREDIT_TEXT}{" "}{regionalText("(and free if no email is found).")}</p>
 
                   <div className="space-y-4">
-                    <Step number={1} title="Select Local Search">
-                      Click the <strong>Local Search</strong> card on the New Search page.
-                    </Step>
-                    <Step number={2} title="Enter Business Type">
-                      Type what kind of business you want to find. Examples: "Dentist",
-                      "Hair Salon", "Auto Repair Shop", "Yoga Studio", "Real Estate Agency".
-                      You can also be specific: "Italian Restaurant" or "Family Law Attorney".
-                    </Step>
-                    <Step number={3} title="Enter Location">
-                      Type a city name (e.g., "Miami, FL" or "Seattle, WA"). After 3
-                      characters, a dropdown appears with matching locations—pick one to
-                      ensure the correct format.
-                    </Step>
-                    <Step number={4} title="Pick a List and Run">
-                      Select or create a list, then click <strong>→ Continue</strong>. When the
-                      search completes, open the list to review the results.
-                    </Step>
+                    <Step number={1} title={controlText("Select Local Search")}>{regionalText("Click the")}{" "}<strong>{regionalText("Local Search")}</strong>{" "}{regionalText("card on the New Search page.")}</Step>
+                    <Step number={2} title={regionalText("Enter Business Type")}>{regionalText("Type what kind of business you want to find. Examples: \"Dentist\", \"Hair Salon\", \"Auto Repair Shop\", \"Yoga Studio\", \"Real Estate Agency\". You can also be specific: \"Italian Restaurant\" or \"Family Law Attorney\".")}</Step>
+                    <Step number={3} title={regionalText("Enter Location")}>{regionalText("Type a city name (e.g., \"Miami, FL\" or \"Seattle, WA\"). After 3 characters, a dropdown appears with matching locations—pick one to ensure the correct format.")}</Step>
+                    <Step number={4} title={regionalText("Pick a List and Run")}>{controlText("Select or create a list, then click")}{" "}<strong>{regionalText("→ Continue")}</strong>{controlText(". When the search completes, open the list to review the results.")}</Step>
                   </div>
 
-                  <Note>
-                    Local Search results can include business and contact details when they are
-                    available. Treat the results as a starting point: review each business before
-                    you begin outreach.
-                  </Note>
+                  <Note>{regionalText("Local Search results can include business and contact details when they are available. Treat the results as a starting point: review each business before you begin outreach.")}</Note>
 
                   <Tip>
-                    <strong>Local Search is great for testing:</strong> Before spending {PEOPLE_SEARCH_CREDIT_TEXT}
-                    on People Search contacts, use Local Search to validate whether a
-                    particular type of business in a city actually exists in large enough numbers
-                    for your campaign.
-                  </Tip>
+                    <strong>{regionalText("Local Search is great for testing:")}</strong>{" "}{regionalText("Before spending")}{" "}{PEOPLE_SEARCH_CREDIT_TEXT}{regionalText("on People Search contacts, use Local Search to validate whether a particular type of business in a city actually exists in large enough numbers for your campaign.")}</Tip>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1137,23 +897,14 @@ export default function TutorialsPage() {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Building2 className="h-5 w-5 text-primary" />
-                      Company Search
-                    </CardTitle>
-                    <CardDescription>
-                      Build a target account list by searching for companies
-                    </CardDescription>
+                      <Building2 className="h-5 w-5 text-primary" />{regionalText("Company Search")}</CardTitle>
+                    <CardDescription>{regionalText("Build a target account list by searching for companies")}</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-5">
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      Company Search finds businesses—not individual people—based on filters
-                      like industry, company size, technologies they use, and revenue range.
-                      It's the starting point for account-based marketing: find the companies
-                      first, then drill into their contacts with a Domain Search.
-                    </p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Company Search finds businesses—not individual people—based on filters like industry, company size, technologies they use, and revenue range. It's the starting point for account-based marketing: find the companies first, then drill into their contacts with a Domain Search.")}</p>
 
                     <div className="space-y-2">
-                      <p className="text-sm font-semibold">Available filters:</p>
+                      <p className="text-sm font-semibold">{regionalText("Available filters:")}</p>
                       <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                         {[
                           "Description / Keywords",
@@ -1167,58 +918,32 @@ export default function TutorialsPage() {
                         ].map((f) => (
                           <div key={f} className="flex items-center gap-1.5">
                             <CheckCircle2 className="h-3 w-3 text-primary shrink-0" />
-                            {f}
+                            {guideText(f)}
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    <Tip>
-                      Use the <strong>Technologies</strong> filter to find companies running a
-                      specific software stack—useful if you sell integrations or services that
-                      complement a particular platform.
-                    </Tip>
+                    <Tip>{regionalText("Use the")}{" "}<strong>{regionalText("Technologies")}</strong>{" "}{regionalText("filter to find companies running a specific software stack—useful if you sell integrations or services that complement a particular platform.")}</Tip>
                   </CardContent>
                 </Card>
 
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <Globe className="h-5 w-5 text-primary" />
-                      Domain Search
-                    </CardTitle>
-                    <CardDescription>
-                      Get every contact at a specific company with one search
-                    </CardDescription>
+                      <Globe className="h-5 w-5 text-primary" />{regionalText("Domain Search")}</CardTitle>
+                    <CardDescription>{regionalText("Get every contact at a specific company with one search")}</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-5">
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      Domain Search takes a single company name or website address and returns
-                      all publicly available email contacts at that company. If you already
-                      know exactly which company you want to target, this is the fastest way
-                      to get their team's contact details.
-                    </p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Domain Search takes a single company name or website address and returns all publicly available email contacts at that company. If you already know exactly which company you want to target, this is the fastest way to get their team's contact details.")}</p>
 
                     <div className="space-y-3">
-                      <Step number={1} title="Select Domain Search">
-                        Click the <strong>Domain Search</strong> card.
-                      </Step>
-                      <Step number={2} title="Enter Company Name or Website">
-                        Type either the company name (e.g., "Amazon") or their website
-                        (e.g., "amazon.com"). Either format works.
-                      </Step>
-                      <Step number={3} title="Run the Search">
-                        Pick a list, click <strong>→ Continue</strong>, and wait. Credits are
-                        charged per contact found—so if 7 staff members have public emails,
-                        you'll use {DOMAIN_SEVEN_CONTACTS_CREDITS} credits.
-                      </Step>
+                      <Step number={1} title={controlText("Select Domain Search")}>{regionalText("Click the")}{" "}<strong>{regionalText("Domain Search")}</strong>{" "}{regionalText("card.")}</Step>
+                      <Step number={2} title={regionalText("Enter Company Name or Website")}>{regionalText("Type either the company name (e.g., \"Amazon\") or their website (e.g., \"amazon.com\"). Either format works.")}</Step>
+                      <Step number={3} title={regionalText("Run the Search")}>{regionalText("Pick a list, click")}{" "}<strong>{regionalText("→ Continue")}</strong>{regionalText(", and wait. Credits are charged per contact found—so if 7 staff members have public emails, you'll use")}{" "}{DOMAIN_SEVEN_CONTACTS_CREDITS}{" "}{regionalText("credits.")}</Step>
                     </div>
 
-                    <Note>
-                      Domain Search only finds contacts with <em>publicly available</em> email
-                      addresses. For companies with strict privacy settings, you may get fewer
-                      results than expected.
-                    </Note>
+                    <Note>{regionalText("Domain Search only finds contacts with")}{" "}<em>{regionalText("publicly available")}</em>{" "}{regionalText("email addresses. For companies with strict privacy settings, you may get fewer results than expected.")}</Note>
                   </CardContent>
                 </Card>
               </div>
@@ -1228,62 +953,33 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Instagram className="h-5 w-5 text-primary" />
-                    Influencer Search
-                  </CardTitle>
-                  <CardDescription>
-                    Find social media influencers on Instagram, TikTok, and YouTube
-                  </CardDescription>
+                    <Instagram className="h-5 w-5 text-primary" />{regionalText("Influencer Search")}</CardTitle>
+                  <CardDescription>{regionalText("Find social media influencers on Instagram, TikTok, and YouTube")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Influencer Search helps you find content creators whose audiences match
-                    your target customer. Whether you're looking for micro-influencers (10K
-                    followers) for authentic brand partnerships or larger accounts for broad
-                    exposure, you can filter precisely for what fits your campaign and budget.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Influencer Search helps you find content creators whose audiences match your target customer. Whether you're looking for micro-influencers (10K followers) for authentic brand partnerships or larger accounts for broad exposure, you can filter precisely for what fits your campaign and budget.")}</p>
 
                   <div className="space-y-4">
-                    <Step number={1} title="Select Platform">
-                      At the top of the Influencer Search form, choose your platform:
-                      <strong> Instagram</strong>, <strong>TikTok</strong>, or{" "}
-                      <strong>YouTube</strong>. Each has platform-specific filters.
-                    </Step>
-                    <Step number={2} title="Set Audience Filters">
-                      The most important filters are:
-                      <ul className="mt-1 space-y-1 list-disc list-inside text-xs">
-                        <li><strong>Hashtags</strong> — content categories (e.g., #fitness, #entrepreneur)</li>
-                        <li><strong>Followers</strong> — minimum and maximum follower range</li>
-                        <li><strong>Engagement Rate</strong> — how active their audience is</li>
-                        <li><strong>Language</strong> — the language the influencer posts in</li>
-                        <li><strong>Category</strong> — niche (Beauty, Tech, Lifestyle, etc.)</li>
+                    <Step number={1} title={controlText("Select Platform")}>{regionalText("At the top of the Influencer Search form, choose your platform:")}<strong>{" "}{regionalText("Instagram")}</strong>, <strong>{regionalText("TikTok")}</strong>{regionalText(", or")}{" "}
+                      <strong>{regionalText("YouTube")}</strong>{controlText(". Each has platform-specific filters.")}</Step>
+                    <Step number={2} title={regionalText("Set Audience Filters")}>{regionalText("The most important filters are:")}<ul className="mt-1 space-y-1 list-disc list-inside text-xs">
+                        <li><strong>{regionalText("Hashtags")}</strong>{" "}{regionalText("— content categories (e.g., #fitness, #entrepreneur)")}</li>
+                        <li><strong>{regionalText("Followers")}</strong>{" "}{regionalText("— minimum and maximum follower range")}</li>
+                        <li><strong>{regionalText("Engagement Rate")}</strong>{" "}{regionalText("— how active their audience is")}</li>
+                        <li><strong>{regionalText("Language")}</strong>{" "}{regionalText("— the language the influencer posts in")}</li>
+                        <li><strong>{regionalText("Category")}</strong>{" "}{regionalText("— niche (Beauty, Tech, Lifestyle, etc.)")}</li>
                       </ul>
                     </Step>
-                    <Step number={3} title="Optional: Search by Username">
-                      If you already know a specific influencer, click{" "}
-                      <strong>Search by Username</strong> to look up their profile directly.
-                    </Step>
-                    <Step number={4} title="Location and verified accounts">
-                      Creators rarely list where they live, so the location is searched as a
-                      keyword next to your niche. Pick the country or city itself from the
-                      suggestions, or leave it empty for a wider search. Ticking{" "}
-                      <strong>Verified accounts only</strong> or using a narrow follower range
-                      shrinks results a lot.
-                    </Step>
-                    <Step number={5} title="Add Email Enrichment (optional)">
-                      Run the search first, then use <strong>Data Enrichment</strong> from the
-                      saved list if you want to look for missing email addresses. This costs{" "}
-                      {ENRICH_EMAIL_CREDIT_TEXT} when contact information is found. Creator emails
-                      come from what they publish in their bio; lookups work from LinkedIn
-                      profiles, so they rarely find more for creator-only leads.
-                    </Step>
+                    <Step number={3} title={regionalText("Optional: Search by Username")}>{regionalText("If you already know a specific influencer, click")}{" "}
+                      <strong>{regionalText("Search by Username")}</strong>{" "}{regionalText("to look up their profile directly.")}</Step>
+                    <Step number={4} title={regionalText("Location and verified accounts")}>{regionalText("Creators rarely list where they live, so the location is searched as a keyword next to your niche. Pick the country or city itself from the suggestions, or leave it empty for a wider search. Ticking")}{" "}
+                      <strong>{regionalText("Verified accounts only")}</strong>{" "}{regionalText("or using a narrow follower range shrinks results a lot.")}</Step>
+                    <Step number={5} title={regionalText("Add Email Enrichment (optional)")}>{regionalText("Run the search first, then use")}{" "}<strong>{regionalText("Data Enrichment")}</strong>{" "}{regionalText("from the saved list if you want to look for missing email addresses. This costs")}{" "}
+                      {ENRICH_EMAIL_CREDIT_TEXT}{" "}{regionalText("when contact information is found. Creator emails come from what they publish in their bio; lookups work from LinkedIn profiles, so they rarely find more for creator-only leads.")}</Step>
                   </div>
 
                   <Tip>
-                    <strong>Micro-influencers (10K–100K followers)</strong> typically have
-                    higher engagement rates and more niche audiences—often a better ROI than
-                    mega-influencers for targeted products or services.
-                  </Tip>
+                    <strong>{regionalText("Micro-influencers (10K–100K followers)")}</strong>{" "}{regionalText("typically have higher engagement rates and more niche audiences—often a better ROI than mega-influencers for targeted products or services.")}</Tip>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1307,7 +1003,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -1316,19 +1012,13 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <List className="h-5 w-5 text-primary" />
-                    Viewing Your Lead Lists
-                  </CardTitle>
+                    <List className="h-5 w-5 text-primary" />{regionalText("Viewing Your Lead Lists")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    All your search results are saved in <strong>Lead Search → Saved Lists</strong>.
-                    You'll see a grid of list cards — each one represents a set of leads from one
-                    or more searches.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("All your search results are saved in")}{" "}<strong>{regionalText("Lead Search → Saved Lists")}</strong>{controlText(". You'll see a grid of list cards — each one represents a set of leads from one or more searches.")}</p>
 
                   <div className="space-y-3">
-                    <p className="text-sm font-semibold">On the Saved Lists page:</p>
+                    <p className="text-sm font-semibold">{regionalText("On the Saved Lists page:")}</p>
                     {[
                       { label: "Filter tabs", desc: "Switch between All, People, Domain, Local, Company, and Influencer lists. The number in brackets shows how many lists of each type you have." },
                       { label: "Search", desc: "Find a specific list by typing its name." },
@@ -1337,17 +1027,14 @@ export default function TutorialsPage() {
                       { label: "Each list card", desc: "Shows the list type, how many leads are in it, how many have verified emails, and when it was created." },
                     ].map((item) => (
                       <div key={item.label} className="rounded-lg bg-muted/50 p-3">
-                        <p className="text-xs font-semibold mb-0.5">{item.label}</p>
-                        <p className="text-xs text-muted-foreground">{item.desc}</p>
+                        <p className="text-xs font-semibold mb-0.5">{guideText(item.label)}</p>
+                        <p className="text-xs text-muted-foreground">{guideText(item.desc)}</p>
                       </div>
                     ))}
                   </div>
 
-                  <p className="text-sm font-semibold mt-4">Inside a List (the Results Table):</p>
-                  <p className="text-sm text-muted-foreground">
-                    Click any list card to open it. You'll see all your leads in a table with
-                    these columns:
-                  </p>
+                  <p className="text-sm font-semibold mt-4">{regionalText("Inside a List (the Results Table):")}</p>
+                  <p className="text-sm text-muted-foreground">{regionalText("Click any list card to open it. You'll see all your leads in a table with these columns:")}</p>
                   <div className="space-y-2 text-sm text-muted-foreground">
                     {[
                       ["Name", "Photo, full name, job title, location, followers and profile links. Click the name to open the lead's details: bio, every profile link, contact info, labels and AI tools"],
@@ -1359,8 +1046,8 @@ export default function TutorialsPage() {
                       ["Created", "When this lead was added to your list"],
                     ].map(([col, desc]) => (
                       <div key={col} className="flex gap-2">
-                        <span className="font-medium shrink-0 w-24">{col}</span>
-                        <span>{desc}</span>
+                        <span className="font-medium shrink-0 w-24">{guideText(col)}</span>
+                        <span>{guideText(desc)}</span>
                       </div>
                     ))}
                   </div>
@@ -1371,31 +1058,21 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Sparkles aria-hidden="true" className="h-5 w-5 text-primary" />
-                    The AI Menu and Email Badges
-                  </CardTitle>
-                  <CardDescription>
-                    A calmer results table: one AI button per lead and badges in plain words
-                  </CardDescription>
+                    <Sparkles aria-hidden="true" className="h-5 w-5 text-primary" />{regionalText("The AI Menu and Email Badges")}</CardTitle>
+                  <CardDescription>{regionalText("A calmer results table: one AI button per lead and badges in plain words")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Each lead has one <strong>AI</strong> button. Open it (click, or Tab to it and
-                    press Enter) and pick Similar People, Direct Message, Summary, Subject Lines,
-                    Email Intro, Custom Prompt or Prompt Library. The arrow keys move through the
-                    menu. The result opens in the side panel, and closing the panel takes you back
-                    to that lead.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Each lead has one")}{" "}<strong>AI</strong>{" "}{regionalText("button. Open it (click, or Tab to it and press Enter) and pick Similar People, Direct Message, Summary, Subject Lines, Email Intro, Custom Prompt or Prompt Library. The arrow keys move through the menu. The result opens in the side panel, and closing the panel takes you back to that lead.")}</p>
                   <div className="space-y-2 text-sm text-muted-foreground">
-                    <p className="text-sm font-semibold text-foreground">Email badges (hover for the meaning):</p>
+                    <p className="text-sm font-semibold text-foreground">{regionalText("Email badges (hover for the meaning):")}</p>
                     {[
                       ["Email found", "Found — not yet verified"],
                       ["Possible email", "Potential — guessed from the company website"],
                       ["No email", "Not found. Use Add Email to look it up."],
                     ].map(([badge, desc]) => (
                       <div key={badge} className="flex gap-2">
-                        <span className="w-28 shrink-0 font-medium text-foreground">{badge}</span>
-                        <span>{desc}</span>
+                        <span className="w-28 shrink-0 font-medium text-foreground">{guideText(badge)}</span>
+                        <span>{guideText(desc)}</span>
                       </div>
                     ))}
                   </div>
@@ -1406,16 +1083,11 @@ export default function TutorialsPage() {
             <TabsContent value="managing-leads" className="space-y-4">
               <Card>
                 <CardHeader>
-                  <CardTitle>The Action Bar</CardTitle>
-                  <CardDescription>
-                    Everything you can do with your leads, right above the table
-                  </CardDescription>
+                  <CardTitle>{regionalText("The Action Bar")}</CardTitle>
+                  <CardDescription>{regionalText("Everything you can do with your leads, right above the table")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground">
-                    At the top of every list, you'll find an action bar with tools for working
-                    with your leads. Here's what each button does:
-                  </p>
+                  <p className="text-sm text-muted-foreground">{regionalText("At the top of every list, you'll find an action bar with tools for working with your leads. Here's what each button does:")}</p>
 
                   <div className="space-y-3">
                     {[
@@ -1455,8 +1127,8 @@ export default function TutorialsPage() {
                           <item.icon className="h-3.5 w-3.5" />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold">{item.label}</p>
-                          <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
+                          <p className="text-sm font-semibold">{guideText(item.label)}</p>
+                          <p className="text-xs text-muted-foreground leading-relaxed">{guideText(item.desc)}</p>
                         </div>
                       </div>
                     ))}
@@ -1466,17 +1138,11 @@ export default function TutorialsPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Working With Selected Leads</CardTitle>
-                  <CardDescription>
-                    Tick leads to act on many at once
-                  </CardDescription>
+                  <CardTitle>{regionalText("Working With Selected Leads")}</CardTitle>
+                  <CardDescription>{regionalText("Tick leads to act on many at once")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground">
-                    Tick the box next to any lead (or the box in the table header to select the
-                    whole page). A bar appears above the table showing how many leads are
-                    selected, with these actions:
-                  </p>
+                  <p className="text-sm text-muted-foreground">{controlText("Tick the box next to any lead (or the box in the table header to select the whole page). A bar appears above the table showing how many leads are selected, with these actions:")}</p>
                   <div className="space-y-3">
                     {[
                       { icon: Mail, label: "Email / Phone", desc: "Look up missing email addresses or phone numbers for the selected leads. You're only charged when something is found." },
@@ -1493,16 +1159,13 @@ export default function TutorialsPage() {
                           <item.icon className="h-3.5 w-3.5" />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold">{item.label}</p>
-                          <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
+                          <p className="text-sm font-semibold">{guideText(item.label)}</p>
+                          <p className="text-xs text-muted-foreground leading-relaxed">{guideText(item.desc)}</p>
                         </div>
                       </div>
                     ))}
                   </div>
-                  <Tip>
-                    Large bulk jobs run in the background. A progress banner shows while they
-                    work, and <strong>Clear</strong> at the right of the bar unselects everything.
-                  </Tip>
+                  <Tip>{regionalText("Large bulk jobs run in the background. A progress banner shows while they work, and")}{" "}<strong>{regionalText("Clear")}</strong>{" "}{regionalText("at the right of the bar unselects everything.")}</Tip>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1511,47 +1174,26 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Clock className="h-5 w-5 text-primary" />
-                    Search History
-                  </CardTitle>
-                  <CardDescription>
-                    See every search that's been run into a list
-                  </CardDescription>
+                    <Clock className="h-5 w-5 text-primary" />{regionalText("Search History")}</CardTitle>
+                  <CardDescription>{regionalText("See every search that's been run into a list")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Every list keeps a full log of the searches that added leads to it. This
-                    helps you remember what you've already searched for and avoid duplicating
-                    work.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Every list keeps a full log of the searches that added leads to it. This helps you remember what you've already searched for and avoid duplicating work.")}</p>
 
                   <div className="space-y-3">
-                    <Step number={1} title="Open Search History">
-                      Inside any list, click the <strong>History</strong> button in the action
-                      bar. A panel slides in from the right side of the screen.
-                    </Step>
-                    <Step number={2} title="Read the History Entries">
-                      Each entry shows:
-                      <ul className="mt-1 space-y-1 list-disc list-inside text-xs">
-                        <li>The search type (People, Local, Company, etc.)</li>
-                        <li>When the search was run</li>
-                        <li>The search parameters used (description, location, etc.)</li>
-                        <li>How many results were returned</li>
-                        <li>The status: Completed ✓, Running ⟳, or Failed ✗</li>
+                    <Step number={1} title={regionalText("Open Search History")}>{regionalText("Inside any list, click the")}{" "}<strong>{regionalText("History")}</strong>{" "}{regionalText("button in the action bar. A panel slides in from the right side of the screen.")}</Step>
+                    <Step number={2} title={regionalText("Read the History Entries")}>{regionalText("Each entry shows:")}<ul className="mt-1 space-y-1 list-disc list-inside text-xs">
+                        <li>{regionalText("The search type (People, Local, Company, etc.)")}</li>
+                        <li>{regionalText("When the search was run")}</li>
+                        <li>{regionalText("The search parameters used (description, location, etc.)")}</li>
+                        <li>{regionalText("How many results were returned")}</li>
+                        <li>{regionalText("The status: Completed ✓, Running ⟳, or Failed ✗")}</li>
                       </ul>
                     </Step>
-                    <Step number={3} title="Run it again, or every week">
-                      Completed searches have two buttons. <strong>Run again</strong> repeats the
-                      same search into this list in the background (it's charged like a new
-                      search). <strong>Weekly</strong> turns the search into an AI Agent that runs
-                      once a week; you can change or pause it under AI Tools → AI Agent.
-                    </Step>
+                    <Step number={3} title={regionalText("Run it again, or every week")}>{regionalText("Completed searches have two buttons.")}{" "}<strong>{regionalText("Run again")}</strong>{" "}{regionalText("repeats the same search into this list in the background (it's charged like a new search).")}{" "}<strong>{regionalText("Weekly")}</strong>{" "}{regionalText("turns the search into an AI Agent that runs once a week; you can change or pause it under AI Tools → AI Agent.")}</Step>
                   </div>
 
-                  <Note>
-                    If a search shows "Running," it's still in progress. Wait a minute and
-                    refresh the page — the results will appear in your list automatically.
-                  </Note>
+                  <Note>{regionalText("If a search shows \"Running,\" it's still in progress. Wait a minute and refresh the page — the results will appear in your list automatically.")}</Note>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1575,7 +1217,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -1584,57 +1226,33 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-primary" />
-                    What Is Data Enrichment?
-                  </CardTitle>
+                    <Sparkles className="h-5 w-5 text-primary" />{regionalText("What Is Data Enrichment?")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    When you first search for leads, PipeLeads pulls whatever contact information
-                    is publicly available. Sometimes that means you'll get a name and LinkedIn
-                    profile, but no email address. Data Enrichment fills those gaps.
-                  </p>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Enrichment uses the lead's LinkedIn profile to find a verified email address
-                    or phone number through specialist tools. It's like hiring a researcher to
-                    track down contact details for each person on your list.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("When you first search for leads, PipeLeads pulls whatever contact information is publicly available. Sometimes that means you'll get a name and LinkedIn profile, but no email address. Data Enrichment fills those gaps.")}</p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Enrichment uses the lead's LinkedIn profile to find a verified email address or phone number through specialist tools. It's like hiring a researcher to track down contact details for each person on your list.")}</p>
 
                   <div className="grid sm:grid-cols-2 gap-3">
                     <div className="rounded-lg border p-4 space-y-2">
                       <div className="flex items-center gap-2">
                         <Mail className="h-4 w-4 text-primary" />
-                        <p className="text-sm font-semibold">Email Enrichment</p>
+                        <p className="text-sm font-semibold">{regionalText("Email Enrichment")}</p>
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        Finds a professional email address for leads who don't have one in
-                        your list. Works best for LinkedIn-sourced leads.
-                      </p>
+                      <p className="text-xs text-muted-foreground">{regionalText("Finds a professional email address for leads who don't have one in your list. Works best for LinkedIn-sourced leads.")}</p>
                     </div>
                     <div className="rounded-lg border p-4 space-y-2">
                       <div className="flex items-center gap-2">
                         <Phone className="h-4 w-4 text-primary" />
-                        <p className="text-sm font-semibold">Phone Enrichment</p>
+                        <p className="text-sm font-semibold">{regionalText("Phone Enrichment")}</p>
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        Finds a mobile phone number for a lead. Useful for direct outreach
-                        via text message or phone calls.
-                      </p>
+                      <p className="text-xs text-muted-foreground">{regionalText("Finds a mobile phone number for a lead. Useful for direct outreach via text message or phone calls.")}</p>
                     </div>
                   </div>
 
                   <Tip>
-                    <strong>Good news on pricing:</strong> Enrichment only charges credits
-                    when contact info is actually found. If a lookup comes back empty, you
-                    don't pay anything — so there's no risk in trying.
-                  </Tip>
+                    <strong>{regionalText("Good news on pricing:")}</strong>{" "}{regionalText("Enrichment only charges credits when contact info is actually found. If a lookup comes back empty, you don't pay anything — so there's no risk in trying.")}</Tip>
 
-                  <Note>
-                    Enrichment results include a status badge: <strong>Email found</strong> (found,
-                    not yet verified), <strong>Possible email</strong> (guessed from the company
-                    website), or <strong>No email</strong> (not found). Always respect email
-                    deliverability best practices when using Potential emails.
-                  </Note>
+                  <Note>{regionalText("Enrichment results include a status badge:")}{" "}<strong>{regionalText("Email found")}</strong>{" "}{regionalText("(found, not yet verified),")}{" "}<strong>{regionalText("Possible email")}</strong>{" "}{regionalText("(guessed from the company website), or")}{" "}<strong>{regionalText("No email")}</strong>{" "}{regionalText("(not found). Always respect email deliverability best practices when using Potential emails.")}</Note>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1643,60 +1261,33 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Mail className="h-5 w-5 text-primary" />
-                    Finding Email Addresses
-                  </CardTitle>
+                    <Mail className="h-5 w-5 text-primary" />{regionalText("Finding Email Addresses")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    You can find email addresses one at a time or in bulk for your entire list.
-                    Here's how to do both:
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("You can find email addresses one at a time or in bulk for your entire list. Here's how to do both:")}</p>
 
                   <div className="space-y-4">
                     <div>
-                      <p className="text-sm font-semibold mb-3">Option 1 — Enrich one lead at a time</p>
+                      <p className="text-sm font-semibold mb-3">{regionalText("Option 1 — Enrich one lead at a time")}</p>
                       <div className="space-y-3">
-                        <Step number={1} title="Find the lead in your list">
-                          Open your list and locate the lead whose email you want to find.
-                        </Step>
-                        <Step number={2} title='Click "Add Email"'>
-                          In the <strong>Contact Info</strong> column, you'll see a small
-                          button labelled <strong>Add Email</strong>. Click it.
-                        </Step>
-                        <Step number={3} title="Wait for the result">
-                          A loading indicator appears while the system searches. When it finishes,
-                          an email address and status badge appear in the column if one was found.
-                        </Step>
+                        <Step number={1} title={regionalText("Find the lead in your list")}>{regionalText("Open your list and locate the lead whose email you want to find.")}</Step>
+                        <Step number={2} title={regionalText("Click \"Add Email\"")}>{regionalText("In the")}{" "}<strong>{regionalText("Contact Info")}</strong>{" "}{regionalText("column, you'll see a small button labelled")}{" "}<strong>{regionalText("Add Email")}</strong>{controlText(". Click it.")}</Step>
+                        <Step number={3} title={regionalText("Wait for the result")}>{regionalText("A loading indicator appears while the system searches. When it finishes, an email address and status badge appear in the column if one was found.")}</Step>
                       </div>
                     </div>
 
                     <div className="border-t pt-4">
-                      <p className="text-sm font-semibold mb-3">Option 2 — Bulk enrich your entire list</p>
+                      <p className="text-sm font-semibold mb-3">{regionalText("Option 2 — Bulk enrich your entire list")}</p>
                       <div className="space-y-3">
-                        <Step number={1} title='Click "Data Enrichment" in the action bar'>
-                          Above your results table, click the <strong>Data Enrichment</strong>{" "}
-                          button (the one with the sparkle icon).
-                        </Step>
-                        <Step number={2} title="Review the completion notice">
-                          PipeLeads checks eligible leads that do not already have an email. A
-                          completion notice tells you how many were checked and how many emails
-                          were found.
-                        </Step>
-                        <Step number={3} title="Review your list">
-                          The list refreshes after enrichment. Use the Email found filter to
-                          focus on leads ready for email outreach.
-                        </Step>
+                        <Step number={1} title={regionalText("Click \"Data Enrichment\" in the action bar")}>{regionalText("Above your results table, click the")}{" "}<strong>{regionalText("Data Enrichment")}</strong>{" "}{regionalText("button (the one with the sparkle icon).")}</Step>
+                        <Step number={2} title={regionalText("Review the completion notice")}>{regionalText("PipeLeads checks eligible leads that do not already have an email. A completion notice tells you how many were checked and how many emails were found.")}</Step>
+                        <Step number={3} title={regionalText("Review your list")}>{regionalText("The list refreshes after enrichment. Use the Email found filter to focus on leads ready for email outreach.")}</Step>
                       </div>
                     </div>
                   </div>
 
                   <Tip>
-                    <strong>Best time to enrich:</strong> After running a People Search,
-                    use bulk enrichment immediately before reviewing your list. That way,
-                    by the time you're ready to start outreach, most contacts will already
-                    have verified email addresses.
-                  </Tip>
+                    <strong>{regionalText("Best time to enrich:")}</strong>{" "}{regionalText("After running a People Search, use bulk enrichment immediately before reviewing your list. That way, by the time you're ready to start outreach, most contacts will already have verified email addresses.")}</Tip>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1705,37 +1296,19 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Phone className="h-5 w-5 text-primary" />
-                    Finding Phone Numbers
-                  </CardTitle>
+                    <Phone className="h-5 w-5 text-primary" />{regionalText("Finding Phone Numbers")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Phone enrichment works the same way as email enrichment, but finds a mobile
-                    number instead. This is useful if your outreach strategy includes text
-                    messages, WhatsApp, or phone calls.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Phone enrichment works the same way as email enrichment, but finds a mobile number instead. This is useful if your outreach strategy includes text messages, WhatsApp, or phone calls.")}</p>
 
                   <div className="space-y-4">
-                    <Step number={1} title="Find the lead in your list">
-                      Open your list and find the lead you want a phone number for.
-                    </Step>
-                    <Step number={2} title='Click "Get Phone"'>
-                      In the <strong>Contact Info</strong> column, click the{" "}
-                      <strong>Get Phone</strong> button. A loading indicator appears.
-                    </Step>
-                    <Step number={3} title="See the result">
-                      If a number is found, it appears directly in the column. If not found,
-                      you'll see a "Not Found" status. You can also manually type in a phone
-                      number using the <strong>Add Phone</strong> option.
-                    </Step>
+                    <Step number={1} title={regionalText("Find the lead in your list")}>{regionalText("Open your list and find the lead you want a phone number for.")}</Step>
+                    <Step number={2} title={regionalText("Click \"Get Phone\"")}>{regionalText("In the")}{" "}<strong>{regionalText("Contact Info")}</strong>{" "}{regionalText("column, click the")}{" "}
+                      <strong>{regionalText("Get Phone")}</strong>{" "}{regionalText("button. A loading indicator appears.")}</Step>
+                    <Step number={3} title={regionalText("See the result")}>{regionalText("If a number is found, it appears directly in the column. If not found, you'll see a \"Not Found\" status. You can also manually type in a phone number using the")}{" "}<strong>{regionalText("Add Phone")}</strong>{" "}{regionalText("option.")}</Step>
                   </div>
 
-                  <Note>
-                    Phone enrichment works best for People Search leads with LinkedIn profiles.
-                    Local Search businesses usually already include a phone number from Google
-                    Maps, so you may not need to enrich those.
-                  </Note>
+                  <Note>{regionalText("Phone enrichment works best for People Search leads with LinkedIn profiles. Local Search businesses usually already include a phone number from Google Maps, so you may not need to enrich those.")}</Note>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1759,7 +1332,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -1768,24 +1341,14 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <BookOpen className="h-5 w-5 text-primary" />
-                    Knowledge Base (Your Business Profile)
-                  </CardTitle>
-                  <CardDescription>
-                    Set this up first — it's what makes every AI action personalized to your business
-                  </CardDescription>
+                    <BookOpen className="h-5 w-5 text-primary" />{regionalText("Knowledge Base (Your Business Profile)")}</CardTitle>
+                  <CardDescription>{regionalText("Set this up first — it's what makes every AI action personalized to your business")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    The Knowledge Base is where you tell PipeLeads about your business. Think of
-                    it as briefing a new team member — the more you explain about who you are,
-                    what you sell, and who your ideal customer is, the better the AI-generated
-                    messages will sound. This is the single most important step to get great
-                    results from AI Actions.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("The Knowledge Base is where you tell PipeLeads about your business. Think of it as briefing a new team member — the more you explain about who you are, what you sell, and who your ideal customer is, the better the AI-generated messages will sound. This is the single most important step to get great results from AI Actions.")}</p>
 
                   <div className="space-y-3">
-                    <p className="text-sm font-semibold">Core Business Profile fields:</p>
+                    <p className="text-sm font-semibold">{regionalText("Core Business Profile fields:")}</p>
                     {[
                       { label: "Business Name", desc: "Your company or brand name" },
                       { label: "Business Website", desc: "Your website URL (helps the AI learn more about you)" },
@@ -1798,19 +1361,16 @@ export default function TutorialsPage() {
                       <div key={item.label} className="flex gap-2 text-sm">
                         <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
                         <span>
-                          <strong>{item.label}</strong>{" "}
-                          <span className="text-muted-foreground">— {item.desc}</span>
+                          <strong>{guideText(item.label)}</strong>{" "}
+                          <span className="text-muted-foreground">— {guideText(item.desc)}</span>
                         </span>
                       </div>
                     ))}
                   </div>
 
                   <div className="space-y-3">
-                    <p className="text-sm font-semibold">Data Sources (optional but powerful):</p>
-                    <p className="text-sm text-muted-foreground">
-                      Below the profile fields, you can add more context that the AI will draw
-                      on when generating content:
-                    </p>
+                    <p className="text-sm font-semibold">{regionalText("Data Sources (optional but powerful):")}</p>
+                    <p className="text-sm text-muted-foreground">{regionalText("Below the profile fields, you can add more context that the AI will draw on when generating content:")}</p>
                     {[
                       { label: "Website Crawl", desc: "Let PipeLeads read your website automatically" },
                       { label: "Text", desc: "Paste in any extra context — company history, FAQs, product details" },
@@ -1820,18 +1380,14 @@ export default function TutorialsPage() {
                       <div key={item.label} className="flex gap-2 text-sm">
                         <Star className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
                         <span>
-                          <strong>{item.label}</strong>{" "}
-                          <span className="text-muted-foreground">— {item.desc}</span>
+                          <strong>{guideText(item.label)}</strong>{" "}
+                          <span className="text-muted-foreground">— {guideText(item.desc)}</span>
                         </span>
                       </div>
                     ))}
                   </div>
 
-                  <Tip>
-                    Fill in all seven core fields before you run your first AI action. Even
-                    basic information dramatically improves message quality. You can always
-                    come back and update it as your messaging evolves.
-                  </Tip>
+                  <Tip>{regionalText("Fill in all seven core fields before you run your first AI action. Even basic information dramatically improves message quality. You can always come back and update it as your messaging evolves.")}</Tip>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1840,48 +1396,29 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Bot className="h-5 w-5 text-primary" />
-                    AI Assistant
-                  </CardTitle>
-                  <CardDescription>
-                    Generate personalized messages and content for each lead
-                  </CardDescription>
+                    <Bot className="h-5 w-5 text-primary" />{regionalText("AI Assistant")}</CardTitle>
+                  <CardDescription>{regionalText("Generate personalized messages and content for each lead")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    The AI Assistant creates personalized outreach content for any lead in your
-                    list. It uses the lead's name, job title, company, and location — combined
-                    with your business profile — to generate messages that actually sound like
-                    they were written for that specific person.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("The AI Assistant creates personalized outreach content for any lead in your list. It uses the lead's name, job title, company, and location — combined with your business profile — to generate messages that actually sound like they were written for that specific person.")}</p>
                   <p className="text-sm text-muted-foreground">
-                    <strong>AI actions use regular AI credits</strong> based on token usage,
-                    using the AI API keys configured in Settings.
-                  </p>
+                    <strong>{regionalText("AI actions use regular AI credits")}</strong>{" "}{regionalText("based on token usage, using the AI API keys configured in Settings.")}</p>
 
                   <div className="space-y-3">
-                    <p className="text-sm font-semibold">How to use AI Assistant on a lead:</p>
-                    <Step number={1} title="Open your list">
-                      Navigate to Saved Lists and click on the list containing the lead.
-                    </Step>
-                    <Step number={2} title="Find the AI Assistant column">
-                      In the results table, find the <strong>AI Assistant</strong> column.
-                      Each lead has one <strong>AI</strong> menu button.
-                    </Step>
-                    <Step number={3} title="Open the menu and pick an action">
-                      Each menu item creates a different type of content. The result appears in
-                      a panel alongside the lead's information.
-                    </Step>
+                    <p className="text-sm font-semibold">{regionalText("How to use AI Assistant on a lead:")}</p>
+                    <Step number={1} title={regionalText("Open your list")}>{regionalText("Navigate to Saved Lists and click on the list containing the lead.")}</Step>
+                    <Step number={2} title={regionalText("Find the AI Assistant column")}>{regionalText("In the results table, find the")}{" "}<strong>{regionalText("AI Assistant")}</strong>{" "}{regionalText("column. Each lead has one")}{" "}<strong>AI</strong>{" "}{regionalText("menu button.")}</Step>
+                    <Step number={3} title={regionalText("Open the menu and pick an action")}>{regionalText("Each menu item creates a different type of content. The result appears in a panel alongside the lead's information.")}</Step>
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-sm font-semibold">Available AI Actions:</p>
+                    <p className="text-sm font-semibold">{regionalText("Available AI Actions:")}</p>
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs">
                         <thead>
                           <tr className="border-b">
-                            <th className="text-left pb-2 font-semibold">Action</th>
-                            <th className="text-left pb-2 font-semibold pl-4">What It Creates</th>
+                            <th className="text-left pb-2 font-semibold">{regionalText("Action")}</th>
+                            <th className="text-left pb-2 font-semibold pl-4">{regionalText("What It Creates")}</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y">
@@ -1895,8 +1432,8 @@ export default function TutorialsPage() {
                             ["Similar People", "Suggest search parameters to find more people like this lead"],
                           ].map(([action, desc]) => (
                             <tr key={action}>
-                              <td className="py-2 font-medium pr-4 whitespace-nowrap">{action}</td>
-                              <td className="py-2 text-muted-foreground pl-4">{desc}</td>
+                              <td className="py-2 font-medium pr-4 whitespace-nowrap">{guideText(action)}</td>
+                              <td className="py-2 text-muted-foreground pl-4">{guideText(desc)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -1905,11 +1442,7 @@ export default function TutorialsPage() {
                   </div>
 
                   <Tip>
-                    <strong>The Custom action is the most powerful.</strong> Try prompts like:
-                    "Write a cold email referencing that they work in [their industry] and mention
-                    our [specific benefit]" or "Generate 3 LinkedIn connection request messages
-                    for this person, each with a different angle."
-                  </Tip>
+                    <strong>{regionalText("The Custom action is the most powerful.")}</strong>{" "}{regionalText("Try prompts like: \"Write a cold email referencing that they work in [their industry] and mention our [specific benefit]\" or \"Generate 3 LinkedIn connection request messages for this person, each with a different angle.\"")}</Tip>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1918,48 +1451,25 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <BrainCircuit className="h-5 w-5 text-primary" />
-                    AI Agents
-                  </CardTitle>
-                  <CardDescription>
-                    Set up reusable prospecting workflows that can run on a schedule
-                  </CardDescription>
+                    <BrainCircuit className="h-5 w-5 text-primary" />{regionalText("AI Agents")}</CardTitle>
+                  <CardDescription>{regionalText("Set up reusable prospecting workflows that can run on a schedule")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    An AI Agent is a reusable prospecting workflow. You choose who to search
-                    for, which follow-up actions to run, and optional webhook URLs for sending
-                    the results to another tool. You can run the workflow from the agent page.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("An AI Agent is a reusable prospecting workflow. You choose who to search for, which follow-up actions to run, and optional webhook URLs for sending the results to another tool. You can run the workflow from the agent page.")}</p>
 
                   <div className="space-y-4">
-                    <p className="text-sm font-semibold">Setting up your first agent:</p>
-                    <Step number={1} title='Go to AI Tools → AI Agent'>
-                      Click <strong>AI Agent</strong> in the sidebar under AI Tools. You'll
-                      see your existing agents (or an empty state if this is your first).
-                    </Step>
-                    <Step number={2} title='Click "New AI Agent"'>
-                      Give it a descriptive name, like "Weekly Dentist Prospector" or
-                      "Monthly LinkedIn Outreach — SaaS Founders."
-                    </Step>
-                    <Step number={3} title="Configure the Search">
-                      Choose a search type, then enter a description and location. Keep the
-                      description simple and specific, such as "Web Designers" or "Dentists."
-                    </Step>
-                    <Step number={4} title="Add Actions">
-                      Choose what happens after the leads are found:
-                      <ul className="mt-1 space-y-1 list-disc list-inside text-xs">
-                        <li><strong>Enrich emails</strong> — automatically find email addresses</li>
-                        <li><strong>Enrich phone</strong> — look for phone numbers</li>
-                        <li><strong>AI Summary</strong> — save a prospect summary for each lead</li>
-                        <li><strong>AI Direct Message</strong> — save a personalized direct message for each lead</li>
+                    <p className="text-sm font-semibold">{regionalText("Setting up your first agent:")}</p>
+                    <Step number={1} title={regionalText("Go to AI Tools → AI Agent")}>{regionalText("Click")}{" "}<strong>{regionalText("AI Agent")}</strong>{" "}{regionalText("in the sidebar under AI Tools. You'll see your existing agents (or an empty state if this is your first).")}</Step>
+                    <Step number={2} title={regionalText("Click \"New AI Agent\"")}>{regionalText("Give it a descriptive name, like \"Weekly Dentist Prospector\" or \"Monthly LinkedIn Outreach — SaaS Founders.\"")}</Step>
+                    <Step number={3} title={regionalText("Configure the Search")}>{regionalText("Choose a search type, then enter a description and location. Keep the description simple and specific, such as \"Web Designers\" or \"Dentists.\"")}</Step>
+                    <Step number={4} title={regionalText("Add Actions")}>{regionalText("Choose what happens after the leads are found:")}<ul className="mt-1 space-y-1 list-disc list-inside text-xs">
+                        <li><strong>{regionalText("Enrich emails")}</strong>{" "}{regionalText("— automatically find email addresses")}</li>
+                        <li><strong>{regionalText("Enrich phone")}</strong>{" "}{regionalText("— look for phone numbers")}</li>
+                        <li><strong>{regionalText("AI Summary")}</strong>{" "}{regionalText("— save a prospect summary for each lead")}</li>
+                        <li><strong>{regionalText("AI Direct Message")}</strong>{" "}{regionalText("— save a personalized direct message for each lead")}</li>
                       </ul>
                     </Step>
-                    <Step number={5} title="Save and run">
-                      Click <strong>Save</strong>, then <strong>Run</strong> when you are ready.
-                      You can also choose a Manual, Daily, Weekly, or Monthly schedule. Scheduled
-                      runs require the application scheduler to be configured by your administrator.
-                    </Step>
+                    <Step number={5} title={regionalText("Save and run")}>{regionalText("Click")}{" "}<strong>{regionalText("Save")}</strong>{regionalText(", then")}{" "}<strong>{regionalText("Run")}</strong>{" "}{regionalText("when you are ready. You can also choose a Manual, Daily, Weekly, or Monthly schedule. Scheduled runs require the application scheduler to be configured by your administrator.")}</Step>
                   </div>
 
                   <div className="grid sm:grid-cols-3 gap-3 pt-2">
@@ -1972,8 +1482,8 @@ export default function TutorialsPage() {
                         <div className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary">
                           <item.icon className="h-3.5 w-3.5" />
                         </div>
-                        <p className="text-xs font-semibold">{item.label}</p>
-                        <p className="text-xs text-muted-foreground">{item.desc}</p>
+                        <p className="text-xs font-semibold">{guideText(item.label)}</p>
+                        <p className="text-xs text-muted-foreground">{guideText(item.desc)}</p>
                       </div>
                     ))}
                   </div>
@@ -2000,7 +1510,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -2009,75 +1519,39 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Tags className="h-5 w-5 text-primary" />
-                    Custom Labels
-                  </CardTitle>
-                  <CardDescription>
-                    Track your outreach progress with colour-coded tags on every lead
-                  </CardDescription>
+                    <Tags className="h-5 w-5 text-primary" />{regionalText("Custom Labels")}</CardTitle>
+                  <CardDescription>{regionalText("Track your outreach progress with colour-coded tags on every lead")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Labels are tags you attach to individual leads to track where they are in your
-                    outreach process. Think of them like sticky notes — you can mark a lead as
-                    "Called," "Emailed," "Messaged," or create your own custom tags for your workflow.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Labels are tags you attach to individual leads to track where they are in your outreach process. Think of them like sticky notes — you can mark a lead as \"Called,\" \"Emailed,\" \"Messaged,\" or create your own custom tags for your workflow.")}</p>
 
                   <div className="space-y-4">
                     <div>
-                      <p className="text-sm font-semibold mb-3">Creating a new label:</p>
+                      <p className="text-sm font-semibold mb-3">{regionalText("Creating a new label:")}</p>
                       <div className="space-y-3">
-                        <Step number={1} title="Go to Lead Search → Custom Labels">
-                          Click <strong>Custom Labels</strong> in the sidebar.
-                        </Step>
-                        <Step number={2} title="Type a label name">
-                          In the text field, type your new label name — for example,
-                          "Follow Up," "Not Interested," "Hot Lead," or "Proposal Sent."
-                        </Step>
-                        <Step number={3} title='Click "+ Add"'>
-                          Your new label is saved and immediately available to use on any lead.
-                        </Step>
+                        <Step number={1} title={regionalText("Go to Lead Search → Custom Labels")}>{regionalText("Click")}{" "}<strong>{regionalText("Custom Labels")}</strong>{" "}{regionalText("in the sidebar.")}</Step>
+                        <Step number={2} title={regionalText("Type a label name")}>{regionalText("In the text field, type your new label name — for example, \"Follow Up,\" \"Not Interested,\" \"Hot Lead,\" or \"Proposal Sent.\"")}</Step>
+                        <Step number={3} title={regionalText("Click \"+ Add\"")}>{regionalText("Your new label is saved and immediately available to use on any lead.")}</Step>
                       </div>
                     </div>
 
                     <div className="border-t pt-4">
-                      <p className="text-sm font-semibold mb-3">Applying a label to a lead:</p>
+                      <p className="text-sm font-semibold mb-3">{regionalText("Applying a label to a lead:")}</p>
                       <div className="space-y-3">
-                        <Step number={1} title="Open any list">
-                          Go to Saved Lists and open the list containing the lead.
-                        </Step>
-                        <Step number={2} title='Click "Add" in the Labels column'>
-                          In the <strong>Custom Labels</strong> column for that lead, click
-                          the <strong>Add</strong> button. A small menu appears showing all
-                          your available labels.
-                        </Step>
-                        <Step number={3} title="Select a label">
-                          Click the label you want to apply. It instantly appears as a tag
-                          on that lead. You can apply multiple labels to the same lead. To
-                          make a new one on the spot, type its name at the bottom of the menu
-                          and click <strong>Create</strong>.
+                        <Step number={1} title={regionalText("Open any list")}>{regionalText("Go to Saved Lists and open the list containing the lead.")}</Step>
+                        <Step number={2} title={regionalText("Click \"Add\" in the Labels column")}>{regionalText("In the")}{" "}<strong>{regionalText("Custom Labels")}</strong>{" "}{regionalText("column for that lead, click the")}{" "}<strong>{regionalText("Add")}</strong>{" "}{regionalText("button. A small menu appears showing all your available labels.")}</Step>
+                        <Step number={3} title={controlText("Select a label")}>{regionalText("Click the label you want to apply. It instantly appears as a tag on that lead. You can apply multiple labels to the same lead. To make a new one on the spot, type its name at the bottom of the menu and click")}{" "}<strong>{regionalText("Create")}</strong>.
                         </Step>
                       </div>
                     </div>
                   </div>
 
-                  <p className="text-sm text-muted-foreground">
-                    To <strong>remove</strong> a label, click the lead's name to open its
-                    details and click the <strong>×</strong> on the label. Labels are per-entry — the same lead can have
-                    different labels in different lists.
-                  </p>
+                  <p className="text-sm text-muted-foreground">{regionalText("To")}{" "}<strong>{regionalText("remove")}</strong>{" "}{regionalText("a label, click the lead's name to open its details and click the")}{" "}<strong>×</strong>{" "}{regionalText("on the label. Labels are per-entry — the same lead can have different labels in different lists.")}</p>
 
                   <p className="text-sm text-muted-foreground">
-                    <strong>Default labels</strong> already available: Called, Messaged, Emailed,
-                    Exported to CSV. These cover the most common outreach tracking needs — you
-                    may not need to create any additional ones to get started.
-                  </p>
+                    <strong>{regionalText("Default labels")}</strong>{" "}{regionalText("already available: Called, Messaged, Emailed, Exported to CSV. These cover the most common outreach tracking needs — you may not need to create any additional ones to get started.")}</p>
 
-                  <Tip>
-                    Use labels combined with the filter tabs (above the results table) to
-                    focus on specific lead groups. For example: filter to "Email found" then
-                    label those leads as you work through them one by one.
-                  </Tip>
+                  <Tip>{regionalText("Use labels combined with the filter tabs (above the results table) to focus on specific lead groups. For example: filter to \"Email found\" then label those leads as you work through them one by one.")}</Tip>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -2086,55 +1560,23 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Download className="h-5 w-5 text-primary" />
-                    Exporting Your Leads to CSV
-                  </CardTitle>
-                  <CardDescription>
-                    Take your leads into any email tool, CRM, or spreadsheet — always free
-                  </CardDescription>
+                    <Download className="h-5 w-5 text-primary" />{regionalText("Exporting Your Leads to CSV")}</CardTitle>
+                  <CardDescription>{regionalText("Take your leads into any email tool, CRM, or spreadsheet — always free")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    When you're ready to move leads into your email marketing tool, CRM, or
-                    even just a spreadsheet to share with your team, you can export any list
-                    as a CSV file with one click. This is completely free — no credits are
-                    ever charged for exports.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("When you're ready to move leads into your email marketing tool, CRM, or even just a spreadsheet to share with your team, you can export any list as a CSV file with one click. This is completely free — no credits are ever charged for exports.")}</p>
 
                   <div className="space-y-3">
-                    <Step number={1} title="Open the list you want to export">
-                      Go to <strong>Lead Search → Saved Lists</strong> and click on the list.
-                    </Step>
-                    <Step number={2} title='Click "Export CSV" in the action bar'>
-                      You'll find the <strong>Export CSV</strong> button in the action bar
-                      above your results table (it has a download icon). Click it.
-                    </Step>
-                    <Step number={3} title="The file downloads automatically">
-                      Your browser will download a CSV file named after your list (e.g.,
-                      <em>Dentists-Boca-Raton.csv</em>). The file is saved to your
-                      Downloads folder.
-                    </Step>
-                    <Step number={4} title="Open in your tool of choice">
-                      Open the file in Excel, Google Sheets, or import it directly into your
-                      CRM (Mailchimp, ActiveCampaign, HubSpot, etc.). The CSV includes 22
-                      columns: Full Name, First Name, Last Name, Title, Email, Email Status,
-                      Phone, Phone Status, Company, Company Website, Company LinkedIn,
-                      Industry, Location, City, State, Country, LinkedIn, Facebook,
-                      Instagram, Twitter, Labels, and Created At.
-                    </Step>
+                    <Step number={1} title={regionalText("Open the list you want to export")}>{regionalText("Go to")}{" "}<strong>{regionalText("Lead Search → Saved Lists")}</strong>{" "}{regionalText("and click on the list.")}</Step>
+                    <Step number={2} title={regionalText("Click \"Export CSV\" in the action bar")}>{regionalText("You'll find the")}{" "}<strong>{regionalText("Export CSV")}</strong>{" "}{regionalText("button in the action bar above your results table (it has a download icon). Click it.")}</Step>
+                    <Step number={3} title={regionalText("The file downloads automatically")}>{regionalText("Your browser will download a CSV file named after your list (e.g.,")}<em>{regionalText("Dentists-Boca-Raton.csv")}</em>{regionalText("). The file is saved to your Downloads folder.")}</Step>
+                    <Step number={4} title={regionalText("Open in your tool of choice")}>{regionalText("Open the file in Excel, Google Sheets, or import it directly into your CRM (Mailchimp, ActiveCampaign, HubSpot, etc.). The CSV includes 22 columns: Full Name, First Name, Last Name, Title, Email, Email Status, Phone, Phone Status, Company, Company Website, Company LinkedIn, Industry, Location, City, State, Country, LinkedIn, Facebook, Instagram, Twitter, Labels, and Created At.")}</Step>
                   </div>
 
-                  <Note>
-                    Export CSV downloads the full list, not only the leads shown by the current
-                    email filter. Use a spreadsheet or your CRM after export if you need to work
-                    with only a subset.
-                  </Note>
+                  <Note>{regionalText("Export CSV downloads the full list, not only the leads shown by the current email filter. Use a spreadsheet or your CRM after export if you need to work with only a subset.")}</Note>
 
                   <Tip>
-                    <strong>Before exporting:</strong> Run Data Enrichment first so that as
-                    many leads as possible have email addresses. An export with 80% email
-                    coverage is much more useful than one with 30%.
-                  </Tip>
+                    <strong>{regionalText("Before exporting:")}</strong>{" "}{regionalText("Run Data Enrichment first so that as many leads as possible have email addresses. An export with 80% email coverage is much more useful than one with 30%.")}</Tip>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -2142,54 +1584,22 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Send className="h-5 w-5 text-primary" />
-                    Add Leads to PipeLeads or MailBaser
-                  </CardTitle>
-                  <CardDescription>
-                    Send leads straight into your CRM or your email contacts, without a CSV
-                  </CardDescription>
+                    <Send className="h-5 w-5 text-primary" />{regionalText("Add Leads to PipeLeads or MailBaser")}</CardTitle>
+                  <CardDescription>{regionalText("Send leads straight into your CRM or your email contacts, without a CSV")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    When your account is connected, every list shows a <strong>Send to</strong>{" "}
-                    column with two buttons, and the bar that appears when you select leads has
-                    the same two buttons. They sign you in as you on the other side, so leads land
-                    in your own PipeLeads CRM and your own MailBaser account.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("When your account is connected, every list shows a")}{" "}<strong>{regionalText("Send to")}</strong>{" "}{controlText("column with two buttons, and the bar that appears when you select leads has the same two buttons. They sign you in as you on the other side, so leads land in your own PipeLeads CRM and your own MailBaser account.")}</p>
 
                   <div className="space-y-3">
-                    <Step number={1} title="PipeLeads: one click">
-                      Click <strong>PipeLeads</strong> to add the lead as a contact, with its
-                      company. Leads that are already there are updated, not duplicated.
-                    </Step>
-                    <Step number={2} title="PipeLeads: more choices">
-                      Click the small arrow next to it to also create a deal (pick the pipeline
-                      and stage) and to add tags. Your choices are remembered, so the next
-                      one-click send uses them.
-                    </Step>
-                    <Step number={3} title="MailBaser: pick lists and tags once">
-                      The first time you click <strong>MailBaser</strong>, choose the lists and
-                      tags the contacts should get. After that one click sends with the same
-                      choices; use the arrow to change them.
-                    </Step>
-                    <Step number={4} title="Check the result">
-                      A message tells you how many leads were added, how many were new or
-                      updated, and how many were skipped. Click <strong>Open</strong> to see
-                      them in PipeLeads or MailBaser.
-                    </Step>
+                    <Step number={1} title={regionalText("PipeLeads: one click")}>{regionalText("Click")}{" "}<strong>{regionalText("PipeLeads")}</strong>{" "}{regionalText("to add the lead as a contact, with its company. Leads that are already there are updated, not duplicated.")}</Step>
+                    <Step number={2} title={regionalText("PipeLeads: more choices")}>{regionalText("Click the small arrow next to it to also create a deal (pick the pipeline and stage) and to add tags. Your choices are remembered, so the next one-click send uses them.")}</Step>
+                    <Step number={3} title={regionalText("MailBaser: pick lists and tags once")}>{regionalText("The first time you click")}{" "}<strong>{regionalText("MailBaser")}</strong>{regionalText(", choose the lists and tags the contacts should get. After that one click sends with the same choices; use the arrow to change them.")}</Step>
+                    <Step number={4} title={regionalText("Check the result")}>{regionalText("A message tells you how many leads were added, how many were new or updated, and how many were skipped. Click")}{" "}<strong>{regionalText("Open")}</strong>{" "}{regionalText("to see them in PipeLeads or MailBaser.")}</Step>
                   </div>
 
-                  <Note>
-                    MailBaser needs an email address, so leads without one are skipped. They are
-                    added as prospects, not as subscribers who agreed to receive email. You need a
-                    MailBaser account first; if you do not have one, the message says so.
-                  </Note>
+                  <Note>{regionalText("MailBaser needs an email address, so leads without one are skipped. They are added as prospects, not as subscribers who agreed to receive email. You need a MailBaser account first; if you do not have one, the message says so.")}</Note>
 
-                  <Tip>
-                    Select up to hundreds of leads at once: they are sent 50 at a time. Only the
-                    workspace owner can send leads; inside a shared team workspace the buttons
-                    are hidden.
-                  </Tip>
+                  <Tip>{controlText("Select up to hundreds of leads at once: they are sent 50 at a time. Only the workspace owner can send leads; inside a shared team workspace the buttons are hidden.")}</Tip>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -2200,20 +1610,18 @@ export default function TutorialsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Megaphone className="h-5 w-5 text-primary" />
-                What's New in Lead Finder
-              </CardTitle>
-              <CardDescription>The latest changes you'll notice, newest first</CardDescription>
+                <Megaphone className="h-5 w-5 text-primary" />{regionalText("What's New in Lead Finder")}</CardTitle>
+              <CardDescription>{regionalText("The latest changes you'll notice, newest first")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               {WHATS_NEW.map((entry) => (
                 <div key={entry.date + entry.title} className="flex gap-4">
                   <div className="w-24 shrink-0 pt-0.5 text-xs font-medium tabular-nums text-muted-foreground">
-                    {entry.date}
+                    {new Date(entry.date + " 12:00 UTC").toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })}
                   </div>
                   <div className="min-w-0 space-y-1 border-l pl-4">
-                    <p className="text-sm font-semibold">{entry.title}</p>
-                    <p className="text-sm leading-relaxed text-muted-foreground">{entry.body}</p>
+                    <p className="text-sm font-semibold">{guideText(entry.title)}</p>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{guideText(entry.body)}</p>
                     {entry.tab && (
                       <button
                         type="button"
@@ -2222,9 +1630,7 @@ export default function TutorialsPage() {
                           if (entry.sub) subTab(entry.tab!, entry.sub)
                         }}
                         className="text-sm font-medium text-primary hover:underline"
-                      >
-                        Read how it works →
-                      </button>
+                      >{regionalText("Read how it works →")}</button>
                     )}
                   </div>
                 </div>
@@ -2251,7 +1657,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -2260,37 +1666,17 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Moon className="h-5 w-5 text-primary" />
-                    Signing In, Your Account and Theme
-                  </CardTitle>
-                  <CardDescription>How you get in, and how to make Lead Finder look the way you like</CardDescription>
+                    <Moon className="h-5 w-5 text-primary" />{regionalText("Signing In, Your Account and Theme")}</CardTitle>
+                  <CardDescription>{regionalText("How you get in, and how to make Lead Finder look the way you like")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div className="space-y-3">
-                    <Step number={1} title="Signing in">
-                      Lead Finder uses your Scale Plus account. Open it from the ScalePlus Apps
-                      launcher (or the Client Services Suite section in another PipeLeads app) and
-                      you're signed in automatically. If you see <strong>Access Denied</strong>,
-                      your account doesn't include Lead Finder yet: click <strong>Sign out</strong>{" "}
-                      and contact support or your account administrator.
-                    </Step>
-                    <Step number={2} title="Your account menu">
-                      Click your name at the bottom-left of the sidebar. You'll see your credit
-                      usage, <strong>What things cost</strong>, <strong>Open Credit Wallet</strong>,
-                      Integrations, Theme, Help &amp; Tutorials, Support and{" "}
-                      <strong>Log out</strong>. The avatar at the top-right of the header has a
-                      shorter menu with Tutorials, Integrations, Support and Log out.
-                    </Step>
-                    <Step number={3} title="Light or dark">
-                      Click the moon (or sun) button in the header to switch, or choose{" "}
-                      <strong>Theme → Light, Dark or System</strong> in your account menu.
-                      System follows your device. Your choice is remembered in this browser.
-                    </Step>
-                    <Step number={4} title="Folding the sidebar">
-                      Collapse the sidebar to icons to get more room for your lead tables. With it
-                      collapsed, point at your avatar to see your credit balance. On a phone the
-                      sidebar opens as a drawer and your balance shows as a chip in the header.
-                    </Step>
+                    <Step number={1} title={regionalText("Signing in")}>{regionalText("Lead Finder uses your Scale Plus account. Open it from the ScalePlus Apps launcher (or the Client Services Suite section in another PipeLeads app) and you're signed in automatically. If you see")}{" "}<strong>{regionalText("Access Denied")}</strong>{regionalText(", your account doesn't include Lead Finder yet: click")}{" "}<strong>{regionalText("Sign out")}</strong>{" "}{regionalText("and contact support or your account administrator.")}</Step>
+                    <Step number={2} title={regionalText("Your account menu")}>{regionalText("Click your name at the bottom-left of the sidebar. You'll see your credit usage,")}{" "}<strong>{regionalText("What things cost")}</strong>, <strong>{regionalText("Open Credit Wallet")}</strong>{regionalText(", Integrations, Theme, Help & Tutorials, Support and")}{" "}
+                      <strong>{regionalText("Log out")}</strong>{controlText(". The avatar at the top-right of the header has a shorter menu with Tutorials, Integrations, Support and Log out.")}</Step>
+                    <Step number={3} title={regionalText("Light or dark")}>{regionalText("Click the moon (or sun) button in the header to switch, or choose")}{" "}
+                      <strong>{regionalText("Theme → Light, Dark or System")}</strong>{" "}{regionalText("in your account menu. System follows your device. Your choice is remembered in this browser.")}</Step>
+                    <Step number={4} title={regionalText("Folding the sidebar")}>{regionalText("Collapse the sidebar to icons to get more room for your lead tables. With it collapsed, point at your avatar to see your credit balance. On a phone the sidebar opens as a drawer and your balance shows as a chip in the header.")}</Step>
                   </div>
                 </CardContent>
               </Card>
@@ -2300,40 +1686,20 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Webhook className="h-5 w-5 text-primary" />
-                    Webhook Integrations
-                  </CardTitle>
-                  <CardDescription>Send selected leads to any tool that accepts a webhook</CardDescription>
+                    <Webhook className="h-5 w-5 text-primary" />{regionalText("Webhook Integrations")}</CardTitle>
+                  <CardDescription>{regionalText("Send selected leads to any tool that accepts a webhook")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    A webhook is a web address another tool gives you (Zapier, Make, your own
-                    server, and so on). Once you connect one, you can post selected leads to it
-                    straight from any list.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("A webhook is a web address another tool gives you (Zapier, Make, your own server, and so on). Once you connect one, you can post selected leads to it straight from any list.")}</p>
                   <div className="space-y-3">
-                    <Step number={1} title="Open Resources → Integrations">
-                      Or choose <strong>Integrations</strong> from your account menu.
-                    </Step>
-                    <Step number={2} title="Fill in Connect webhook">
-                      <strong>Name</strong> is what you'll see in the bulk actions bar.{" "}
-                      <strong>HTTPS URL</strong> is where the leads are posted (it must start with
-                      https://). <strong>Signing secret</strong> is at least 16 characters; every
-                      request is signed with it so the receiving tool can check it came from you.
-                    </Step>
-                    <Step number={3} title="Send leads">
-                      Open a saved list, tick the leads you want, choose your webhook in the bulk
-                      actions bar and click <strong>Send</strong>. Delivery is queued and runs in
-                      the background.
-                    </Step>
-                    <Step number={4} title="Remove a webhook">
-                      Under <strong>Connected webhooks</strong>, click the trash icon next to it.
-                    </Step>
+                    <Step number={1} title={regionalText("Open Resources → Integrations")}>{regionalText("Or choose")}{" "}<strong>{regionalText("Integrations")}</strong>{" "}{regionalText("from your account menu.")}</Step>
+                    <Step number={2} title={regionalText("Fill in Connect webhook")}>
+                      <strong>{regionalText("Name")}</strong>{" "}{regionalText("is what you'll see in the bulk actions bar.")}{" "}
+                      <strong>HTTPS URL</strong>{" "}{regionalText("is where the leads are posted (it must start with https://).")}{" "}<strong>{regionalText("Signing secret")}</strong>{" "}{regionalText("is at least 16 characters; every request is signed with it so the receiving tool can check it came from you.")}</Step>
+                    <Step number={3} title={regionalText("Send leads")}>{regionalText("Open a saved list, tick the leads you want, choose your webhook in the bulk actions bar and click")}{" "}<strong>{regionalText("Send")}</strong>{controlText(". Delivery is queued and runs in the background.")}</Step>
+                    <Step number={4} title={regionalText("Remove a webhook")}>{regionalText("Under")}{" "}<strong>{regionalText("Connected webhooks")}</strong>{regionalText(", click the trash icon next to it.")}</Step>
                   </div>
-                  <Note>
-                    AI Agents have their own <strong>Connections</strong> step where you can add
-                    webhook addresses that receive each run's results. See AI Tools → AI Agents.
-                  </Note>
+                  <Note>{regionalText("AI Agents have their own")}{" "}<strong>{regionalText("Connections")}</strong>{" "}{regionalText("step where you can add webhook addresses that receive each run's results. See AI Tools → AI Agents.")}</Note>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -2342,52 +1708,27 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Zap className="h-5 w-5 text-primary" />
-                    Use Lead Finder From Claude, Codex or Cursor
-                  </CardTitle>
-                  <CardDescription>ScalePlus Superpowers lets your AI assistant work in Lead Finder, with your approval</CardDescription>
+                    <Zap className="h-5 w-5 text-primary" />{regionalText("Use Lead Finder From Claude, Codex or Cursor")}</CardTitle>
+                  <CardDescription>{regionalText("ScalePlus Superpowers lets your AI assistant work in Lead Finder, with your approval")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div className="space-y-3">
-                    <Step number={1} title="Open the setup guide">
-                      Open the <strong>Agent</strong> panel from the header, expand{" "}
-                      <strong>Context</strong> and click <strong>Connect to Superpowers</strong>. It
-                      walks you through installing Superpowers and connecting your ClickCampaigns
-                      account. No API key is needed.
-                    </Step>
-                    <Step number={2} title="Ask in your own words">
-                      From Claude Code, Codex or Cursor you can find and read your lists, turn a
-                      description into a search, check credits and prices, see recent searches and
-                      labels, and get a CSV download link (it opens in your signed-in browser).
-                    </Step>
-                    <Step number={3} title="Approve before anything runs">
-                      Searches, re-runs, enrichment, scoring, label changes, sending leads to
-                      PipeLeads CRM or MailBaser, and scheduled AI Agents arrive as a preview with
-                      an approval link. Nothing runs or spends credits until you approve it.
-                    </Step>
+                    <Step number={1} title={regionalText("Open the setup guide")}>{regionalText("Open the")}{" "}<strong>{regionalText("Agent")}</strong>{" "}{regionalText("panel from the header, expand")}{" "}
+                      <strong>{regionalText("Context")}</strong>{" "}{regionalText("and click")}{" "}<strong>{regionalText("Connect to Superpowers")}</strong>{controlText(". It walks you through installing Superpowers and connecting your ClickCampaigns account. No API key is needed.")}</Step>
+                    <Step number={2} title={regionalText("Ask in your own words")}>{regionalText("From Claude Code, Codex or Cursor you can find and read your lists, turn a description into a search, check credits and prices, see recent searches and labels, and get a CSV download link (it opens in your signed-in browser).")}</Step>
+                    <Step number={3} title={regionalText("Approve before anything runs")}>{regionalText("Searches, re-runs, enrichment, scoring, label changes, sending leads to PipeLeads CRM or MailBaser, and scheduled AI Agents arrive as a preview with an approval link. Nothing runs or spends credits until you approve it.")}</Step>
                   </div>
                 </CardContent>
               </Card>
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Saved-Lead Automations</CardTitle>
-                  <CardDescription>Start Scale Plus workflows from your saved leads</CardDescription>
+                  <CardTitle>{regionalText("Saved-Lead Automations")}</CardTitle>
+                  <CardDescription>{regionalText("Start Scale Plus workflows from your saved leads")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Where your Scale Plus automation connection is turned on, a workflow can start
-                    when an existing prospect is added to one of your active lists or gets a
-                    label. Conditions can check whether a contact is in a list or has a label, and
-                    the available action applies one of your existing labels to that contact's
-                    list entry.
-                  </p>
-                  <Note>
-                    The contact's email must match a lead you own in the chosen list. If several
-                    entries match you pick the right one; nothing is guessed. These automations
-                    never create leads, run searches, enrich, use AI, send messages or spend
-                    credits, and saved prospects are not subscribed to email.
-                  </Note>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Where your Scale Plus automation connection is turned on, a workflow can start when an existing prospect is added to one of your active lists or gets a label. Conditions can check whether a contact is in a list or has a label, and the available action applies one of your existing labels to that contact's list entry.")}</p>
+                  <Note>{regionalText("The contact's email must match a lead you own in the chosen list. If several entries match you pick the right one; nothing is guessed. These automations never create leads, run searches, enrich, use AI, send messages or spend credits, and saved prospects are not subscribed to email.")}</Note>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -2396,26 +1737,21 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <HelpCircle className="h-5 w-5 text-primary" />
-                    Frequently Asked Questions
-                  </CardTitle>
-                  <CardDescription>Quick answers to what people ask most</CardDescription>
+                    <HelpCircle className="h-5 w-5 text-primary" />{regionalText("Frequently Asked Questions")}</CardTitle>
+                  <CardDescription>{regionalText("Quick answers to what people ask most")}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <ul className="divide-y">
                     {FAQ.map((item) => (
                       <li key={item.q} className="py-3 first:pt-0 last:pb-0">
-                        <p className="text-sm font-semibold">{item.q}</p>
-                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+                        <p className="text-sm font-semibold">{guideText(item.q)}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{guideText(item.a)}</p>
                       </li>
                     ))}
                   </ul>
                 </CardContent>
               </Card>
-              <Tip>
-                Still stuck? Open <Link href="/resources/support" className="font-medium text-primary hover:underline">Resources → Support</Link>{" "}
-                to reach the support team.
-              </Tip>
+              <Tip>{regionalText("Still stuck? Open")}{" "}<Link href="/resources/support" className="font-medium text-primary hover:underline">{regionalText("Resources → Support")}</Link>{" "}{regionalText("to reach the support team.")}</Tip>
             </TabsContent>
           </Tabs>
         </TabsContent>

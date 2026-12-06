@@ -1,3 +1,4 @@
+import { isMarketingPath } from "@/lib/localization/message"
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { enforceScaleWorkspaceGate } from "@/lib/scale-workspace/gate"
@@ -25,7 +26,7 @@ const isDevMode =
 
 export async function proxy(req: NextRequest) {
   const isApiRoute = req.nextUrl.pathname.startsWith("/api")
-  const isLandingPage = req.nextUrl.pathname === "/"
+  const isLandingPage = isMarketingPath(req.nextUrl.pathname)
   const isAuthPage = req.nextUrl.pathname.startsWith("/login")
 
   // API routes perform their own session checks. The public landing and auth
@@ -35,9 +36,11 @@ export async function proxy(req: NextRequest) {
       // Fail-closed guest workspace enforcement: classification allowlist plus
       // a central authorize call on EVERY guest request.
       const deniedByWorkspaceGate = await enforceScaleWorkspaceGate(req)
-      if (deniedByWorkspaceGate) return deniedByWorkspaceGate
+      if (deniedByWorkspaceGate) { deniedByWorkspaceGate.headers.set("X-Robots-Tag", "noindex"); return deniedByWorkspaceGate }
     }
-    return NextResponse.next()
+    const response = NextResponse.next()
+    if (!isLandingPage) response.headers.set("X-Robots-Tag", "noindex")
+    return response
   }
 
   const sessionCookie =
@@ -57,6 +60,7 @@ export async function proxy(req: NextRequest) {
   // The one page that frames third-party content (/plugins/<installId>,
   // docs/Scale-Plugin-Channel.md) may frame that plugin's origin, this app and
   // its sign-in provider, and nothing else. No other page gets a header here.
+  response.headers.set("X-Robots-Tag", "noindex")
   const framePolicy = pluginFrameCsp(req.nextUrl.pathname, req.nextUrl.searchParams, keycloakOrigin())
   if (framePolicy) response.headers.set("Content-Security-Policy", framePolicy)
   return response

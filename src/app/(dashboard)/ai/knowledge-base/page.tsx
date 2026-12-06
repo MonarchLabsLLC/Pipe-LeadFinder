@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Input } from "@/components/ui/input"
@@ -111,11 +112,12 @@ async function deleteSource(id: string) {
 // ---------------------------------------------------------------------------
 
 export default function KnowledgeBasePage() {
+  const regionalText = useFeatureCopy("ai");
   return (
     <div className="flex w-full max-w-4xl flex-col gap-6">
       <PageHeader
-        title="Knowledge Base"
-        description="Configure your business identity and connect data sources. This information powers all AI-generated outreach, summaries, and personalized messaging across the platform."
+        title={regionalText("Knowledge Base")}
+        description={regionalText("Configure your business identity and connect data sources. This information powers all AI-generated outreach, summaries, and personalized messaging across the platform.")}
       />
 
       <BusinessProfileSection />
@@ -129,6 +131,7 @@ export default function KnowledgeBasePage() {
 // ---------------------------------------------------------------------------
 
 function BusinessProfileSection() {
+  const regionalText = useFeatureCopy("ai");
   const queryClient = useQueryClient()
   const { data: profile, isLoading, isError, refetch } = useQuery({
     queryKey: ["knowledge-base-profile"],
@@ -137,7 +140,7 @@ function BusinessProfileSection() {
 
   if (isLoading) {
     return (
-      <Card aria-busy="true" aria-label="Loading profile">
+      <Card aria-busy="true" aria-label={regionalText("Loading profile")}>
         <CardHeader>
           <Skeleton className="h-5 w-48" />
           <Skeleton className="h-4 w-72" />
@@ -157,7 +160,7 @@ function BusinessProfileSection() {
   if (isError) {
     return (
       <ErrorState
-        title="We could not load your business profile"
+        title={regionalText("We could not load your business profile")}
         message="Failed to load the business profile."
         onRetry={() => refetch()}
       />
@@ -181,6 +184,7 @@ function BusinessProfileForm({
   profile: BusinessProfile | null
   onSaved: () => void
 }) {
+  const regionalText = useFeatureCopy("ai");
   const [form, setForm] = useState({
     businessName: profile?.businessName ?? "",
     businessWebsite: profile?.businessWebsite ?? "",
@@ -216,12 +220,8 @@ function BusinessProfileForm({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Building2 className="h-4 w-4 text-muted-foreground" aria-hidden />
-          Your Business Profile
-        </CardTitle>
-        <CardDescription>
-          This information powers your AI-generated outreach content.
-        </CardDescription>
+          <Building2 className="h-4 w-4 text-muted-foreground" aria-hidden />{regionalText("Your Business Profile")}</CardTitle>
+        <CardDescription>{regionalText("This information powers your AI-generated outreach content.")}</CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -229,16 +229,16 @@ function BusinessProfileForm({
         {/* Row 1: Business Name | Business Website */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="businessName">Business Name</Label>
+            <Label htmlFor="businessName">{regionalText("Business Name")}</Label>
             <Input
               id="businessName"
               value={form.businessName}
               onChange={(e) => handleChange("businessName", e.target.value)}
-              placeholder="Acme Corp"
+              placeholder={regionalText("Acme Corp")}
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="businessWebsite">Business Website</Label>
+            <Label htmlFor="businessWebsite">{regionalText("Business Website")}</Label>
             <Input
               id="businessWebsite"
               value={form.businessWebsite}
@@ -251,54 +251,54 @@ function BusinessProfileForm({
         {/* Row 2: What do you sell? | Who does it help? */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="whatYouSell">What do you sell?</Label>
+            <Label htmlFor="whatYouSell">{regionalText("What do you sell?")}</Label>
             <Input
               id="whatYouSell"
               value={form.whatYouSell}
               onChange={(e) => handleChange("whatYouSell", e.target.value)}
-              placeholder="SaaS marketing platform"
+              placeholder={regionalText("SaaS marketing platform")}
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="whoItHelps">Who does it help?</Label>
+            <Label htmlFor="whoItHelps">{regionalText("Who does it help?")}</Label>
             <Input
               id="whoItHelps"
               value={form.whoItHelps}
               onChange={(e) => handleChange("whoItHelps", e.target.value)}
-              placeholder="Small business owners"
+              placeholder={regionalText("Small business owners")}
             />
           </div>
         </div>
 
         {/* Row 3: What does it do for them? (full width) */}
         <div className="space-y-1.5">
-          <Label htmlFor="whatItDoes">What does it do for them?</Label>
+          <Label htmlFor="whatItDoes">{regionalText("What does it do for them?")}</Label>
           <Input
             id="whatItDoes"
             value={form.whatItDoes}
             onChange={(e) => handleChange("whatItDoes", e.target.value)}
-            placeholder="Helps them generate leads and close deals faster"
+            placeholder={regionalText("Helps them generate leads and close deals faster")}
           />
         </div>
 
         {/* Row 4: Contact person name | Personality */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="contactPerson">Contact person name</Label>
+            <Label htmlFor="contactPerson">{regionalText("Contact person name")}</Label>
             <Input
               id="contactPerson"
               value={form.contactPerson}
               onChange={(e) => handleChange("contactPerson", e.target.value)}
-              placeholder="Jane Smith"
+              placeholder={regionalText("Jane Smith")}
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="personality">Personality</Label>
+            <Label htmlFor="personality">{regionalText("Personality")}</Label>
             <Input
               id="personality"
               value={form.personality}
               onChange={(e) => handleChange("personality", e.target.value)}
-              placeholder="Professional, Friendly"
+              placeholder={regionalText("Professional, Friendly")}
             />
           </div>
         </div>
@@ -309,9 +309,7 @@ function BusinessProfileForm({
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
               <Save className="mr-2 h-4 w-4" />
-            )}
-            Update info
-          </Button>
+            )}{regionalText("Update info")}</Button>
         </div>
       </form>
       </CardContent>
@@ -324,6 +322,7 @@ function BusinessProfileForm({
 // ---------------------------------------------------------------------------
 
 function DataSourcesSection() {
+  const regionalText = useFeatureCopy("ai");
   const queryClient = useQueryClient()
 
   const { data: sources = [], isLoading, isError, refetch } = useQuery({
@@ -371,23 +370,17 @@ function DataSourcesSection() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Database className="h-4 w-4 text-muted-foreground" aria-hidden />
-          Data Sources
-        </CardTitle>
-        <CardDescription>
-          Add context from your website, documents, or custom text.
-        </CardDescription>
+          <Database className="h-4 w-4 text-muted-foreground" aria-hidden />{regionalText("Data Sources")}</CardTitle>
+        <CardDescription>{regionalText("Add context from your website, documents, or custom text.")}</CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-6">
         <Tabs defaultValue="website">
           <TabsList className="w-full sm:w-fit">
             <TabsTrigger value="website" className="sm:px-3">
-              <Globe aria-hidden /> Website
-            </TabsTrigger>
+              <Globe aria-hidden />{" "}{regionalText("Website")}</TabsTrigger>
             <TabsTrigger value="text" className="sm:px-3">
-              <FileText aria-hidden /> Text
-            </TabsTrigger>
+              <FileText aria-hidden />{" "}{regionalText("Text")}</TabsTrigger>
             <TabsTrigger value="qa" className="sm:px-3">
               <HelpCircle aria-hidden /> Q&A
             </TabsTrigger>
@@ -428,13 +421,11 @@ function DataSourcesSection() {
 
         {/* Existing Data Sources */}
         <div className="space-y-3 border-t pt-6">
-          <h3 className="text-sm font-medium">
-            Existing sources
-            <span className="ml-2 font-normal text-muted-foreground">{sources.length}</span>
+          <h3 className="text-sm font-medium">{regionalText("Existing sources")}<span className="ml-2 font-normal text-muted-foreground">{sources.length}</span>
           </h3>
 
           {isLoading && (
-            <div className="space-y-2" aria-busy="true" aria-label="Loading data sources">
+            <div className="space-y-2" aria-busy="true" aria-label={regionalText("Loading data sources")}>
               <Skeleton className="h-14 w-full" />
               <Skeleton className="h-14 w-full" />
             </div>
@@ -443,8 +434,8 @@ function DataSourcesSection() {
           {!isLoading && !isError && sources.length === 0 && (
             <EmptyState
               icon={Database}
-              title="No data sources yet"
-              description="Add one above to get started."
+              title={regionalText("No data sources yet")}
+              description={regionalText("Add one above to get started.")}
             />
           )}
 
@@ -508,6 +499,7 @@ function WebsiteTab({
   onAdd: (body: Record<string, unknown>) => Promise<unknown>
   isLoading: boolean
 }) {
+  const regionalText = useFeatureCopy("ai");
   const [websiteUrl, setWebsiteUrl] = useState("")
   const [linkUrl, setLinkUrl] = useState("")
 
@@ -534,7 +526,7 @@ function WebsiteTab({
   return (
     <div className="space-y-4 pt-4">
       <div className="space-y-2">
-        <Label htmlFor="kb-crawl-website">Crawl entire website</Label>
+        <Label htmlFor="kb-crawl-website">{regionalText("Crawl entire website")}</Label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Input
             id="kb-crawl-website"
@@ -543,14 +535,12 @@ function WebsiteTab({
             onChange={(e) => setWebsiteUrl(e.target.value)}
           />
           <Button onClick={handleCrawlWebsite} disabled={isLoading || !websiteUrl.trim()} className="shrink-0">
-            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Globe className="mr-2 h-4 w-4" />}
-            Crawl Web
-          </Button>
+            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Globe className="mr-2 h-4 w-4" />}{regionalText("Crawl Web")}</Button>
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="kb-crawl-link">Or add a single page</Label>
+        <Label htmlFor="kb-crawl-link">{regionalText("Or add a single page")}</Label>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Input
             id="kb-crawl-link"
@@ -559,9 +549,7 @@ function WebsiteTab({
             onChange={(e) => setLinkUrl(e.target.value)}
           />
           <Button variant="outline" onClick={handleCrawlLink} disabled={isLoading || !linkUrl.trim()} className="shrink-0">
-            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Globe className="mr-2 h-4 w-4" />}
-            Crawl Link
-          </Button>
+            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Globe className="mr-2 h-4 w-4" />}{regionalText("Crawl Link")}</Button>
         </div>
       </div>
     </div>
@@ -579,6 +567,7 @@ function TextTab({
   onAdd: (body: Record<string, unknown>) => Promise<unknown>
   isLoading: boolean
 }) {
+  const regionalText = useFeatureCopy("ai");
   const [text, setText] = useState("")
 
   async function handleSave() {
@@ -595,16 +584,14 @@ function TextTab({
     <div className="space-y-3 pt-4">
       <Textarea
         rows={6}
-        aria-label="Text content"
-        placeholder="Paste or type text content about your business..."
+        aria-label={regionalText("Text content")}
+        placeholder={regionalText("Paste or type text content about your business...")}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
       <div className="flex justify-end">
         <Button onClick={handleSave} disabled={isLoading || !text.trim()}>
-          {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-          Save
-        </Button>
+          {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}{regionalText("Save")}</Button>
       </div>
     </div>
   )
@@ -623,6 +610,7 @@ function QATab({
   isLoading: boolean
   sources: DataSource[]
 }) {
+  const regionalText = useFeatureCopy("ai");
   const [question, setQuestion] = useState("")
   const [answer, setAnswer] = useState("")
 
@@ -641,34 +629,32 @@ function QATab({
   return (
     <div className="space-y-4 pt-4">
       <div className="space-y-2">
-        <Label htmlFor="kb-qa-question">Question</Label>
+        <Label htmlFor="kb-qa-question">{regionalText("Question")}</Label>
         <Input
           id="kb-qa-question"
-          placeholder="What services do you offer?"
+          placeholder={regionalText("What services do you offer?")}
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
         />
       </div>
       <div className="space-y-2">
-        <Label htmlFor="kb-qa-answer">Answer</Label>
+        <Label htmlFor="kb-qa-answer">{regionalText("Answer")}</Label>
         <Textarea
           id="kb-qa-answer"
           rows={4}
-          placeholder="We offer..."
+          placeholder={regionalText("We offer...")}
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
         />
       </div>
       <div className="flex justify-end">
         <Button onClick={handleAdd} disabled={isLoading || !question.trim() || !answer.trim()}>
-          {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
-          Add
-        </Button>
+          {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}{regionalText("Add")}</Button>
       </div>
 
       {sources.length > 0 && (
         <div className="space-y-2 pt-2">
-          <h4 className="text-sm font-medium">Existing Q&A pairs</h4>
+          <h4 className="text-sm font-medium">{regionalText("Existing Q&A pairs")}</h4>
           {sources.map((s) => {
             let qa: { question?: string; answer?: string } = {}
             try {
@@ -700,6 +686,7 @@ function PDFTab({
   onUpload: (file: File) => Promise<unknown>
   isLoading: boolean
 }) {
+  const regionalText = useFeatureCopy("ai");
   const [file, setFile] = useState<File | null>(null)
 
   async function handleUpload() {
@@ -714,7 +701,7 @@ function PDFTab({
 
   return (
     <div className="space-y-3 pt-4">
-      <Label htmlFor="kb-pdf">Upload PDF</Label>
+      <Label htmlFor="kb-pdf">{regionalText("Upload PDF")}</Label>
       <Input
         id="kb-pdf"
         key={file?.name ?? "empty"}
@@ -725,13 +712,12 @@ function PDFTab({
         }}
       />
       {file && (
-        <p className="text-sm text-muted-foreground">
-          Selected: {file.name}
+        <p className="text-sm text-muted-foreground">{regionalText("Selected:")}{" "}{file.name}
         </p>
       )}
       <Button disabled={isLoading || !file} onClick={handleUpload}>
         {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <File className="mr-2 h-4 w-4" />}
-        {isLoading ? "Uploading..." : "Upload PDF"}
+        {isLoading ? regionalText("Uploading...") : regionalText("Upload PDF")}
       </Button>
     </div>
   )

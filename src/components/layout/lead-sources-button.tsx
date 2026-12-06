@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import * as React from "react"
 import { Database } from "lucide-react"
 import { toast } from "sonner"
@@ -46,12 +47,13 @@ const fallback: LeadSourceResponse = {
 }
 
 function PriceList({ rows }: { rows: Array<{ label: string; credits: number }> }) {
+  const regionalText = useFeatureCopy("layout");
   return (
     <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
       {rows.map((row) => (
         <li key={row.label} className="flex justify-between gap-3">
           <span>{row.label}</span>
-          <span className="shrink-0 tabular-nums">{row.credits} credits</span>
+          <span className="shrink-0 tabular-nums">{row.credits}{" "}{regionalText("credits")}</span>
         </li>
       ))}
     </ul>
@@ -63,6 +65,7 @@ function PriceList({ rows }: { rows: Array<{ label: string; credits: number }> }
  * preference is what a search charges against.
  */
 export function LeadSourcesButton() {
+  const regionalText = useFeatureCopy("layout");
   const [open, setOpen] = React.useState(false)
   const [data, setData] = React.useState<LeadSourceResponse>(fallback)
   const [saving, setSaving] = React.useState(false)
@@ -110,26 +113,26 @@ export function LeadSourcesButton() {
           aria-label={`Lead sources: ${data.label}`}
         >
           <Database aria-hidden className="size-3.5" />
-          <span className="hidden md:inline">Lead sources</span>
+          <span className="hidden md:inline">{regionalText("Lead sources")}</span>
           <span className="text-muted-foreground">{data.label}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-96">
         <div className="space-y-3">
           <div>
-            <h2 className="text-sm font-medium">Lead sources</h2>
+            <h2 className="text-sm font-medium">{regionalText("Lead sources")}</h2>
             <p className="mt-1 text-xs text-muted-foreground">{data.recommendation}</p>
           </div>
           <div className="space-y-3 rounded-md border p-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-sm font-medium">Apify</p>
-                <p className="text-xs text-muted-foreground">Recommended. People, maps, and social profiles.</p>
+                <p className="text-sm font-medium">{regionalText("Apify")}</p>
+                <p className="text-xs text-muted-foreground">{regionalText("Recommended. People, maps, and social profiles.")}</p>
               </div>
               <Switch
                 checked={data.apify}
                 disabled={saving || !data.canEdit}
-                aria-label="Use Apify"
+                aria-label={regionalText("Use Apify")}
                 onCheckedChange={(checked) => void update({ apify: checked })}
               />
             </div>
@@ -139,13 +142,13 @@ export function LeadSourcesButton() {
           <div className="space-y-3 rounded-md border p-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-sm font-medium">Firecrawl</p>
-                <p className="text-xs text-muted-foreground">Recommended with Apify. Websites and missing work emails.</p>
+                <p className="text-sm font-medium">{regionalText("Firecrawl")}</p>
+                <p className="text-xs text-muted-foreground">{regionalText("Recommended with Apify. Websites and missing work emails.")}</p>
               </div>
               <Switch
                 checked={data.firecrawl}
                 disabled={saving || !data.canEdit}
-                aria-label="Use Firecrawl"
+                aria-label={regionalText("Use Firecrawl")}
                 onCheckedChange={(checked) => void update({ firecrawl: checked })}
               />
             </div>

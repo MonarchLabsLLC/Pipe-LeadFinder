@@ -1,3 +1,4 @@
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { AlertTriangle, RotateCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -16,6 +17,7 @@ export function ErrorState({
   onRetry,
   className,
 }: ErrorStateProps) {
+  const regionalText = useFeatureCopy("ui");
   return (
     <div
       role="alert"
@@ -33,9 +35,7 @@ export function ErrorState({
       </div>
       {onRetry && (
         <Button variant="outline" onClick={onRetry}>
-          <RotateCw className="mr-2 h-4 w-4" aria-hidden />
-          Try again
-        </Button>
+          <RotateCw className="mr-2 h-4 w-4" aria-hidden />{regionalText("Try again")}</Button>
       )}
     </div>
   )

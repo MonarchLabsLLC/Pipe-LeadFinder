@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import type { ReactNode } from "react"
 import { ChevronDown, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -31,6 +32,7 @@ export function HandoffSplitButton({
   onPrimary: () => void
   children: ReactNode
 }) {
+  const regionalText = useFeatureCopy("handoff");
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <div className="inline-flex items-stretch">
@@ -44,7 +46,7 @@ export function HandoffSplitButton({
           title={title}
         >
           {sending ? <Loader2 className="animate-spin" /> : icon}
-          {sending ? "Sending..." : label}
+          {sending ? regionalText("Sending...") : label}
         </Button>
         <PopoverTrigger asChild>
           <Button

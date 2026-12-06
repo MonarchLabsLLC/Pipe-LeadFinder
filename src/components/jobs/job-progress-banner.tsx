@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useEffect, useRef } from "react"
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react"
 import { useJob } from "@/hooks/useJob"
@@ -11,6 +12,7 @@ export function JobProgressBanner({
   jobId?: string | null
   onComplete?: () => void
 }) {
+  const regionalText = useFeatureCopy("jobs");
   const { data: job, error } = useJob(jobId)
   const completedJobRef = useRef<string | null>(null)
 
@@ -27,16 +29,13 @@ export function JobProgressBanner({
   if (!jobId) return null
   if (error) {
     return (
-      <div className="rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive" role="alert">
-        Operation status could not be loaded. Refresh to try again.
-      </div>
+      <div className="rounded-md border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive" role="alert">{regionalText("Operation status could not be loaded. Refresh to try again.")}</div>
     )
   }
   if (!job) {
     return (
       <div className="flex items-center gap-2 rounded-xl border bg-card p-4 text-sm text-muted-foreground shadow-sm">
-        <Loader2 className="size-4 animate-spin" /> Loading operation status…
-      </div>
+        <Loader2 className="size-4 animate-spin" />{" "}{regionalText("Loading operation status…")}</div>
     )
   }
 

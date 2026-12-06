@@ -1,4 +1,5 @@
 import Keycloak from "keycloak-js"
+import { signInLanguage } from "./localization/browser-language"
 
 // Keycloak configuration from environment variables
 const KEYCLOAK_CLIENT_ID =
@@ -45,6 +46,7 @@ export async function initKeycloak(): Promise<boolean> {
   try {
     const authenticated = await keycloak.init({
       onLoad: "check-sso",
+      locale: signInLanguage(),
       silentCheckSsoRedirectUri: `${window.location.origin}/silent-check-sso.html`,
       checkLoginIframe: false,
       pkceMethod: "S256",
@@ -112,7 +114,7 @@ function setupTokenRefresh(): void {
         console.error(
           "[Keycloak] Token refresh failed, redirecting to login"
         )
-        keycloak.login()
+        keycloak.login({locale: signInLanguage()})
       })
   }
 
@@ -132,7 +134,7 @@ function setupTokenRefresh(): void {
         )
         cachedToken = undefined
         cachedRefreshToken = undefined
-        keycloak.login()
+        keycloak.login({locale: signInLanguage()})
       })
   }, SESSION_CHECK_INTERVAL_MS)
 }
@@ -199,7 +201,7 @@ export function getRefreshToken(): string | undefined {
 
 // Trigger Keycloak login
 export function login(): void {
-  keycloak.login()
+  keycloak.login({locale: signInLanguage()})
 }
 
 // Logout — redirects to Keycloak logout endpoint

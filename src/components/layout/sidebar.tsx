@@ -1,5 +1,7 @@
 "use client"
 
+import { useShellCopy } from "@/lib/localization/account-provider"
+
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -45,6 +47,7 @@ import { SuiteAppsNav } from "@/components/layout/suite-apps-nav"
  * moving between the apps never changes the frame around the work.
  */
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
+  const t = useShellCopy()
   const pathname = usePathname()
 
   return (
@@ -60,7 +63,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
         <SidebarSeparator />
 
         <SidebarGroup>
-          <SidebarGroupLabel>Lead Search</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("Lead Search")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               <NavLinks items={leadSearchItems} pathname={pathname} />
@@ -75,7 +78,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Resources</SidebarGroupLabel>
+          <SidebarGroupLabel>{t("Resources")}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               <NavLinks items={resourceItems} pathname={pathname} />
@@ -96,19 +99,20 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 
 /** Styled exactly like the Suite's project switcher, but it names this app. */
 function AppIdentity() {
+  const t = useShellCopy()
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <SidebarMenuButton size="lg" asChild tooltip="Lead Finder">
+        <SidebarMenuButton size="lg" asChild tooltip={t("Lead Finder")}>
           <Link href={LEAD_FINDER_HOME}>
             <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Search className="size-4" aria-hidden />
             </div>
             <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-semibold">Lead Finder</span>
+              <span className="truncate font-semibold">{t("Lead Finder")}</span>
               {/* The sidebar is dark in both themes: use its own muted text. */}
               <span className="truncate text-xs text-sidebar-muted-foreground">
-                PipeLeads Lead Finder
+                {t("PipeLeads Lead Finder")}
               </span>
             </div>
           </Link>
@@ -119,12 +123,13 @@ function AppIdentity() {
 }
 
 function NavLinks({ items, pathname }: { items: NavItem[]; pathname: string }) {
+  const t = useShellCopy()
   return items.map((item) => (
     <SidebarMenuItem key={item.url}>
-      <SidebarMenuButton asChild isActive={isActivePath(pathname, item.url)} tooltip={item.title}>
+      <SidebarMenuButton asChild isActive={isActivePath(pathname, item.url)} tooltip={t(item.title)}>
         <Link href={item.url}>
           <item.icon className="size-4" />
-          <span>{item.title}</span>
+          <span>{t(item.title)}</span>
         </Link>
       </SidebarMenuButton>
     </SidebarMenuItem>
@@ -142,6 +147,7 @@ function NavSubmenu({
   items: NavItem[]
   pathname: string
 }) {
+  const t = useShellCopy()
   const containsActive = items.some((item) => isActivePath(pathname, item.url))
   const { state, setOpen } = useSidebar()
   const [expanded, setExpanded] = React.useState(containsActive)
@@ -156,7 +162,7 @@ function NavSubmenu({
       <SidebarMenuItem>
         <CollapsibleTrigger asChild>
           <SidebarMenuButton
-            tooltip={title}
+            tooltip={t(title)}
             isActive={containsActive && state === "collapsed"}
             onClick={(event) => {
               // On the icon rail the submenu has nowhere to show: open the
@@ -169,7 +175,7 @@ function NavSubmenu({
             }}
           >
             <Icon className="size-4" />
-            <span>{title}</span>
+            <span>{t(title)}</span>
             <ChevronRight className="ml-auto size-4 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
           </SidebarMenuButton>
         </CollapsibleTrigger>
@@ -179,7 +185,7 @@ function NavSubmenu({
               <SidebarMenuSubItem key={item.url}>
                 <SidebarMenuSubButton asChild isActive={isActivePath(pathname, item.url)}>
                   <Link href={item.url}>
-                    <span>{item.title}</span>
+                    <span>{t(item.title)}</span>
                   </Link>
                 </SidebarMenuSubButton>
               </SidebarMenuSubItem>

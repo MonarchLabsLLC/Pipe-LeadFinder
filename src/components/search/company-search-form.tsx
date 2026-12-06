@@ -1,5 +1,7 @@
 "use client"
 
+import { useFeatureCopy as useControlLocale } from "@/lib/localization/account-provider";
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useEffect } from "react"
 import { useForm, Controller, useWatch, type Resolver } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -31,6 +33,8 @@ interface CompanySearchFormProps {
 }
 
 export function CompanySearchForm({ onSubmit, onCancel, isLoading, initialValues }: CompanySearchFormProps) {
+  const controlText = useControlLocale("interface-controls");
+  const regionalText = useFeatureCopy("search");
   const defaults: Partial<CompanySearchInput> = {
     resultsLimit: 10,
     listId: AUTO_LIST_ID,
@@ -62,19 +66,15 @@ export function CompanySearchForm({ onSubmit, onCancel, isLoading, initialValues
 
         {/* ── Search Criteria Section ─────────────────── */}
         <div className="pb-6">
-          <h3 className="text-base font-semibold">
-            Search Criteria
-          </h3>
+          <h3 className="text-base font-semibold">{regionalText("Search Criteria")}</h3>
           <Separator className="mt-2 mb-4" />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="description" className="text-sm font-medium text-foreground">
-                Description
-              </Label>
+              <Label htmlFor="description" className="text-sm font-medium text-foreground">{regionalText("Description")}</Label>
               <Input
                 id="description"
-                placeholder="Eg: Web Designer"
+                placeholder={regionalText("Eg: Web Designer")}
                
                 {...register("description")}
               />
@@ -84,9 +84,7 @@ export function CompanySearchForm({ onSubmit, onCancel, isLoading, initialValues
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="location" className="text-sm font-medium text-foreground">
-                Location
-              </Label>
+              <Label htmlFor="location" className="text-sm font-medium text-foreground">{regionalText("Location")}</Label>
               <Controller
                 control={control}
                 name="location"
@@ -94,7 +92,7 @@ export function CompanySearchForm({ onSubmit, onCancel, isLoading, initialValues
                   <LocationAutocomplete
                     value={field.value || ""}
                     onChange={field.onChange}
-                    placeholder="City, State or ZIP..."
+                    placeholder={regionalText("City, State or ZIP...")}
                   />
                 )}
               />
@@ -106,9 +104,7 @@ export function CompanySearchForm({ onSubmit, onCancel, isLoading, initialValues
 
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="resultsLimit" className="text-sm font-medium text-foreground">
-                Results Limit
-              </Label>
+              <Label htmlFor="resultsLimit" className="text-sm font-medium text-foreground">{regionalText("Results Limit")}</Label>
               <Controller
                 name="resultsLimit"
                 control={control}
@@ -118,7 +114,7 @@ export function CompanySearchForm({ onSubmit, onCancel, isLoading, initialValues
                     onValueChange={(val) => field.onChange(Number(val))}
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select limit" />
+                      <SelectValue placeholder={controlText("Select limit")} />
                     </SelectTrigger>
                     <SelectContent>
                       {[10, 25, 50].map((val) => (
@@ -141,76 +137,62 @@ export function CompanySearchForm({ onSubmit, onCancel, isLoading, initialValues
 
         {/* ── Filters Section ─────────────────────────── */}
         <div className="py-6">
-          <h3 className="text-base font-semibold">
-            Filters
-          </h3>
+          <h3 className="text-base font-semibold">{regionalText("Filters")}</h3>
           <Separator className="mt-2 mb-4" />
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-1.5">
-              <Label htmlFor="industry" className="text-sm font-medium text-foreground">
-                Industry
-              </Label>
+              <Label htmlFor="industry" className="text-sm font-medium text-foreground">{regionalText("Industry")}</Label>
               <Input
                 id="industry"
-                placeholder="Search..."
+                placeholder={regionalText("Search...")}
                
                 {...register("industry")}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="companyName" className="text-sm font-medium text-foreground">
-                Company Name
-              </Label>
+              <Label htmlFor="companyName" className="text-sm font-medium text-foreground">{regionalText("Company Name")}</Label>
               <Input
                 id="companyName"
-                placeholder="Search..."
+                placeholder={regionalText("Search...")}
                
                 {...register("companyName")}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="domain" className="text-sm font-medium text-foreground">
-                Domain
-              </Label>
+              <Label htmlFor="domain" className="text-sm font-medium text-foreground">{regionalText("Domain")}</Label>
               <Input
                 id="domain"
-                placeholder="Search..."
+                placeholder={regionalText("Search...")}
                
                 {...register("domain")}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="technologies" className="text-sm font-medium text-foreground">
-                Technologies
-              </Label>
+              <Label htmlFor="technologies" className="text-sm font-medium text-foreground">{regionalText("Technologies")}</Label>
               <Input
                 id="technologies"
-                placeholder="Search..."
+                placeholder={regionalText("Search...")}
                
                 {...register("technologies")}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="keyword" className="text-sm font-medium text-foreground">
-                Keyword
-              </Label>
+              <Label htmlFor="keyword" className="text-sm font-medium text-foreground">{regionalText("Keyword")}</Label>
               <Input
                 id="keyword"
-                placeholder="Search..."
+                placeholder={regionalText("Search...")}
                
                 {...register("keyword")}
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="employeeCount" className="text-sm font-medium text-foreground">
-                Employee Count
-              </Label>
+              <Label htmlFor="employeeCount" className="text-sm font-medium text-foreground">{regionalText("Employee Count")}</Label>
               <Controller
                 name="employeeCount"
                 control={control}
@@ -220,7 +202,7 @@ export function CompanySearchForm({ onSubmit, onCancel, isLoading, initialValues
                     onValueChange={(val) => field.onChange(val || undefined)}
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Choose Count" />
+                      <SelectValue placeholder={regionalText("Choose Count")} />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="1-10">1-10</SelectItem>
@@ -244,9 +226,7 @@ export function CompanySearchForm({ onSubmit, onCancel, isLoading, initialValues
 
         {/* ── Save & Run Section ──────────────────────── */}
         <div className="pt-6">
-          <h3 className="text-base font-semibold">
-            Save & Run
-          </h3>
+          <h3 className="text-base font-semibold">{regionalText("Save & Run")}</h3>
           <Separator className="mt-2 mb-4" />
 
           <ListSelector
@@ -260,15 +240,13 @@ export function CompanySearchForm({ onSubmit, onCancel, isLoading, initialValues
 
           {/* Action Buttons */}
           <div className="mt-4 flex items-center justify-end gap-3">
-            <Button type="button" variant="ghost" onClick={onCancel} disabled={isLoading} className="text-muted-foreground">
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={onCancel} disabled={isLoading} className="text-muted-foreground">{regionalText("Cancel")}</Button>
             <Button
               type="submit"
               disabled={isLoading || !listId}
               className="min-w-32"
             >
-              {isLoading ? "Searching..." : "Continue"}
+              {isLoading ? regionalText("Searching...") : regionalText("Continue")}
               {!isLoading && <ArrowRight className="ml-2 size-4" />}
             </Button>
           </div>

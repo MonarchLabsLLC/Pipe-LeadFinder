@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useEffect, useState } from "react"
 import { agentApi } from "@/components/agent/agent-api"
 import { disclosureSummaryClass, nativeCheckboxClass } from "./styles"
@@ -14,6 +15,7 @@ export function LeadSelector({
   selected: string[]
   onChange: (ids: string[]) => void
 }) {
+  const regionalText = useFeatureCopy("focused-agent");
   const [rows, setRows] = useState<
     {
       id: string
@@ -43,13 +45,9 @@ export function LeadSelector({
   }, [listId])
   return (
     <details className="rounded-xl border bg-card p-3">
-      <summary className={disclosureSummaryClass}>
-        Selected saved leads ({selected.length}/50)
+      <summary className={disclosureSummaryClass}>{regionalText("Selected saved leads (")}{selected.length}/50)
       </summary>
-      <p className="mt-2 text-xs text-muted-foreground">
-        Choose records for enrichment or scoring. Your approved preview always
-        identifies the exact records.
-      </p>
+      <p className="mt-2 text-xs text-muted-foreground">{regionalText("Choose records for enrichment or scoring. Your approved preview always identifies the exact records.")}</p>
       <div className="max-h-44 overflow-y-auto">
         {rows.map((r) => (
           <label
@@ -70,8 +68,8 @@ export function LeadSelector({
               }
             />
             <span className="min-w-0 break-words">
-              {r.name || "Unnamed lead"} ·{" "}
-              {r.email || r.company || "Incomplete contact"}
+              {r.name || regionalText("Unnamed lead")} ·{" "}
+              {r.email || r.company || regionalText("Incomplete contact")}
             </span>
           </label>
         ))}
@@ -98,12 +96,10 @@ export function LeadSelector({
               setBusy(false)
             }
           }}
-        >
-          Load more leads
-        </button>
+        >{regionalText("Load more leads")}</button>
       )}
       {!rows.length && !error && (
-        <p className="py-2 text-xs text-muted-foreground">No saved leads in this list yet.</p>
+        <p className="py-2 text-xs text-muted-foreground">{regionalText("No saved leads in this list yet.")}</p>
       )}
       {error && (
         <p role="alert" className="text-xs text-destructive">

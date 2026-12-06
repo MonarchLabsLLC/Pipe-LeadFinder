@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { MessageSquarePlus, PanelRightOpen } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -27,10 +28,11 @@ export function AgentFrontDoor({
   /** The classic page heading, shown when the agent is not the front door. */
   header: React.ReactNode
 }) {
+  const regionalText = useFeatureCopy("agent");
   const access = useAgentAccess()
   if (access.status === "loading")
     return (
-      <div className="space-y-4 py-10" aria-busy="true" aria-label="Loading">
+      <div className="space-y-4 py-10" aria-busy="true" aria-label={regionalText("Loading")}>
         <Skeleton className="mx-auto h-10 w-2/3 max-w-md" />
         <Skeleton className="mx-auto h-28 w-full max-w-3xl rounded-3xl" />
       </div>
@@ -53,6 +55,7 @@ function ProMaxFrontDoor({
   access: AgentAccess
   onEditSearch: (type: SearchSuggestion["searchType"], values: Record<string, unknown>) => void
 }) {
+  const regionalText = useFeatureCopy("agent");
   const agent = useAgentThread({ access, active: true, restore: false })
   const inConversation = Boolean(agent.threadId)
 
@@ -79,21 +82,17 @@ function ProMaxFrontDoor({
     )
 
   return (
-    <section aria-label="Conversation with the Lead Finder agent" className="mx-auto w-full max-w-3xl">
+    <section aria-label={regionalText("Conversation with the Lead Finder agent")} className="mx-auto w-full max-w-3xl">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-muted-foreground">Lead Finder agent</p>
-          <h1 className="truncate text-lg font-semibold">{agent.state?.thread?.title ?? "New conversation"}</h1>
+          <p className="text-xs font-medium text-muted-foreground">{regionalText("Lead Finder agent")}</p>
+          <h1 className="truncate text-lg font-semibold">{agent.state?.thread?.title ?? regionalText("New conversation")}</h1>
         </div>
         <div className="flex gap-2">
           <Button variant="ghost" size="sm" onClick={openAgentDock} className="hidden lg:inline-flex">
-            <PanelRightOpen className="size-4" aria-hidden />
-            Open in panel
-          </Button>
+            <PanelRightOpen className="size-4" aria-hidden />{regionalText("Open in panel")}</Button>
           <Button variant="outline" size="sm" onClick={agent.newConversation}>
-            <MessageSquarePlus className="size-4" aria-hidden />
-            New search chat
-          </Button>
+            <MessageSquarePlus className="size-4" aria-hidden />{regionalText("New search chat")}</Button>
         </div>
       </div>
       <AgentConversation agent={agent} onEdit={edit} variant="page" />

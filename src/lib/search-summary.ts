@@ -176,11 +176,21 @@ export function estimateSearchCost(
 }
 
 /** "just now", "5 min ago", "3 hr ago", "yesterday", "4 days ago", "Sep 2". */
-export function formatRelativeTime(value: string | Date, now: Date = new Date()): string {
+export function formatRelativeTime(value: string | Date, now: Date = new Date(), locale = "en"): string {
   const date = typeof value === "string" ? new Date(value) : value
   const diffMs = now.getTime() - date.getTime()
   if (!Number.isFinite(diffMs)) return ""
   const minutes = Math.floor(diffMs / 60_000)
+  if (!locale.startsWith("en")) {
+    const format = new Intl.RelativeTimeFormat(locale, {numeric: "auto"})
+    if (minutes < 1) return format.format(0, "second")
+    if (minutes < 60) return format.format(-minutes, "minute")
+    const hours = Math.floor(minutes / 60)
+    if (hours < 24) return format.format(-hours, "hour")
+    const days = Math.floor(hours / 24)
+    if (days < 7) return format.format(-days, "day")
+    return date.toLocaleDateString(locale, {month:"short", day:"numeric"})
+  }
   if (minutes < 1) return "just now"
   if (minutes < 60) return `${minutes} min ago`
   const hours = Math.floor(minutes / 60)

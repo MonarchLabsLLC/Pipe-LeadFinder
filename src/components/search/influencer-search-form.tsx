@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useEffect } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -97,6 +98,7 @@ export function InfluencerSearchForm({
   isLoading,
   initialValues,
 }: InfluencerSearchFormProps) {
+  const regionalText = useFeatureCopy("search");
   const defaults: Partial<InfluencerSearchInput> = {
     platform: "instagram",
     resultsLimit: 10,
@@ -135,9 +137,7 @@ export function InfluencerSearchForm({
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="rounded-xl border bg-card p-4 shadow-sm sm:p-6">
         <section className="pb-6">
-          <h3 className="text-base font-semibold">
-            Platform
-          </h3>
+          <h3 className="text-base font-semibold">{regionalText("Platform")}</h3>
           <Separator className="mt-2 mb-4" />
           <div className="inline-flex gap-1 rounded-full bg-muted/50 p-1">
             {PLATFORMS.map((item) => (
@@ -159,25 +159,21 @@ export function InfluencerSearchForm({
           </div>
           <div className="mt-4 flex items-start gap-2 rounded-md border border-primary/20 bg-primary/5 px-3 py-2">
             <Lightbulb className="mt-0.5 size-4 shrink-0 text-primary" />
-            <p className="text-sm text-muted-foreground">
-              Start broad with a clear niche, then narrow by followers and engagement.
-            </p>
+            <p className="text-sm text-muted-foreground">{regionalText("Start broad with a clear niche, then narrow by followers and engagement.")}</p>
           </div>
         </section>
 
         <Separator />
 
         <section className="py-6">
-          <h3 className="text-base font-semibold">
-            Search criteria
-          </h3>
+          <h3 className="text-base font-semibold">{regionalText("Search criteria")}</h3>
           <Separator className="mt-2 mb-4" />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="space-y-1.5 md:col-span-2">
-              <Label htmlFor="description">Niche or description</Label>
+              <Label htmlFor="description">{regionalText("Niche or description")}</Label>
               <Input
                 id="description"
-                placeholder="e.g. fitness coaches, SaaS creators"
+                placeholder={regionalText("e.g. fitness coaches, SaaS creators")}
                 className={inputClass}
                 {...register("description")}
               />
@@ -186,7 +182,7 @@ export function InfluencerSearchForm({
               )}
             </div>
             <div className="space-y-1.5">
-              <Label>Results limit</Label>
+              <Label>{regionalText("Results limit")}</Label>
               <Controller
                 name="resultsLimit"
                 control={control}
@@ -206,10 +202,10 @@ export function InfluencerSearchForm({
               />
             </div>
             <div className="space-y-1.5 md:col-span-2">
-              <Label htmlFor="hashtags">Hashtags</Label>
+              <Label htmlFor="hashtags">{regionalText("Hashtags")}</Label>
               <Input
                 id="hashtags"
-                placeholder="fitness, wellness, coaching"
+                placeholder={regionalText("fitness, wellness, coaching")}
                 className={inputClass}
                 {...register("hashtags", {
                   setValueAs: (value: unknown) => {
@@ -222,18 +218,18 @@ export function InfluencerSearchForm({
                   },
                 })}
               />
-              <p className="text-xs text-muted-foreground">Separate hashtags with commas.</p>
+              <p className="text-xs text-muted-foreground">{regionalText("Separate hashtags with commas.")}</p>
             </div>
             <div className="space-y-1.5">
-              <Label>Category</Label>
+              <Label>{regionalText("Category")}</Label>
               <Controller
                 name="category"
                 control={control}
                 render={({ field }) => (
                   <Select value={field.value ?? "none"} onValueChange={(value) => field.onChange(value === "none" ? undefined : value)}>
-                    <SelectTrigger className={selectClass}><SelectValue placeholder="Any category" /></SelectTrigger>
+                    <SelectTrigger className={selectClass}><SelectValue placeholder={regionalText("Any category")} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">Any category</SelectItem>
+                      <SelectItem value="none">{regionalText("Any category")}</SelectItem>
                       {CATEGORIES.map((value) => (
                         <SelectItem key={value} value={value} className="capitalize">{value}</SelectItem>
                       ))}
@@ -243,7 +239,7 @@ export function InfluencerSearchForm({
               />
             </div>
             <div className="space-y-1.5 md:col-span-2">
-              <Label>Location</Label>
+              <Label>{regionalText("Location")}</Label>
               <Controller
                 name="location"
                 control={control}
@@ -251,20 +247,18 @@ export function InfluencerSearchForm({
                   <LocationAutocomplete
                     value={field.value}
                     onChange={field.onChange}
-                    placeholder="City, state, country, or region"
+                    placeholder={regionalText("City, state, country, or region")}
                   />
                 )}
               />
-              <p className="text-xs text-muted-foreground">
-                Creators rarely list where they live, so the location is searched as a keyword. Use a country or city name (for example Singapore), and leave it empty for a wider search.
-              </p>
+              <p className="text-xs text-muted-foreground">{regionalText("Creators rarely list where they live, so the location is searched as a keyword. Use a country or city name (for example Singapore), and leave it empty for a wider search.")}</p>
               {errors.location && (
                 <p className="text-xs text-destructive">{errors.location.message}</p>
               )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="username">Username keyword</Label>
-              <Input id="username" placeholder="creator handle" className={inputClass} {...register("username")} />
+              <Label htmlFor="username">{regionalText("Username keyword")}</Label>
+              <Input id="username" placeholder={regionalText("creator handle")} className={inputClass} {...register("username")} />
             </div>
           </div>
         </section>
@@ -272,26 +266,24 @@ export function InfluencerSearchForm({
         <Separator />
 
         <section className="py-6">
-          <h3 className="text-base font-semibold">
-            Supported filters
-          </h3>
+          <h3 className="text-base font-semibold">{regionalText("Supported filters")}</h3>
           <Separator className="mt-2 mb-4" />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="space-y-1.5">
-              <Label>Follower range</Label>
+              <Label>{regionalText("Follower range")}</Label>
               <div className="flex items-center gap-2">
-                <Input type="number" min={0} placeholder="Min" className={inputClass} {...register("followersFrom", { setValueAs: optionalNumberValue })} />
-                <Input type="number" min={0} placeholder="Max" className={inputClass} {...register("followersTo", { setValueAs: optionalNumberValue })} />
+                <Input type="number" min={0} placeholder={regionalText("Min")} className={inputClass} {...register("followersFrom", { setValueAs: optionalNumberValue })} />
+                <Input type="number" min={0} placeholder={regionalText("Max")} className={inputClass} {...register("followersTo", { setValueAs: optionalNumberValue })} />
               </div>
               {errors.followersTo && <p className="text-xs text-destructive">{errors.followersTo.message}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="engagementRate">Minimum engagement (%)</Label>
+              <Label htmlFor="engagementRate">{regionalText("Minimum engagement (%)")}</Label>
               <Input id="engagementRate" type="number" min="0.1" max="50" step="0.1" placeholder="2" className={inputClass} {...register("engagementRate", { setValueAs: optionalNumberValue })} />
               {errors.engagementRate && <p className="text-xs text-destructive">{errors.engagementRate.message}</p>}
             </div>
             <div className="space-y-1.5">
-              <Label>Language</Label>
+              <Label>{regionalText("Language")}</Label>
               <Controller
                 name="language"
                 control={control}
@@ -308,7 +300,7 @@ export function InfluencerSearchForm({
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Account type</Label>
+              <Label>{regionalText("Account type")}</Label>
               <Controller
                 name="accountType"
                 control={control}
@@ -316,9 +308,9 @@ export function InfluencerSearchForm({
                   <Select value={field.value ?? "any"} onValueChange={field.onChange}>
                     <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="any">Any account</SelectItem>
-                      <SelectItem value="business">Business account</SelectItem>
-                      <SelectItem value="creator">Creator account</SelectItem>
+                      <SelectItem value="any">{regionalText("Any account")}</SelectItem>
+                      <SelectItem value="business">{regionalText("Business account")}</SelectItem>
+                      <SelectItem value="creator">{regionalText("Creator account")}</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -333,8 +325,8 @@ export function InfluencerSearchForm({
                 )}
               />
               <div className="space-y-0.5">
-                <Label htmlFor="verified">Verified accounts only</Label>
-                <p className="text-xs text-muted-foreground">Few smaller creators are verified, so this can shrink results a lot.</p>
+                <Label htmlFor="verified">{regionalText("Verified accounts only")}</Label>
+                <p className="text-xs text-muted-foreground">{regionalText("Few smaller creators are verified, so this can shrink results a lot.")}</p>
               </div>
             </div>
           </div>
@@ -350,9 +342,9 @@ export function InfluencerSearchForm({
             autoName={autoName}
           />
           <div className="mt-4 flex justify-end gap-3">
-            <Button type="button" variant="ghost" onClick={onCancel} disabled={isLoading}>Cancel</Button>
+            <Button type="button" variant="ghost" onClick={onCancel} disabled={isLoading}>{regionalText("Cancel")}</Button>
             <Button type="submit" disabled={isLoading || !listId} className="min-w-32">
-              {isLoading ? "Searching..." : "Continue"}
+              {isLoading ? regionalText("Searching...") : regionalText("Continue")}
               {!isLoading && <ArrowRight className="ml-2 size-4" />}
             </Button>
           </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -86,6 +87,7 @@ export function ListCard({
   onDelete,
   archived = false,
 }: ListCardProps) {
+  const regionalText = useFeatureCopy("lists");
   const router = useRouter()
   const Icon = typeIcons[type]
 
@@ -120,25 +122,21 @@ export function ListCard({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
               <DropdownMenuItem onClick={() => onRename(id)}>
-                <Pencil className="mr-2 size-4" />
-                Rename
-              </DropdownMenuItem>
+                <Pencil className="mr-2 size-4" />{regionalText("Rename")}</DropdownMenuItem>
               <DropdownMenuItem onClick={() => onArchive(id)}>
                 {archived ? (
                   <ArchiveRestore className="mr-2 size-4" />
                 ) : (
                   <Archive className="mr-2 size-4" />
                 )}
-                {archived ? "Restore" : "Archive"}
+                {archived ? regionalText("Restore") : regionalText("Archive")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => onDelete(id)}
                 className="text-destructive focus:text-destructive"
               >
-                <Trash2 className="mr-2 size-4" />
-                Delete
-              </DropdownMenuItem>
+                <Trash2 className="mr-2 size-4" />{regionalText("Delete")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -146,12 +144,11 @@ export function ListCard({
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4 text-xs text-muted-foreground">
           <span className="flex items-center gap-1 tabular-nums">
             <Users className="size-3.5" aria-hidden />
-            {leadCount} {leadCount === 1 ? "lead" : "leads"}
+            {leadCount} {leadCount === 1 ? regionalText("lead") : regionalText("leads")}
           </span>
           <span className="flex items-center gap-1 tabular-nums">
             <Mail className="size-3.5" aria-hidden />
-            {emailFoundCount} with email
-          </span>
+            {emailFoundCount}{" "}{regionalText("with email")}</span>
           <span className="ml-auto">{relativeTime(createdAt)}</span>
         </div>
       </CardContent>

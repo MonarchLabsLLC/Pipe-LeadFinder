@@ -1,3 +1,4 @@
+import { getAccountLanguage, type AccountLanguage } from "@/lib/localization/account-language"
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import { verifyKeycloakToken } from "@/lib/keycloak-verify"
@@ -152,6 +153,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             // Focused Agents never use the optional decode-only development route.
             authProvider: process.env.NODE_ENV === "development" && process.env.KEYCLOAK_ALLOW_UNVERIFIED_DEV_TOKENS === "true"
               ? "unverified-development" : "keycloak",
+            uiLocale: process.env.NODE_ENV === "development" && process.env.KEYCLOAK_ALLOW_UNVERIFIED_DEV_TOKENS === "true"
+              ? undefined : await getAccountLanguage(token),
           }
         } catch (error) {
           console.error("[Auth] Keycloak token verification failed:", error)
@@ -166,6 +169,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.id = user.id
         token.role = (user as typeof DEV_USER).role
         token.authProvider = user.authProvider
+        token.uiLocale = user.uiLocale
       }
       return token
     },
@@ -175,6 +179,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.role = token.role as string
         session.authProvider = token.authProvider as string | undefined
       }
+      session.uiLocale = token.uiLocale
       return session
     },
   },
@@ -188,10 +193,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 // Type augmentation for session
 declare module "next-auth" {
   interface User {
+    uiLocale?: AccountLanguage
     role?: string
     authProvider?: string
   }
   interface Session {
+    uiLocale?: AccountLanguage
     authProvider?: string
     user: {
       id: string
@@ -204,6 +211,7 @@ declare module "next-auth" {
 
 declare module "@auth/core/jwt" {
   interface JWT {
+    uiLocale?: AccountLanguage
     id?: string
     role?: string
   }
