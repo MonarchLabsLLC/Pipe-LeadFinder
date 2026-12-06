@@ -2,6 +2,7 @@
 
 /* eslint-disable react/no-unescaped-entities */
 
+import { useFeatureCopy as useControlLocale } from "@/lib/localization/account-provider";
 import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import Link from "next/link"
@@ -300,6 +301,7 @@ const FAQ = [
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function TutorialsPage() {
+  const controlText = useControlLocale("interface-controls");
   const regionalText = useFeatureCopy("resources");
   const [activeTab, setActiveTab] = useState("whats-new")
   const [activeSubTab, setActiveSubTab] = useState<Record<string, string>>({
@@ -658,11 +660,7 @@ export default function TutorialsPage() {
                   <CardDescription>{regionalText("Your balance, always in view and never in the way")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground">{regionalText("The account row at the bottom-left of the sidebar shows your name and, under it, your live balance, for example")}{" "}<strong>{regionalText("273,281 credits")}</strong>. With the
-                    sidebar collapsed to icons, point at your avatar to see the balance. On a
-                    phone the balance also shows as a small chip in the header; tap it to open
-                    the menu.
-                  </p>
+                  <p className="text-sm text-muted-foreground">{regionalText("The account row at the bottom-left of the sidebar shows your name and, under it, your live balance, for example")}{" "}<strong>{regionalText("273,281 credits")}</strong>{controlText(". With the sidebar collapsed to icons, point at your avatar to see the balance. On a phone the balance also shows as a small chip in the header; tap it to open the menu.")}</p>
                   <div className="space-y-2 text-sm text-muted-foreground">
                     {[
                       ["Grey", "All good. Plenty of credits for your next searches."],
@@ -757,9 +755,7 @@ export default function TutorialsPage() {
                     <Step number={2} title={regionalText("Check what we picked")}>{regionalText("We choose the matching search, open its form already filled in, and tell you why in one line (\"We picked Local search because you described businesses in a place\"). If it's not what you meant, click")}{" "}
                       <strong>{regionalText("Not right? Choose another search")}</strong>.
                     </Step>
-                    <Step number={3} title={regionalText("Review, then run")}>{regionalText("Nothing runs until you click")}{" "}<strong>{regionalText("Continue")}</strong>. Change any field first — we
-                      only fill in what you actually said.
-                    </Step>
+                    <Step number={3} title={regionalText("Review, then run")}>{regionalText("Nothing runs until you click")}{" "}<strong>{regionalText("Continue")}</strong>{controlText(". Change any field first — we only fill in what you actually said.")}</Step>
                   </div>
                   <Note>{regionalText("Reading your description uses a small amount of AI credits, like the other AI tools. If we can't tell what you mean, we say so and you can rephrase or pick a search yourself — nothing else is charged.")}</Note>
                 </CardContent>
@@ -776,9 +772,7 @@ export default function TutorialsPage() {
                     <strong>{regionalText("Search cards.")}</strong>{" "}{regionalText("Each card says what it finds, who it's best for, what you get back and its price per result. Click a")}{" "}<strong>{regionalText("Try \"…\"")}</strong>{" "}{regionalText("example to open that search already filled in.")}</p>
                   <p>
                     <strong>{regionalText("No list to make first.")}</strong>{" "}{regionalText("\"Save results to\" starts on")}{" "}
-                    <strong>{regionalText("New list (auto-named)")}</strong>. When you run the search we create a list
-                    named from your criteria and the date, like "Dentist – Tampa, FL – Sep 24". You
-                    can still pick one of your existing lists of the same search type, or choose{" "}
+                    <strong>{regionalText("New list (auto-named)")}</strong>{controlText(". When you run the search we create a list named from your criteria and the date, like \"Dentist – Tampa, FL – Sep 24\". You can still pick one of your existing lists of the same search type, or choose")}{" "}
                     <strong>{regionalText("New list with my own name")}</strong>.
                   </p>
                   <p>
@@ -797,9 +791,7 @@ export default function TutorialsPage() {
                   <CardDescription>{regionalText("PipeLeads has five ways to find leads — each one is designed for a different goal")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("When you click")}{" "}<strong>{regionalText("Lead Search → New Search")}</strong>{regionalText(", you can describe who you want in your own words (see")}{" "}<strong>{regionalText("Describe & Examples")}</strong>) or pick
-                    one of five search cards. Click a card to select it — you'll see a checkmark
-                    appear — then fill in the form that appears below and click{" "}
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("When you click")}{" "}<strong>{regionalText("Lead Search → New Search")}</strong>{regionalText(", you can describe who you want in your own words (see")}{" "}<strong>{regionalText("Describe & Examples")}</strong>{controlText(") or pick one of five search cards. Click a card to select it — you'll see a checkmark appear — then fill in the form that appears below and click")}{" "}
                     <strong>{regionalText("→ Continue")}</strong>.
                   </p>
 
@@ -859,12 +851,7 @@ export default function TutorialsPage() {
                     ))}
                   </div>
 
-                  <Note>{regionalText("Every search saves leads to a")}{" "}<strong>{regionalText("list")}</strong>. By default we create a new
-                    list named after your search, or you can pick an existing one. This lets you keep
-                    different campaigns organized in separate lists. Your credit balance is
-                    checked before every search — if it's negative, the search won't run
-                    until you add more credits.
-                  </Note>
+                  <Note>{regionalText("Every search saves leads to a")}{" "}<strong>{regionalText("list")}</strong>{controlText(". By default we create a new list named after your search, or you can pick an existing one. This lets you keep different campaigns organized in separate lists. Your credit balance is checked before every search — if it's negative, the search won't run until you add more credits.")}</Note>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -882,18 +869,12 @@ export default function TutorialsPage() {
                   <div className="space-y-3">
                     <p className="text-sm font-semibold">{regionalText("How to run a People Search:")}</p>
                     <div className="space-y-4">
-                      <Step number={1} title="Select People Search">{regionalText("On the New Search page, click the")}{" "}<strong>{regionalText("People Search")}</strong>{" "}{regionalText("card. You'll see a checkmark appear on it, and the search form will open below.")}</Step>
+                      <Step number={1} title={controlText("Select People Search")}>{regionalText("On the New Search page, click the")}{" "}<strong>{regionalText("People Search")}</strong>{" "}{regionalText("card. You'll see a checkmark appear on it, and the search form will open below.")}</Step>
                       <Step number={2} title={regionalText("Enter a Description")}>{regionalText("In the")}{" "}<strong>{regionalText("Description")}</strong>{" "}{regionalText("field, describe the type of person you're looking for. Examples: \"Web Designer\", \"HR Manager at tech companies\", \"Real Estate Agent\". Be descriptive but not too narrow.")}</Step>
-                      <Step number={3} title={regionalText("Set Location")}>{regionalText("Start typing a city or region in the")}{" "}<strong>{regionalText("Location")}</strong> field.
-                        After you type 3 or more characters, a dropdown will appear with matching
-                        locations—select one from the list to make sure the spelling is exactly
-                        right. This matters: LinkedIn search is location-sensitive.
-                      </Step>
+                      <Step number={3} title={regionalText("Set Location")}>{regionalText("Start typing a city or region in the")}{" "}<strong>{regionalText("Location")}</strong>{" "}{controlText("field. After you type 3 or more characters, a dropdown will appear with matching locations—select one from the list to make sure the spelling is exactly right. This matters: LinkedIn search is location-sensitive.")}</Step>
                       <Step number={4} title={regionalText("Set Results Limit")}>{regionalText("Choose how many contacts to return. Each contact costs")}{" "}{PEOPLE_SEARCH_CREDIT_TEXT}{regionalText(", so start with a small test search before committing to a larger one.")}</Step>
                       <Step number={5} title={regionalText("Use Advanced Filters (optional)")}>{regionalText("Click")}{" "}<strong>{regionalText("Advanced filters")}</strong>{" "}{regionalText("to access 15+ extra fields: Job Title, Department, Management Level, Skills, Years of Experience, Company Name, Industry, Company Size, Education, and more. Only fill in what matters—leaving filters blank is fine.")}</Step>
-                      <Step number={6} title={regionalText("Pick a List and Search")}>{regionalText("Choose an existing list from the dropdown, or type a name and click")}<strong>{" "}{regionalText("Create new list")}</strong>. Then click <strong>{regionalText("→ Continue")}</strong>.
-                        When the search completes, open the list to review the results.
-                      </Step>
+                      <Step number={6} title={regionalText("Pick a List and Search")}>{regionalText("Choose an existing list from the dropdown, or type a name and click")}<strong>{" "}{regionalText("Create new list")}</strong>{controlText(". Then click")}{" "}<strong>{regionalText("→ Continue")}</strong>{controlText(". When the search completes, open the list to review the results.")}</Step>
                     </div>
                   </div>
 
@@ -928,13 +909,10 @@ export default function TutorialsPage() {
                   <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Local Search finds brick-and-mortar businesses and local service providers using Google Maps data. It's the easiest search to start with—just two fields—and it costs")}{" "}{LOCAL_SEARCH_CREDIT_TEXT}{" "}{regionalText("(and free if no email is found).")}</p>
 
                   <div className="space-y-4">
-                    <Step number={1} title="Select Local Search">{regionalText("Click the")}{" "}<strong>{regionalText("Local Search")}</strong>{" "}{regionalText("card on the New Search page.")}</Step>
+                    <Step number={1} title={controlText("Select Local Search")}>{regionalText("Click the")}{" "}<strong>{regionalText("Local Search")}</strong>{" "}{regionalText("card on the New Search page.")}</Step>
                     <Step number={2} title={regionalText("Enter Business Type")}>{regionalText("Type what kind of business you want to find. Examples: \"Dentist\", \"Hair Salon\", \"Auto Repair Shop\", \"Yoga Studio\", \"Real Estate Agency\". You can also be specific: \"Italian Restaurant\" or \"Family Law Attorney\".")}</Step>
                     <Step number={3} title={regionalText("Enter Location")}>{regionalText("Type a city name (e.g., \"Miami, FL\" or \"Seattle, WA\"). After 3 characters, a dropdown appears with matching locations—pick one to ensure the correct format.")}</Step>
-                    <Step number={4} title={regionalText("Pick a List and Run")}>
-                      Select or create a list, then click <strong>{regionalText("→ Continue")}</strong>. When the
-                      search completes, open the list to review the results.
-                    </Step>
+                    <Step number={4} title={regionalText("Pick a List and Run")}>{controlText("Select or create a list, then click")}{" "}<strong>{regionalText("→ Continue")}</strong>{controlText(". When the search completes, open the list to review the results.")}</Step>
                   </div>
 
                   <Note>{regionalText("Local Search results can include business and contact details when they are available. Treat the results as a starting point: review each business before you begin outreach.")}</Note>
@@ -991,7 +969,7 @@ export default function TutorialsPage() {
                     <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Domain Search takes a single company name or website address and returns all publicly available email contacts at that company. If you already know exactly which company you want to target, this is the fastest way to get their team's contact details.")}</p>
 
                     <div className="space-y-3">
-                      <Step number={1} title="Select Domain Search">{regionalText("Click the")}{" "}<strong>{regionalText("Domain Search")}</strong>{" "}{regionalText("card.")}</Step>
+                      <Step number={1} title={controlText("Select Domain Search")}>{regionalText("Click the")}{" "}<strong>{regionalText("Domain Search")}</strong>{" "}{regionalText("card.")}</Step>
                       <Step number={2} title={regionalText("Enter Company Name or Website")}>{regionalText("Type either the company name (e.g., \"Amazon\") or their website (e.g., \"amazon.com\"). Either format works.")}</Step>
                       <Step number={3} title={regionalText("Run the Search")}>{regionalText("Pick a list, click")}{" "}<strong>{regionalText("→ Continue")}</strong>{regionalText(", and wait. Credits are charged per contact found—so if 7 staff members have public emails, you'll use")}{" "}{DOMAIN_SEVEN_CONTACTS_CREDITS}{" "}{regionalText("credits.")}</Step>
                     </div>
@@ -1013,9 +991,8 @@ export default function TutorialsPage() {
                   <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Influencer Search helps you find content creators whose audiences match your target customer. Whether you're looking for micro-influencers (10K followers) for authentic brand partnerships or larger accounts for broad exposure, you can filter precisely for what fits your campaign and budget.")}</p>
 
                   <div className="space-y-4">
-                    <Step number={1} title="Select Platform">{regionalText("At the top of the Influencer Search form, choose your platform:")}<strong>{" "}{regionalText("Instagram")}</strong>, <strong>{regionalText("TikTok")}</strong>{regionalText(", or")}{" "}
-                      <strong>{regionalText("YouTube")}</strong>. Each has platform-specific filters.
-                    </Step>
+                    <Step number={1} title={controlText("Select Platform")}>{regionalText("At the top of the Influencer Search form, choose your platform:")}<strong>{" "}{regionalText("Instagram")}</strong>, <strong>{regionalText("TikTok")}</strong>{regionalText(", or")}{" "}
+                      <strong>{regionalText("YouTube")}</strong>{controlText(". Each has platform-specific filters.")}</Step>
                     <Step number={2} title={regionalText("Set Audience Filters")}>{regionalText("The most important filters are:")}<ul className="mt-1 space-y-1 list-disc list-inside text-xs">
                         <li><strong>{regionalText("Hashtags")}</strong>{" "}{regionalText("— content categories (e.g., #fitness, #entrepreneur)")}</li>
                         <li><strong>{regionalText("Followers")}</strong>{" "}{regionalText("— minimum and maximum follower range")}</li>
@@ -1069,10 +1046,7 @@ export default function TutorialsPage() {
                     <List className="h-5 w-5 text-primary" />{regionalText("Viewing Your Lead Lists")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("All your search results are saved in")}{" "}<strong>{regionalText("Lead Search → Saved Lists")}</strong>.
-                    You'll see a grid of list cards — each one represents a set of leads from one
-                    or more searches.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("All your search results are saved in")}{" "}<strong>{regionalText("Lead Search → Saved Lists")}</strong>{controlText(". You'll see a grid of list cards — each one represents a set of leads from one or more searches.")}</p>
 
                   <div className="space-y-3">
                     <p className="text-sm font-semibold">{regionalText("On the Saved Lists page:")}</p>
@@ -1199,11 +1173,7 @@ export default function TutorialsPage() {
                   <CardDescription>{regionalText("Tick leads to act on many at once")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground">
-                    Tick the box next to any lead (or the box in the table header to select the
-                    whole page). A bar appears above the table showing how many leads are
-                    selected, with these actions:
-                  </p>
+                  <p className="text-sm text-muted-foreground">{controlText("Tick the box next to any lead (or the box in the table header to select the whole page). A bar appears above the table showing how many leads are selected, with these actions:")}</p>
                   <div className="space-y-3">
                     {[
                       { icon: Mail, label: "Email / Phone", desc: "Look up missing email addresses or phone numbers for the selected leads. You're only charged when something is found." },
@@ -1332,8 +1302,7 @@ export default function TutorialsPage() {
                       <p className="text-sm font-semibold mb-3">{regionalText("Option 1 — Enrich one lead at a time")}</p>
                       <div className="space-y-3">
                         <Step number={1} title={regionalText("Find the lead in your list")}>{regionalText("Open your list and locate the lead whose email you want to find.")}</Step>
-                        <Step number={2} title={regionalText("Click \"Add Email\"")}>{regionalText("In the")}{" "}<strong>{regionalText("Contact Info")}</strong>{" "}{regionalText("column, you'll see a small button labelled")}{" "}<strong>{regionalText("Add Email")}</strong>. Click it.
-                        </Step>
+                        <Step number={2} title={regionalText("Click \"Add Email\"")}>{regionalText("In the")}{" "}<strong>{regionalText("Contact Info")}</strong>{" "}{regionalText("column, you'll see a small button labelled")}{" "}<strong>{regionalText("Add Email")}</strong>{controlText(". Click it.")}</Step>
                         <Step number={3} title={regionalText("Wait for the result")}>{regionalText("A loading indicator appears while the system searches. When it finishes, an email address and status badge appear in the column if one was found.")}</Step>
                       </div>
                     </div>
@@ -1602,7 +1571,7 @@ export default function TutorialsPage() {
                       <div className="space-y-3">
                         <Step number={1} title={regionalText("Open any list")}>{regionalText("Go to Saved Lists and open the list containing the lead.")}</Step>
                         <Step number={2} title={regionalText("Click \"Add\" in the Labels column")}>{regionalText("In the")}{" "}<strong>{regionalText("Custom Labels")}</strong>{" "}{regionalText("column for that lead, click the")}{" "}<strong>{regionalText("Add")}</strong>{" "}{regionalText("button. A small menu appears showing all your available labels.")}</Step>
-                        <Step number={3} title="Select a label">{regionalText("Click the label you want to apply. It instantly appears as a tag on that lead. You can apply multiple labels to the same lead. To make a new one on the spot, type its name at the bottom of the menu and click")}{" "}<strong>{regionalText("Create")}</strong>.
+                        <Step number={3} title={controlText("Select a label")}>{regionalText("Click the label you want to apply. It instantly appears as a tag on that lead. You can apply multiple labels to the same lead. To make a new one on the spot, type its name at the bottom of the menu and click")}{" "}<strong>{regionalText("Create")}</strong>.
                         </Step>
                       </div>
                     </div>
@@ -1650,11 +1619,7 @@ export default function TutorialsPage() {
                   <CardDescription>{regionalText("Send leads straight into your CRM or your email contacts, without a CSV")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("When your account is connected, every list shows a")}{" "}<strong>{regionalText("Send to")}</strong>{" "}
-                    column with two buttons, and the bar that appears when you select leads has
-                    the same two buttons. They sign you in as you on the other side, so leads land
-                    in your own PipeLeads CRM and your own MailBaser account.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("When your account is connected, every list shows a")}{" "}<strong>{regionalText("Send to")}</strong>{" "}{controlText("column with two buttons, and the bar that appears when you select leads has the same two buttons. They sign you in as you on the other side, so leads land in your own PipeLeads CRM and your own MailBaser account.")}</p>
 
                   <div className="space-y-3">
                     <Step number={1} title={regionalText("PipeLeads: one click")}>{regionalText("Click")}{" "}<strong>{regionalText("PipeLeads")}</strong>{" "}{regionalText("to add the lead as a contact, with its company. Leads that are already there are updated, not duplicated.")}</Step>
@@ -1665,11 +1630,7 @@ export default function TutorialsPage() {
 
                   <Note>{regionalText("MailBaser needs an email address, so leads without one are skipped. They are added as prospects, not as subscribers who agreed to receive email. You need a MailBaser account first; if you do not have one, the message says so.")}</Note>
 
-                  <Tip>
-                    Select up to hundreds of leads at once: they are sent 50 at a time. Only the
-                    workspace owner can send leads; inside a shared team workspace the buttons
-                    are hidden.
-                  </Tip>
+                  <Tip>{controlText("Select up to hundreds of leads at once: they are sent 50 at a time. Only the workspace owner can send leads; inside a shared team workspace the buttons are hidden.")}</Tip>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -1743,9 +1704,7 @@ export default function TutorialsPage() {
                   <div className="space-y-3">
                     <Step number={1} title={regionalText("Signing in")}>{regionalText("Lead Finder uses your Scale Plus account. Open it from the ScalePlus Apps launcher (or the Client Services Suite section in another PipeLeads app) and you're signed in automatically. If you see")}{" "}<strong>{regionalText("Access Denied")}</strong>{regionalText(", your account doesn't include Lead Finder yet: click")}{" "}<strong>{regionalText("Sign out")}</strong>{" "}{regionalText("and contact support or your account administrator.")}</Step>
                     <Step number={2} title={regionalText("Your account menu")}>{regionalText("Click your name at the bottom-left of the sidebar. You'll see your credit usage,")}{" "}<strong>{regionalText("What things cost")}</strong>, <strong>{regionalText("Open Credit Wallet")}</strong>{regionalText(", Integrations, Theme, Help & Tutorials, Support and")}{" "}
-                      <strong>{regionalText("Log out")}</strong>. The avatar at the top-right of the header has a
-                      shorter menu with Tutorials, Integrations, Support and Log out.
-                    </Step>
+                      <strong>{regionalText("Log out")}</strong>{controlText(". The avatar at the top-right of the header has a shorter menu with Tutorials, Integrations, Support and Log out.")}</Step>
                     <Step number={3} title={regionalText("Light or dark")}>{regionalText("Click the moon (or sun) button in the header to switch, or choose")}{" "}
                       <strong>{regionalText("Theme → Light, Dark or System")}</strong>{" "}{regionalText("in your account menu. System follows your device. Your choice is remembered in this browser.")}</Step>
                     <Step number={4} title={regionalText("Folding the sidebar")}>{regionalText("Collapse the sidebar to icons to get more room for your lead tables. With it collapsed, point at your avatar to see your credit balance. On a phone the sidebar opens as a drawer and your balance shows as a chip in the header.")}</Step>
@@ -1768,9 +1727,7 @@ export default function TutorialsPage() {
                     <Step number={2} title={regionalText("Fill in Connect webhook")}>
                       <strong>{regionalText("Name")}</strong>{" "}{regionalText("is what you'll see in the bulk actions bar.")}{" "}
                       <strong>HTTPS URL</strong>{" "}{regionalText("is where the leads are posted (it must start with https://).")}{" "}<strong>{regionalText("Signing secret")}</strong>{" "}{regionalText("is at least 16 characters; every request is signed with it so the receiving tool can check it came from you.")}</Step>
-                    <Step number={3} title={regionalText("Send leads")}>{regionalText("Open a saved list, tick the leads you want, choose your webhook in the bulk actions bar and click")}{" "}<strong>{regionalText("Send")}</strong>. Delivery is queued and runs in
-                      the background.
-                    </Step>
+                    <Step number={3} title={regionalText("Send leads")}>{regionalText("Open a saved list, tick the leads you want, choose your webhook in the bulk actions bar and click")}{" "}<strong>{regionalText("Send")}</strong>{controlText(". Delivery is queued and runs in the background.")}</Step>
                     <Step number={4} title={regionalText("Remove a webhook")}>{regionalText("Under")}{" "}<strong>{regionalText("Connected webhooks")}</strong>{regionalText(", click the trash icon next to it.")}</Step>
                   </div>
                   <Note>{regionalText("AI Agents have their own")}{" "}<strong>{regionalText("Connections")}</strong>{" "}{regionalText("step where you can add webhook addresses that receive each run's results. See AI Tools → AI Agents.")}</Note>
@@ -1788,10 +1745,7 @@ export default function TutorialsPage() {
                 <CardContent className="space-y-5">
                   <div className="space-y-3">
                     <Step number={1} title={regionalText("Open the setup guide")}>{regionalText("Open the")}{" "}<strong>{regionalText("Agent")}</strong>{" "}{regionalText("panel from the header, expand")}{" "}
-                      <strong>{regionalText("Context")}</strong>{" "}{regionalText("and click")}{" "}<strong>{regionalText("Connect to Superpowers")}</strong>. It
-                      walks you through installing Superpowers and connecting your ClickCampaigns
-                      account. No API key is needed.
-                    </Step>
+                      <strong>{regionalText("Context")}</strong>{" "}{regionalText("and click")}{" "}<strong>{regionalText("Connect to Superpowers")}</strong>{controlText(". It walks you through installing Superpowers and connecting your ClickCampaigns account. No API key is needed.")}</Step>
                     <Step number={2} title={regionalText("Ask in your own words")}>{regionalText("From Claude Code, Codex or Cursor you can find and read your lists, turn a description into a search, check credits and prices, see recent searches and labels, and get a CSV download link (it opens in your signed-in browser).")}</Step>
                     <Step number={3} title={regionalText("Approve before anything runs")}>{regionalText("Searches, re-runs, enrichment, scoring, label changes, sending leads to PipeLeads CRM or MailBaser, and scheduled AI Agents arrive as a preview with an approval link. Nothing runs or spends credits until you approve it.")}</Step>
                   </div>

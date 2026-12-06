@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy as useControlLocale } from "@/lib/localization/account-provider";
 import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState, useCallback, useEffect, useRef } from "react"
 import { useParams, useRouter } from "next/navigation"
@@ -216,6 +217,7 @@ function StepCard({
 // ---------------------------------------------------------------------------
 
 function AgentBuilderForm({ agent }: { agent: AgentSummary }) {
+  const controlText = useControlLocale("interface-controls");
   const regionalText = useFeatureCopy("ai");
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -444,7 +446,7 @@ function AgentBuilderForm({ agent }: { agent: AgentSummary }) {
       </StepCard>
 
       {/* Step 2 - Actions */}
-      <StepCard number={2} title={regionalText("Actions")} description="Select actions to perform on search results.">
+      <StepCard number={2} title={regionalText("Actions")} description={controlText("Select actions to perform on search results.")}>
         <div className="space-y-3">
           {actionOptions.map((opt) => (
             <div key={opt.value} className="flex items-center gap-2">

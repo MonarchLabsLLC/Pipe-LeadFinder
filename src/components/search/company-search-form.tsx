@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy as useControlLocale } from "@/lib/localization/account-provider";
 import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useEffect } from "react"
 import { useForm, Controller, useWatch, type Resolver } from "react-hook-form"
@@ -32,6 +33,7 @@ interface CompanySearchFormProps {
 }
 
 export function CompanySearchForm({ onSubmit, onCancel, isLoading, initialValues }: CompanySearchFormProps) {
+  const controlText = useControlLocale("interface-controls");
   const regionalText = useFeatureCopy("search");
   const defaults: Partial<CompanySearchInput> = {
     resultsLimit: 10,
@@ -112,7 +114,7 @@ export function CompanySearchForm({ onSubmit, onCancel, isLoading, initialValues
                     onValueChange={(val) => field.onChange(Number(val))}
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select limit" />
+                      <SelectValue placeholder={controlText("Select limit")} />
                     </SelectTrigger>
                     <SelectContent>
                       {[10, 25, 50].map((val) => (

@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy as useControlLocale } from "@/lib/localization/account-provider";
 import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState, useCallback, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
@@ -104,6 +105,7 @@ const ACTION_CONFIG: {
 ]
 
 export function LeadAIActions({ leadId }: LeadAIActionsProps) {
+  const controlText = useControlLocale("interface-controls");
   const regionalText = useFeatureCopy("leads");
   const [sheetOpen, setSheetOpen] = useState(false)
   const [activeAction, setActiveAction] = useState<AiActionType | null>(null)
@@ -290,7 +292,7 @@ export function LeadAIActions({ leadId }: LeadAIActionsProps) {
                       onValueChange={setSelectedTemplate}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a template..." />
+                        <SelectValue placeholder={controlText("Select a template...")} />
                       </SelectTrigger>
                       <SelectContent>
                         {templates.map((t) => (

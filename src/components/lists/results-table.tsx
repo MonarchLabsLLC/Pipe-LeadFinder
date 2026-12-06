@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy as useControlLocale } from "@/lib/localization/account-provider";
 import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState, useCallback } from "react"
 import {
@@ -23,6 +24,7 @@ interface ResultsTableProps {
 }
 
 export function ResultsTable({ leads, listId, listType, onJobQueued }: ResultsTableProps) {
+  const controlText = useControlLocale("interface-controls");
   const regionalText = useFeatureCopy("lists");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const handoff = useHandoffStatus()
@@ -73,7 +75,7 @@ export function ResultsTable({ leads, listId, listType, onJobQueued }: ResultsTa
               <Checkbox
                 checked={allSelected ? true : someSelected ? "indeterminate" : false}
                 onCheckedChange={toggleAll}
-                aria-label="Select all"
+                aria-label={controlText("Select all")}
               />
             </TableHead>
             <TableHead className="min-w-[220px]">{regionalText("Name")}</TableHead>

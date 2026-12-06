@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy as useControlLocale } from "@/lib/localization/account-provider";
 import { useFeatureCopy } from "@/lib/localization/account-provider";
 import type { ComponentType, ReactNode } from "react"
 import {
@@ -67,6 +68,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function LeadDetailSheet({ lead, name, location, phone, open, onOpenChange }: LeadDetailSheetProps) {
+  const controlText = useControlLocale("interface-controls");
   const regionalText = useFeatureCopy("leads");
   const links = leadProfileLinks(lead)
   const platform = platformLabel(lead.platform)
@@ -104,8 +106,7 @@ export function LeadDetailSheet({ lead, name, location, phone, open, onOpenChang
               )}
               {lead.engagementRate != null && (
                 <Badge variant="outline" className="gap-1">
-                  <Heart className="size-3" /> {lead.engagementRate}% engagement
-                </Badge>
+                  <Heart className="size-3" /> {lead.engagementRate}{controlText("% engagement")}</Badge>
               )}
               {location && (
                 <Badge variant="outline" className="gap-1">

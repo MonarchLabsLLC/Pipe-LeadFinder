@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy as useControlLocale } from "@/lib/localization/account-provider";
 import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useEffect, useState } from "react"
 import { useForm, Controller, useWatch } from "react-hook-form"
@@ -146,6 +147,7 @@ interface PeopleSearchFormProps {
 }
 
 export function PeopleSearchForm({ onSubmit, onCancel, isLoading, initialValues }: PeopleSearchFormProps) {
+  const controlText = useControlLocale("interface-controls");
   const regionalText = useFeatureCopy("search");
   const [advancedOpen, setAdvancedOpen] = useState(() => hasAdvancedValues(initialValues))
   // Open the advanced filters when new pre-filled values use them.
@@ -221,7 +223,7 @@ export function PeopleSearchForm({ onSubmit, onCancel, isLoading, initialValues 
                 name="resultsLimit"
                 render={({ field }) => (
                   <SelectField
-                    placeholder="Select limit"
+                    placeholder={controlText("Select limit")}
                     options={RESULTS_LIMIT_OPTIONS}
                     value={String(field.value)}
                     onValueChange={(val) => field.onChange(Number(val))}
