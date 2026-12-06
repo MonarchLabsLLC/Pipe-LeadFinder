@@ -21,24 +21,58 @@ export function AccountLocaleProvider({ children }: { children: React.ReactNode 
   const locale = userId && central?.id === userId ? central.locale : data?.uiLocale ? accountToAppLocale(data.uiLocale) : signInLocale
   useEffect(() => {
     if (!verified || !userId) return
-    let last = 0
-    const controller = new AbortController()
+    let last = -Infinity
+    let lastToken: string | undefined
+    let deferred: number | undefined
+    let request: AbortController | undefined
+    const cancelDeferred = () => {
+      window.clearTimeout(deferred)
+      deferred = undefined
+    }
     async function refresh() {
       const token = getToken()
-      if (!token || Date.now() - last < 60_000) return
+      if (!token || document.hidden) return
+      const remaining = 60_000 - (Date.now() - last)
+      if (token === lastToken && remaining > 0) {
+        if (deferred === undefined) deferred = window.setTimeout(() => {
+          deferred = undefined
+          void refresh()
+        }, remaining)
+        return
+      }
+      cancelDeferred()
+      request?.abort()
+      const controller = new AbortController()
+      request = controller
+      lastToken = token
       last = Date.now()
       try {
         const response = await fetch("/api/account/language", {headers: {Authorization: "Bearer " + token}, cache: "no-store", signal: controller.signal})
         if (response.status === 200) {
           const {uiLocale} = await response.json()
-          if (!controller.signal.aborted && userId) setCentral({id: userId, locale:accountToAppLocale(uiLocale)})
+          if (!controller.signal.aborted && token === getToken() && userId) setCentral({id: userId, locale:accountToAppLocale(uiLocale)})
         }
       } catch { /* Retain the latest known account choice while offline. */ }
+      finally {
+        // The server caches the upstream result for a minute from receipt of the request.
+        if (!controller.signal.aborted) last = Date.now()
+      }
+    }
+    const onVisibility = () => {
+      if (document.hidden) cancelDeferred()
+      else void refresh()
     }
     void refresh()
+    document.addEventListener("visibilitychange", onVisibility)
     window.addEventListener("focus", refresh)
     window.addEventListener("pipeleads-auth-ready", refresh)
-    return () => { controller.abort(); window.removeEventListener("focus", refresh); window.removeEventListener("pipeleads-auth-ready", refresh) }
+    return () => {
+      cancelDeferred()
+      request?.abort()
+      document.removeEventListener("visibilitychange", onVisibility)
+      window.removeEventListener("focus", refresh)
+      window.removeEventListener("pipeleads-auth-ready", refresh)
+    }
   }, [userId, verified])
   useEffect(() => {
     document.documentElement.lang = regions[locale].tag
