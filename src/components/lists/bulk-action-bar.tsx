@@ -61,9 +61,9 @@ export function BulkActionBar({
       const result = await bulk.mutateAsync({ listId, entryIds, action, options })
       if (result.jobId) {
         onJobQueued(result.jobId)
-        appToast.success("Bulk operation queued", `${entryIds.length} selected leads will be processed.`)
+        appToast.success("Bulk operation queued", {message: "{value0} selected leads will be processed.", values: [entryIds.length]})
       } else {
-        appToast.success("Bulk action complete", `${entryIds.length} selected leads were updated.`)
+        appToast.success("Bulk action complete", {message: "{value0} selected leads were updated.", values: [entryIds.length]})
         onClear()
       }
     } catch (error) {
@@ -82,7 +82,7 @@ export function BulkActionBar({
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || "Delivery could not be queued")
       onJobQueued(result.jobId)
-      appToast.success("Delivery queued", `${entryIds.length} selected leads will be sent securely.`)
+      appToast.success("Delivery queued", {message: "{value0} selected leads will be sent securely.", values: [entryIds.length]})
     } catch (error) {
       appToast.error("bulkAction", error)
     }
@@ -102,7 +102,7 @@ export function BulkActionBar({
       anchor.download = "scalemail-contacts.csv"
       anchor.click()
       URL.revokeObjectURL(url)
-      appToast.success("ScaleMail CSV ready", `${entryIds.length} selected leads were exported.`)
+      appToast.success("ScaleMail CSV ready", {message: "{value0} selected leads were exported.", values: [entryIds.length]})
     } catch (error) {
       appToast.error("exportCsv", error)
     }

@@ -1,4 +1,5 @@
 import { toast } from "sonner"
+import { isMarketingLocale, type Messages } from "./localization/message"
 
 type AppErrorToast =
   | "search"
@@ -195,22 +196,36 @@ function isUsefulDetail(message: string) {
   return normalized.length <= 220
 }
 
+type Notice = string | { message: string; values: unknown[] }
+
+function formatNotice(notice: Notice, messages: Messages, locale: string) {
+  if (typeof notice === "string") return messages[notice] ?? notice
+  const template = messages[notice.message] ?? notice.message
+  return template.replace(/\{value(\d+)\}/g, (_, index) => {
+    const value = notice.values[Number(index)]
+    return typeof value === "number" ? value.toLocaleString(locale) : String(value ?? "")
+  })
+}
+
+async function showNotice(kind: "success" | "info" | "error", title: Notice, description?: Notice, detail?: string) {
+  const locale = typeof document === "undefined" ? "en" : document.documentElement.lang || "en"
+  const base = locale.split("-")[0]
+  let messages: Messages = {}
+  if (isMarketingLocale(base)) {
+    try { messages = (await import(`./localization/feature-catalogs/${base}/notifications.json`)).default }
+    catch { /* The English notice remains available when offline. */ }
+  }
+  const content = description ? formatNotice(description, messages, locale) : undefined
+  const suffix = detail && formatNotice({message: "Details: {value0}", values: [detail]}, messages, locale)
+  toast[kind](formatNotice(title, messages, locale), {description: suffix ? [content, suffix].filter(Boolean).join(" ") : content})
+}
+
 export const appToast = {
-  success(title: string, description?: string) {
-    toast.success(title, { description })
-  },
-
-  info(title: string, description?: string) {
-    toast.info(title, { description })
-  },
-
+  success(title: Notice, description?: Notice) { void showNotice("success", title, description) },
+  info(title: Notice, description?: Notice) { void showNotice("info", title, description) },
   error(context: AppErrorToast, error?: unknown) {
     const copy = ERROR_COPY[context]
     const message = getErrorMessage(error)
-    const detail = message && isUsefulDetail(message) ? ` Details: ${message}` : ""
-
-    toast.error(copy.title, {
-      description: `${copy.description}${detail}`,
-    })
+    void showNotice("error", copy.title, copy.description, message && isUsefulDetail(message) ? message : undefined)
   },
 }

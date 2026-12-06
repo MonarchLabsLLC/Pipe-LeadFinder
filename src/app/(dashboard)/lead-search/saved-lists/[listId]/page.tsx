@@ -1,6 +1,6 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { useState, useMemo } from "react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
@@ -83,6 +83,7 @@ async function fetchListDetail(
 }
 
 export default function ListDetailPage() {
+  const locale = useFormattingLocale()
   const regionalText = useFeatureCopy("lead-search");
   const { listId } = useParams<{ listId: string }>()
   const router = useRouter()
@@ -210,8 +211,8 @@ export default function ListDetailPage() {
                       appToast.success(
                         "Data enrichment complete",
                         result.enriched > 0
-                          ? `${result.enriched} email${result.enriched === 1 ? "" : "s"} found from ${result.attempted ?? result.total} checked.`
-                          : `No new emails found from ${result.attempted ?? result.total} checked.`
+                          ? {message: "{value0} email{value1} found from {value2} checked.", values: [result.enriched, result.enriched === 1 ? "" : "s", result.attempted ?? result.total]}
+                          : {message: "No new emails found from {value0} checked.", values: [result.attempted ?? result.total]}
                       )
                       refetch()
                     },
@@ -249,7 +250,7 @@ export default function ListDetailPage() {
                       appToast.success(
                         scoredCount > 0 ? "Lead scoring complete" : "No leads scored",
                         scoredCount > 0
-                          ? `${scoredCount} leads were ranked by fit.`
+                          ? {message: "{value0} leads were ranked by fit.", values: [scoredCount]}
                           : result.message || "No leads to score"
                       )
                       refetch()
@@ -279,7 +280,7 @@ export default function ListDetailPage() {
               onClick={async () => {
                 setIsExporting(true)
                 try {
-                  const res = await fetch(`/api/lists/${listId}/export`)
+                  const res = await fetch(`/api/lists/${listId}/export?lang=${locale}`)
                   if (!res.ok) throw new Error("Export failed")
                   const blob = await res.blob()
                   const url = URL.createObjectURL(blob)

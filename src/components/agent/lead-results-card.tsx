@@ -1,6 +1,6 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import Link from "next/link"
 import { ArrowRight, Download, Mail, Phone, Send, Sparkles, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -20,18 +20,19 @@ export function LeadResultsCard({
   disabled: boolean
   onFollowUp: (message: string, listId: string) => void
 }) {
+  const locale = useFormattingLocale()
   const regionalText = useFeatureCopy("agent");
   const listName = summary.list.name
   const followUps = [
     summary.withoutEmail > 0
       ? {
           icon: Mail,
-          label: `Enrich the ${summary.withoutEmail} without email`,
-          message: `Find the missing emails for the leads without an email in “${listName}”.`,
+          label: regionalText("Find missing emails ({count})").replace("{count}", summary.withoutEmail.toLocaleString(locale)),
+          message: regionalText("Find the missing emails for the leads without an email in “{list}”.").replace("{list}", () => listName),
         }
       : null,
-    { icon: Sparkles, label: "Score them", message: `Score the leads in “${listName}” against my business.` },
-    { icon: Send, label: "Send to PipeLeads CRM", message: `Send the leads in “${listName}” to PipeLeads CRM.` },
+    { icon: Sparkles, label: regionalText("Score them"), message: regionalText("Score the leads in “{list}” against my business.").replace("{list}", () => listName) },
+    { icon: Send, label: regionalText("Send to PipeLeads CRM"), message: regionalText("Send the leads in “{list}” to PipeLeads CRM.").replace("{list}", () => listName) },
   ].filter(Boolean) as { icon: typeof Mail; label: string; message: string }[]
 
   return (
@@ -42,7 +43,7 @@ export function LeadResultsCard({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-success/5 px-4 py-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-foreground">
-            {summary.found !== null ? `${summary.found} new leads found` : regionalText("Your list is updated")}
+            {summary.found !== null ? regionalText("New leads found: {count}").replace("{count}", summary.found.toLocaleString(locale)) : regionalText("Your list is updated")}
           </p>
           <p className="truncate text-xs text-muted-foreground">{regionalText("Saved to")}{" "}{listName}</p>
         </div>
@@ -91,7 +92,7 @@ export function LeadResultsCard({
               </Button>
             ))}
             <Button asChild size="sm" variant="ghost" className="rounded-full">
-              <a href={`/api/lists/${encodeURIComponent(summary.list.id)}/export`}>
+              <a href={`/api/lists/${encodeURIComponent(summary.list.id)}/export?lang=${locale}`}>
                 <Download className="size-3.5" aria-hidden />{regionalText("Export CSV")}</a>
             </Button>
           </div>

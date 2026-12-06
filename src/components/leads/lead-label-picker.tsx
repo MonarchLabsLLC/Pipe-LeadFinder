@@ -67,7 +67,7 @@ export function LeadLabelPicker({ entryId, labels, removable = false }: LeadLabe
     if (existing) {
       setNewName("")
       if (appliedIds.has(existing.id)) {
-        appToast.info("Already applied", `“${existing.name}” is already on this lead.`)
+        appToast.info("Already applied", {message: "“{value0}” is already on this lead.", values: [existing.name]})
         return
       }
       apply(existing.id)

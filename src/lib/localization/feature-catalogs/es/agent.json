@@ -61,5 +61,12 @@
   "Reject": "Rechazar",
   "Expires": "Caducidad",
   "Paid Agent actions are switched off here. Nothing will run.": "Las acciones del agente pagado están apagadas aquí.",
-  "Open AI Agents": "Abrir agentes AI"
+  "Open AI Agents": "Abrir agentes AI",
+  "Find missing emails ({count})": "Buscar correos que faltan ({count})",
+  "Score them": "Evaluar los contactos",
+  "Send to PipeLeads CRM": "Enviar a PipeLeads CRM",
+  "New leads found: {count}": "Nuevos contactos encontrados: {count}",
+  "Find the missing emails for the leads without an email in “{list}”.": "Busca los correos electrónicos que faltan en la lista «{list}».",
+  "Score the leads in “{list}” against my business.": "Evalúa los contactos de «{list}» según el perfil de mi empresa.",
+  "Send the leads in “{list}” to PipeLeads CRM.": "Envía los contactos de «{list}» a PipeLeads CRM."
 }

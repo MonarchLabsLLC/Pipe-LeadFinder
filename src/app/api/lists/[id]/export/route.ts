@@ -1,3 +1,4 @@
+import { isMarketingLocale, type Messages } from "@/lib/localization/message"
 import { NextRequest } from "next/server"
 import { auth } from "@/auth"
 import { resolveWorkspaceScope } from "@/lib/scale-workspace/guest"
@@ -24,7 +25,7 @@ function escapeCsvField(value: string | null | undefined): string {
 
 // GET /api/lists/[id]/export — download CSV of all leads in the list
 // No credit charge for CSV export
-export async function GET(_req: NextRequest, context: RouteContext) {
+export async function GET(request: NextRequest, context: RouteContext) {
   const session = await auth()
   if (!session?.user?.id) {
     return new Response("Unauthorized", { status: 401 })
@@ -81,6 +82,12 @@ export async function GET(_req: NextRequest, context: RouteContext) {
     "Created At",
   ]
 
+  // A caller may opt into display headers. Integrations using the default schema retain English keys.
+  const language = request.nextUrl.searchParams.get("lang")?.split("-")[0]
+  const headerCopy: Messages = language && isMarketingLocale(language)
+    ? (await import(`@/lib/localization/feature-catalogs/${language}/csv.json`)).default
+    : {}
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const rows = entries.map((entry: any) => {
     const lead = entry.lead
@@ -113,7 +120,7 @@ export async function GET(_req: NextRequest, context: RouteContext) {
   })
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const csv = [headers.map(escapeCsvField).join(","), ...rows.map((r: any) => r.join(","))].join("\r\n")
+  const csv = [headers.map(header => escapeCsvField(headerCopy[header] ?? header)).join(","), ...rows.map((r: any) => r.join(","))].join("\r\n")
 
   // Sanitize list name for use in filename
   const safeName = list.name.replace(/[^a-zA-Z0-9_\- ]/g, "").trim() || "leads"

@@ -61,5 +61,12 @@
   "Reject": "Zurückweisen",
   "Expires": "Läuft ab",
   "Paid Agent actions are switched off here. Nothing will run.": "Bezahlte Agentenaktionen sind hier ausgeschaltet.",
-  "Open AI Agents": "AI-Agenten öffnen"
+  "Open AI Agents": "AI-Agenten öffnen",
+  "Find missing emails ({count})": "Fehlende E-Mail-Adressen suchen ({count})",
+  "Score them": "Leads bewerten",
+  "Send to PipeLeads CRM": "An PipeLeads CRM senden",
+  "New leads found: {count}": "Neu gefundene Leads: {count}",
+  "Find the missing emails for the leads without an email in “{list}”.": "Suche die fehlenden E-Mail-Adressen in der Liste „{list}“.",
+  "Score the leads in “{list}” against my business.": "Bewerte die Leads in „{list}“ nach ihrer Eignung für mein Unternehmen.",
+  "Send the leads in “{list}” to PipeLeads CRM.": "Sende die Leads in „{list}“ an PipeLeads CRM."
 }
