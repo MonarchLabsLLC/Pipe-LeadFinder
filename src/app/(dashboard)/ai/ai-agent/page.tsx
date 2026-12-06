@@ -151,7 +151,7 @@ export default function AiAgentPage() {
               <SelectContent>
                 {statusOptions.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
+                    {regionalText(opt.label)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -211,18 +211,26 @@ export default function AiAgentPage() {
                         {agent.name}
                       </h3>
                       <Badge variant="secondary" className="shrink-0 text-xs">
-                        {statusLabel(agent.status)}
+                        {regionalText(statusLabel(agent.status))}
                       </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {counts.actions}{" "}{regionalText("action")}{counts.actions !== 1 ? "s" : ""} · {counts.connections}{" "}{regionalText("connection")}{counts.connections !== 1 ? "s" : ""} · {counts.leads}{" "}{regionalText("lead")}{counts.leads !== 1 ? "s" : ""}
+                      {[
+                        [counts.actions, "action", "actions"],
+                        [counts.connections, "connection", "connections"],
+                        [counts.leads, "lead", "leads"],
+                      ].map(([count, singular, plural]) => {
+                        const number = Number(count)
+                        const noun = new Intl.PluralRules(locale).select(number) === "one" ? singular : plural
+                        return number.toLocaleString(locale) + " " + regionalText(String(noun))
+                      }).join(" · ")}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-3 border-t px-4 py-3">
                   <p className="min-w-0 truncate text-xs text-muted-foreground">
-                    <span className="capitalize">{counts.schedule}</span>{" "}{regionalText("schedule · Created")}{" "}
+                    <span className="capitalize">{regionalText(counts.schedule.charAt(0).toUpperCase() + counts.schedule.slice(1))}</span>{" "}{regionalText("schedule · Created")}{" "}
                     {new Date(agent.createdAt).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })}
                   </p>
                   <div className="flex shrink-0 items-center gap-1">
