@@ -1,7 +1,8 @@
 "use client"
 
-import { createContext, useContext } from "react"
-import { accountToAppLocale, translate, type AppLocale } from "./message"
+import { createContext, useContext, useEffect } from "react"
+import { usePathname } from "next/navigation"
+import { accountToAppLocale, isMarketingLocale, translate, type AppLocale } from "./message"
 import { shellMessages } from "./shell-copy"
 import { useSession } from "next-auth/react"
 
@@ -9,7 +10,12 @@ const LocaleContext = createContext<AppLocale>("en")
 
 export function AccountLocaleProvider({ children }: { children: React.ReactNode }) {
   const { data } = useSession()
-  const locale = accountToAppLocale(data?.uiLocale)
+  const pathname = usePathname() ?? "/"
+  const segment = pathname.replace(/^\/|\/$/g, "")
+  const locale = isMarketingLocale(segment) ? segment : pathname === "/" ? "en" : accountToAppLocale(data?.uiLocale)
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
   return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>
 }
 

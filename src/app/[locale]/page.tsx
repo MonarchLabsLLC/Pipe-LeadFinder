@@ -3,10 +3,10 @@ import { notFound } from "next/navigation"
 import { LandingPage } from "@/components/marketing/landing-page"
 import { MARKETING_LOCALES, isMarketingLocale } from "@/lib/localization/message"
 import { marketingMessages } from "@/lib/localization/marketing-copy"
+import { marketingMetadata } from "@/lib/localization/marketing-metadata"
 
 type Props = { params: Promise<{ locale: string }> }
 
-const names = { fr: "Français", es: "Español", de: "Deutsch", it: "Italiano" }
 export const dynamicParams = false
 
 export function generateStaticParams() {
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   if (!isMarketingLocale(locale)) notFound()
   return {
-    title: { absolute: `PipeLeadFinder | ${names[locale]}` },
+    ...(await marketingMetadata(locale)),
     robots: { index: false, follow: true },
   }
 }

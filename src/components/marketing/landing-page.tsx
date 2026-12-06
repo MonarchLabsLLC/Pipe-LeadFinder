@@ -27,19 +27,12 @@ import {
   Star,
 } from "lucide-react"
 import Link from "next/link"
-import { CREDIT_COSTS, formatScaledCreditText } from "@/lib/pipeleads-credit-pricing"
-
-const PEOPLE_SEARCH_PRICE = formatScaledCreditText(CREDIT_COSTS["search:people"], "lead")
-const LOCAL_SEARCH_PRICE = formatScaledCreditText(CREDIT_COSTS["search:local"], "business")
-const COMPANY_SEARCH_PRICE = formatScaledCreditText(CREDIT_COSTS["search:company"], "company")
-const DOMAIN_SEARCH_PRICE = formatScaledCreditText(CREDIT_COSTS["search:domain"], "contact")
-const INFLUENCER_SEARCH_PRICE = formatScaledCreditText(
-  CREDIT_COSTS["search:influencer"],
-  "profile"
-)
+import { CREDIT_COSTS, formatDisplayCredits, getScaledDisplayCredits } from "@/lib/pipeleads-credit-pricing"
 
 export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
-  const t = <T,>(text: T) => typeof text === "string" ? translate(messages, text) : text
+  const t = (text: string) => translate(messages, text)
+  const creditCopy = (message: string, cost: number) =>
+    t(message).replace("{credits}", formatDisplayCredits(getScaledDisplayCredits(cost)))
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Navigation */}
@@ -100,7 +93,7 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
         <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-24 text-center md:pb-32 md:pt-36">
           <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-sm text-muted-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-            100% compliant live data APIs
+            {t("100% compliant live data APIs")}
           </div>
 
           <h1 className="mx-auto max-w-4xl text-4xl font-bold leading-[1.1] tracking-tight md:text-6xl lg:text-7xl">
@@ -163,7 +156,7 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
               </p>
               <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                 <Zap className="h-3 w-3" />
-                {PEOPLE_SEARCH_PRICE}
+                {creditCopy("{credits} credits per lead", CREDIT_COSTS["search:people"])}
               </div>
             </div>
 
@@ -178,7 +171,7 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
               </p>
               <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                 <Zap className="h-3 w-3" />
-                {LOCAL_SEARCH_PRICE}
+                {creditCopy("{credits} credits per business", CREDIT_COSTS["search:local"])}
               </div>
             </div>
 
@@ -193,7 +186,7 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
               </p>
               <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                 <Zap className="h-3 w-3" />
-                {COMPANY_SEARCH_PRICE}
+                {creditCopy("{credits} credits per company", CREDIT_COSTS["search:company"])}
               </div>
             </div>
 
@@ -208,7 +201,7 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
               </p>
               <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                 <Zap className="h-3 w-3" />
-                {DOMAIN_SEARCH_PRICE}
+                {creditCopy("{credits} credits per contact", CREDIT_COSTS["search:domain"])}
               </div>
             </div>
 
@@ -223,7 +216,7 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
               </p>
               <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
                 <Zap className="h-3 w-3" />
-                {INFLUENCER_SEARCH_PRICE}
+                {creditCopy("{credits} credits per profile", CREDIT_COSTS["search:influencer"])}
               </div>
             </div>
 
@@ -280,7 +273,7 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
                   <item.icon className="mb-2 h-5 w-5 text-primary" />
                   <p className="text-sm font-semibold">{t(item.label)}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {item.desc}
+                    {t(item.desc)}
                   </p>
                 </div>
               ))}
@@ -332,7 +325,7 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
                     <div>
                       <p className="text-sm font-semibold">{t(item.title)}</p>
                       <p className="mt-0.5 text-sm text-muted-foreground">
-                        {item.desc}
+                        {t(item.desc)}
                       </p>
                     </div>
                   </div>
@@ -388,7 +381,7 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
                   </div>
                   <p className="font-semibold">{t(step.label)}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {step.desc}
+                    {t(step.desc)}
                   </p>
                 </div>
                 {i < 3 && (
@@ -410,9 +403,7 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
             {t("Connect to your existing stack")}
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
-            Native Zapier integration connects PipeLeads to 5,000+ apps.
-            Automatically sync leads, trigger workflows, and push data to your
-            CRM, email tools, or spreadsheets.
+            {t("Native Zapier integration connects PipeLeads to 5,000+ apps. Automatically sync leads, trigger workflows, and push data to your CRM, email tools, or spreadsheets.")}
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             {["Zapier", "Webhooks", "CRM Sync", "Email Tools", "Spreadsheets"].map(
@@ -421,7 +412,7 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
                   key={name}
                   className="rounded-xl border border-border bg-card px-6 py-3 text-sm font-medium shadow-sm"
                 >
-                  {name}
+                  {t(name)}
                 </div>
               )
             )}
@@ -484,7 +475,7 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
             </div>
 
             <p className="text-sm text-muted-foreground">
-              {t("&copy;")} {new Date().getFullYear()} {t("PipeLeads. All rights reserved.")}
+              © {new Date().getFullYear()} {t("PipeLeads. All rights reserved.")}
             </p>
           </div>
         </div>
