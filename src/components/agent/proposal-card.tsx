@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import {
@@ -84,6 +85,7 @@ export function ProposalCard({
   onDecide: (approval: AgentApproval, decision: "approve" | "reject") => void
   onEdit?: (approval: AgentApproval) => void
 }) {
+  const regionalText = useFeatureCopy("agent");
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 15_000)
@@ -118,9 +120,9 @@ export function ProposalCard({
       >
         <span className="flex min-w-0 items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           <ShieldCheck className={cn("size-4 shrink-0", pending && "text-primary")} aria-hidden />
-          <span className="truncate">{kind.label}{pending ? " · needs approval" : ""}</span>
+          <span className="truncate">{kind.label}{pending ? regionalText("· needs approval") : ""}</span>
         </span>
-        <StatusPill tone={expired ? "stopped" : status.tone} label={expired ? "Expired" : status.label} />
+        <StatusPill tone={expired ? "stopped" : status.tone} label={expired ? regionalText("Expired") : status.label} />
       </header>
 
       <div className="space-y-4 p-4">
@@ -137,7 +139,7 @@ export function ProposalCard({
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           {criteria.length ? (
             <div className="min-w-0 sm:col-span-2">
-              <dt className="mb-1.5 text-xs font-medium text-muted-foreground">Criteria</dt>
+              <dt className="mb-1.5 text-xs font-medium text-muted-foreground">{regionalText("Criteria")}</dt>
               <dd className="flex flex-wrap gap-1.5">
                 {criteria.map(([key, value]) => (
                   <span
@@ -151,21 +153,18 @@ export function ProposalCard({
               </dd>
             </div>
           ) : null}
-          <Fact icon={ListPlus} label="Target list">
+          <Fact icon={ListPlus} label={regionalText("Target list")}>
             <span className="break-words">{p.list.name}</span>
             {p.list.isNew ? (
-              <Badge variant="secondary" className="ml-1.5 align-middle">
-                New
-              </Badge>
+              <Badge variant="secondary" className="ml-1.5 align-middle">{regionalText("New")}</Badge>
             ) : null}
           </Fact>
-          <Fact icon={Coins} label="Estimated credits">
+          <Fact icon={Coins} label={regionalText("Estimated credits")}>
             {credits !== undefined ? (
               credits === 0 ? (
                 "Free"
               ) : (
-                <>
-                  Up to {formatDisplayCredits(credits)}
+                <>{regionalText("Up to")}{" "}{formatDisplayCredits(credits)}
                   {p.cost.maximumUnits ? (
                     <span className="text-muted-foreground">
                       {" "}
@@ -179,21 +178,20 @@ export function ProposalCard({
             )}
           </Fact>
           {p.destination ? (
-            <Fact icon={Send} label="Destination">
+            <Fact icon={Send} label={regionalText("Destination")}>
               {p.target === "mailbaser"
                 ? [p.destination.workspaceName ?? "MailBaser", ...(p.destination.lists ?? []).map((l) => l.name)].join(" · ")
                 : p.destination.createDeals && p.destination.pipeline
                   ? `PipeLeads CRM · ${p.destination.pipeline.name} → ${p.destination.stage?.name ?? ""}`
-                  : "PipeLeads CRM contacts"}
+                  : regionalText("PipeLeads CRM contacts")}
             </Fact>
           ) : null}
           {p.schedule ? (
-            <Fact icon={CalendarClock} label="Schedule">
-              Runs {p.schedule}
+            <Fact icon={CalendarClock} label={regionalText("Schedule")}>{regionalText("Runs")}{" "}{p.schedule}
             </Fact>
           ) : null}
           {p.label ? (
-            <Fact icon={Tag} label="Label">
+            <Fact icon={Tag} label={regionalText("Label")}>
               {p.label.name}
             </Fact>
           ) : null}
@@ -204,19 +202,18 @@ export function ProposalCard({
         {leads.length ? (
           <details className="group rounded-lg border bg-background/60">
             <summary className="cursor-pointer px-3 py-2 text-xs font-medium text-foreground marker:text-muted-foreground">
-              {p.eligibleCount ?? leads.length} leads
-              {p.skipped?.length ? ` · ${p.skipped.length} skipped` : ""}
+              {p.eligibleCount ?? leads.length}{" "}{regionalText("leads")}{p.skipped?.length ? ` · ${p.skipped.length} skipped` : ""}
             </summary>
             <ul className="max-h-48 divide-y overflow-y-auto border-t text-xs">
               {leads.map((lead) => (
                 <li key={lead.id} className="flex min-w-0 justify-between gap-3 px-3 py-1.5">
-                  <span className="truncate font-medium">{lead.name || "Unnamed lead"}</span>
+                  <span className="truncate font-medium">{lead.name || regionalText("Unnamed lead")}</span>
                   <span className="truncate text-muted-foreground">{lead.email || lead.company || "—"}</span>
                 </li>
               ))}
               {p.skipped?.map((s) => (
                 <li key={`skip-${s.id}`} className="flex justify-between gap-3 px-3 py-1.5 text-muted-foreground">
-                  <span className="truncate">{s.name || "Unnamed lead"}</span>
+                  <span className="truncate">{s.name || regionalText("Unnamed lead")}</span>
                   <span className="shrink-0">{s.reason}</span>
                 </li>
               ))}
@@ -259,18 +256,14 @@ export function ProposalCard({
         ) : null}
 
         {approval.status === "completed" && approval.result?.counts ? (
-          <p className="text-sm">
-            Sent: {approval.result.counts.created ?? 0} new, {approval.result.counts.updated ?? 0} updated,{" "}
-            {approval.result.counts.skipped ?? 0} skipped.
-            {approval.result.openUrl ? (
+          <p className="text-sm">{regionalText("Sent:")}{" "}{approval.result.counts.created ?? 0}{" "}{regionalText("new,")}{" "}{approval.result.counts.updated ?? 0}{" "}{regionalText("updated,")}{" "}
+            {approval.result.counts.skipped ?? 0}{" "}{regionalText("skipped.")}{approval.result.openUrl ? (
               <a
                 href={approval.result.openUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="ml-1 font-medium text-primary underline-offset-4 hover:underline"
-              >
-                Open
-              </a>
+              >{regionalText("Open")}</a>
             ) : null}
           </p>
         ) : null}
@@ -279,33 +272,24 @@ export function ProposalCard({
           {pending ? (
             <>
               <Button size="sm" onClick={() => onDecide(approval, "approve")} disabled={busy || !canApprove}>
-                <CheckCircle2 className="size-4" aria-hidden />
-                Approve &amp; run
-              </Button>
+                <CheckCircle2 className="size-4" aria-hidden />{regionalText("Approve & run")}</Button>
               {onEdit ? (
-                <Button size="sm" variant="outline" onClick={() => onEdit(approval)} disabled={busy}>
-                  Edit
-                </Button>
+                <Button size="sm" variant="outline" onClick={() => onEdit(approval)} disabled={busy}>{regionalText("Edit")}</Button>
               ) : null}
-              <Button size="sm" variant="ghost" onClick={() => onDecide(approval, "reject")} disabled={busy}>
-                Reject
-              </Button>
+              <Button size="sm" variant="ghost" onClick={() => onDecide(approval, "reject")} disabled={busy}>{regionalText("Reject")}</Button>
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Clock3 className="size-3.5" aria-hidden />
-                Expires {new Date(approval.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                <Clock3 className="size-3.5" aria-hidden />{regionalText("Expires")}{" "}{new Date(approval.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
               </span>
             </>
           ) : null}
           {!canApprove && pending ? (
-            <p className="w-full text-xs text-muted-foreground">
-              Paid Agent actions are switched off here. Nothing will run.
-            </p>
+            <p className="w-full text-xs text-muted-foreground">{regionalText("Paid Agent actions are switched off here. Nothing will run.")}</p>
           ) : null}
           {listHref && !pending ? (
             <Button asChild size="sm" variant="outline">
               <Link href={listHref}>
                 {p.kind === "agent" ? <Bot className="size-4" aria-hidden /> : null}
-                {p.kind === "agent" ? "Open AI Agents" : "Open list"}
+                {p.kind === "agent" ? regionalText("Open AI Agents") : regionalText("Open list")}
               </Link>
             </Button>
           ) : null}

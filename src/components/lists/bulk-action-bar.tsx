@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import type { SearchType } from "@/generated/prisma/enums"
@@ -39,6 +40,7 @@ export function BulkActionBar({
   onClear: () => void
   onJobQueued: (jobId: string) => void
 }) {
+  const regionalText = useFeatureCopy("lists");
   const [labelId, setLabelId] = useState("")
   const [targetListId, setTargetListId] = useState("")
   const [integrationId, setIntegrationId] = useState("")
@@ -109,32 +111,28 @@ export function BulkActionBar({
   return (
     <div
       role="toolbar"
-      aria-label="Bulk actions"
+      aria-label={regionalText("Bulk actions")}
       className="flex flex-wrap items-center gap-2 rounded-md border border-primary/20 bg-primary/5 p-2"
     >
-      <span className="mr-1 px-1 text-sm font-medium tabular-nums">{entryIds.length} selected</span>
+      <span className="mr-1 px-1 text-sm font-medium tabular-nums">{entryIds.length}{" "}{regionalText("selected")}</span>
       <Button size="sm" variant="outline" disabled={bulk.isPending} onClick={() => run("ENRICH_EMAIL")}>
-        <Mail className="size-3.5" /> Email
-      </Button>
+        <Mail className="size-3.5" />{" "}{regionalText("Email")}</Button>
       <Button size="sm" variant="outline" disabled={bulk.isPending} onClick={() => run("ENRICH_PHONE")}>
-        <Phone className="size-3.5" /> Phone
-      </Button>
+        <Phone className="size-3.5" />{" "}{regionalText("Phone")}</Button>
       <Button size="sm" variant="outline" disabled={bulk.isPending} onClick={() => run("SCORE")}>
-        <WandSparkles className="size-3.5" /> Score
-      </Button>
+        <WandSparkles className="size-3.5" />{" "}{regionalText("Score")}</Button>
 
       <Select value={labelId} onValueChange={setLabelId}>
-        <SelectTrigger size="sm" className="w-40 bg-background"><SelectValue placeholder="Choose label" /></SelectTrigger>
+        <SelectTrigger size="sm" className="w-40 bg-background"><SelectValue placeholder={regionalText("Choose label")} /></SelectTrigger>
         <SelectContent>
           {labels.map((label) => <SelectItem key={label.id} value={label.id}>{label.name}</SelectItem>)}
         </SelectContent>
       </Select>
       <Button size="sm" variant="outline" disabled={!labelId || bulk.isPending} onClick={() => run("APPLY_LABEL", { labelId })}>
-        <Tags className="size-3.5" /> Apply
-      </Button>
+        <Tags className="size-3.5" />{" "}{regionalText("Apply")}</Button>
 
       <Select value={targetListId} onValueChange={setTargetListId}>
-        <SelectTrigger size="sm" className="w-44 bg-background"><SelectValue placeholder="Destination list" /></SelectTrigger>
+        <SelectTrigger size="sm" className="w-44 bg-background"><SelectValue placeholder={regionalText("Destination list")} /></SelectTrigger>
         <SelectContent>
           {lists.filter((list) => list.id !== listId).map((list) => (
             <SelectItem key={list.id} value={list.id}>{list.name}</SelectItem>
@@ -142,21 +140,17 @@ export function BulkActionBar({
         </SelectContent>
       </Select>
       <Button size="sm" variant="outline" disabled={!targetListId || bulk.isPending} onClick={() => run("COPY", { targetListId })}>
-        <Copy className="size-3.5" /> Copy
-      </Button>
+        <Copy className="size-3.5" />{" "}{regionalText("Copy")}</Button>
       <Button size="sm" variant="outline" disabled={!targetListId || bulk.isPending} onClick={() => run("MOVE", { targetListId })}>
-        <MapPinCheck className="size-3.5" /> Move
-      </Button>
+        <MapPinCheck className="size-3.5" />{" "}{regionalText("Move")}</Button>
       <Button size="sm" variant="destructive" disabled={bulk.isPending} onClick={() => run("REMOVE")}>
-        <Trash2 className="size-3.5" /> Remove
-      </Button>
+        <Trash2 className="size-3.5" />{" "}{regionalText("Remove")}</Button>
       <Button size="sm" variant="outline" disabled={bulk.isPending} onClick={exportScaleMail}>
-        <FileDown className="size-3.5" /> ScaleMail CSV
-      </Button>
+        <FileDown className="size-3.5" />{" "}{regionalText("ScaleMail CSV")}</Button>
       {(integrations.data?.length ?? 0) > 0 && (
         <>
           <Select value={integrationId} onValueChange={setIntegrationId}>
-            <SelectTrigger size="sm" className="w-44 bg-background"><SelectValue placeholder="Webhook" /></SelectTrigger>
+            <SelectTrigger size="sm" className="w-44 bg-background"><SelectValue placeholder={regionalText("Webhook")} /></SelectTrigger>
             <SelectContent>
               {integrations.data?.map((integration) => (
                 <SelectItem key={integration.id} value={integration.id}>{integration.name}</SelectItem>
@@ -164,12 +158,11 @@ export function BulkActionBar({
             </SelectContent>
           </Select>
           <Button size="sm" variant="outline" disabled={!integrationId || bulk.isPending} onClick={sendToIntegration}>
-            <Send className="size-3.5" /> Send
-          </Button>
+            <Send className="size-3.5" />{" "}{regionalText("Send")}</Button>
         </>
       )}
       {leadIds.length > 0 && <HandoffButtons leadIds={leadIds} size="sm" />}
-      <Button className="ml-auto" size="sm" variant="ghost" onClick={onClear}>Clear</Button>
+      <Button className="ml-auto" size="sm" variant="ghost" onClick={onClear}>{regionalText("Clear")}</Button>
     </div>
   )
 }

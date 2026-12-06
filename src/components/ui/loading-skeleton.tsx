@@ -1,3 +1,4 @@
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { Skeleton } from "@/components/ui/skeleton"
 
 export function ListCardSkeleton() {
@@ -38,8 +39,9 @@ export function TableRowSkeleton({ columns = 7 }: { columns?: number }) {
 }
 
 export function TableSkeleton({ rows = 5 }: { rows?: number }) {
+  const regionalText = useFeatureCopy("ui");
   return (
-    <div className="overflow-hidden rounded-md border bg-card" aria-busy aria-label="Loading">
+    <div className="overflow-hidden rounded-md border bg-card" aria-busy aria-label={regionalText("Loading")}>
       {/* Header */}
       <div className="flex h-10 items-center gap-4 border-b px-4">
         <Skeleton className="h-4 w-4 rounded" />

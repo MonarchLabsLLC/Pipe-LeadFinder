@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useEffect, useRef, type ReactNode } from "react"
 import { ArrowUp, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -33,6 +34,7 @@ export function AgentComposer({
   footer?: ReactNode
   label?: string
 }) {
+  const regionalText = useFeatureCopy("agent");
   const ref = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
     const el = ref.current
@@ -82,7 +84,7 @@ export function AgentComposer({
           type="submit"
           size="icon"
           disabled={!canSend}
-          aria-label="Send message"
+          aria-label={regionalText("Send message")}
           className={cn("shrink-0 rounded-full", hero ? "size-10" : "size-8")}
         >
           {pending ? <Loader2 className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}

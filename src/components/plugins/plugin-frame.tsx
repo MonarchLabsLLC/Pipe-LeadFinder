@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import * as React from "react"
 import { ArrowLeft, Puzzle } from "lucide-react"
 import { useTheme } from "next-themes"
@@ -59,6 +60,7 @@ async function fetchFrame(installId: string): Promise<PluginFrameData> {
 }
 
 export function PluginFrame({ installId }: { installId: string }) {
+  const regionalText = useFeatureCopy("plugins");
   const [state, setState] = React.useState<State>({ phase: "loading" })
   const [height, setHeight] = React.useState<number | null>(null)
   const frameRef = React.useRef<HTMLIFrameElement>(null)
@@ -115,7 +117,7 @@ export function PluginFrame({ installId }: { installId: string }) {
           // A pass lives 60 seconds, so the frame gets a fresh one, not the one this page loaded with.
           void fetchFrame(installId)
             .then((fresh) => post(hostMessage("scale.host.init", { pass: fresh.pass, app: fresh.app, theme: themeRef.current })))
-            .catch(() => toast.error("This plugin could not be signed in. Reload the page to try again."))
+            .catch(() => toast.error(regionalText("This plugin could not be signed in. Reload the page to try again.")))
           return
         case "scale.frame.getPass":
           void fetchFrame(installId)
@@ -159,22 +161,20 @@ export function PluginFrame({ installId }: { installId: string }) {
     // its frame policy is left behind with the document.
     // eslint-disable-next-line @next/next/no-html-link-for-pages
     <a href="/plugins" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-      <ArrowLeft aria-hidden className="size-4" />
-      Plugins
-    </a>
+      <ArrowLeft aria-hidden className="size-4" />{regionalText("Plugins")}</a>
   )
 
   if (state.phase === "error") {
     return (
       <div className="space-y-4">
         {back}
-        <EmptyState icon={Puzzle} title="This plugin could not be opened" description={state.message} />
+        <EmptyState icon={Puzzle} title={regionalText("This plugin could not be opened")} description={state.message} />
       </div>
     )
   }
   if (!frame) {
     return (
-      <div className="space-y-4" aria-label="Opening the plugin">
+      <div className="space-y-4" aria-label={regionalText("Opening the plugin")}>
         {back}
         <Skeleton className="h-[60vh] rounded-lg" />
       </div>
@@ -186,8 +186,7 @@ export function PluginFrame({ installId }: { installId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         {back}
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">{frame.name}</span> · a plugin from {new URL(frame.pluginOrigin).host}, not part of Lead Finder
-        </p>
+          <span className="font-medium text-foreground">{frame.name}</span>{" "}{regionalText("· a plugin from")}{" "}{new URL(frame.pluginOrigin).host}{regionalText(", not part of Lead Finder")}</p>
       </div>
       <iframe
         ref={frameRef}

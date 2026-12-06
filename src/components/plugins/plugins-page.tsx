@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Check, Loader2, Puzzle, X } from "lucide-react"
 import { toast } from "sonner"
@@ -63,6 +64,7 @@ function hoursLeft(expiresAt: string): string {
 }
 
 export function PluginsPage() {
+  const regionalText = useFeatureCopy("plugins");
   const queryClient = useQueryClient()
   const plugins = useQuery({ queryKey: ["plugins"], queryFn: loadPlugins, retry: false })
 
@@ -79,15 +81,15 @@ export function PluginsPage() {
     },
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ["plugins"] })
-      if (result.decision === "reject") toast.success("Rejected. Nothing was started.")
+      if (result.decision === "reject") toast.success(regionalText("Rejected. Nothing was started."))
       else if (result.status === "stale" || result.status === "needs_review") toast.error(result.error || "This could not be started. Nothing was charged.")
-      else if (result.status === "expired") toast.error("This request had already expired.")
-      else toast.success("Approved. The work has started.")
+      else if (result.status === "expired") toast.error(regionalText("This request had already expired."))
+      else toast.success(regionalText("Approved. The work has started."))
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : "That could not be saved. Try again."),
   })
 
-  const header = <PageHeader title="Plugins" description="Apps from the Scale Plugin Store that you connected to Lead Finder." />
+  const header = <PageHeader title={regionalText("Plugins")} description={regionalText("Apps from the Scale Plugin Store that you connected to Lead Finder.")} />
 
   if (plugins.isLoading) {
     return (
@@ -101,7 +103,7 @@ export function PluginsPage() {
     return (
       <div className="space-y-6">
         {header}
-        <EmptyState icon={Puzzle} title="Plugins are not available" description={plugins.error instanceof Error ? plugins.error.message : "Plugins could not be loaded."} />
+        <EmptyState icon={Puzzle} title={regionalText("Plugins are not available")} description={plugins.error instanceof Error ? plugins.error.message : regionalText("Plugins could not be loaded.")} />
       </div>
     )
   }
@@ -113,14 +115,13 @@ export function PluginsPage() {
       {header}
 
       {proposals.length > 0 ? (
-        <section className="space-y-3" aria-label="Waiting for your approval">
-          <h2 className="text-sm font-semibold">Waiting for your approval</h2>
+        <section className="space-y-3" aria-label={regionalText("Waiting for your approval")}>
+          <h2 className="text-sm font-semibold">{regionalText("Waiting for your approval")}</h2>
           {proposals.map((proposal) => (
             <Card key={proposal.id}>
               <CardHeader>
                 <CardTitle className="text-base break-words">{proposal.title}</CardTitle>
-                <CardDescription>
-                  Asked by the plugin {proposal.pluginName}
+                <CardDescription>{regionalText("Asked by the plugin")}{" "}{proposal.pluginName}
                   {proposal.list?.name ? ` · List: ${proposal.list.name}` : ""} · {hoursLeft(proposal.expiresAt)}
                 </CardDescription>
               </CardHeader>
@@ -136,13 +137,9 @@ export function PluginsPage() {
                 ) : null}
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" disabled={decide.isPending} onClick={() => decide.mutate({ id: proposal.id, decision: "approve" })}>
-                    {decide.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}
-                    Approve
-                  </Button>
+                    {decide.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}{regionalText("Approve")}</Button>
                   <Button size="sm" variant="outline" disabled={decide.isPending} onClick={() => decide.mutate({ id: proposal.id, decision: "reject" })}>
-                    <X className="size-4" aria-hidden />
-                    Reject
-                  </Button>
+                    <X className="size-4" aria-hidden />{regionalText("Reject")}</Button>
                 </div>
               </CardContent>
             </Card>
@@ -153,8 +150,8 @@ export function PluginsPage() {
       {installs.length === 0 ? (
         <EmptyState
           icon={Puzzle}
-          title="No plugins yet"
-          description={unavailable ?? "Plugins you install from the Scale Plugin Store and connect to Lead Finder show up here."}
+          title={regionalText("No plugins yet")}
+          description={unavailable ?? regionalText("Plugins you install from the Scale Plugin Store and connect to Lead Finder show up here.")}
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -177,10 +174,10 @@ export function PluginsPage() {
                   <Button asChild size="sm" variant="outline">
                     {/* A plain link: the plugin page needs a full page load at the
                         address that names the plugin's origin (see plugin-frame.tsx). */}
-                    <a href={`/plugins/${encodeURIComponent(install.installId)}?${PLUGIN_ORIGIN_PARAM}=${encodeURIComponent(install.origin)}`}>Open</a>
+                    <a href={`/plugins/${encodeURIComponent(install.installId)}?${PLUGIN_ORIGIN_PARAM}=${encodeURIComponent(install.origin)}`}>{regionalText("Open")}</a>
                   </Button>
                 ) : (
-                  <p className="text-sm text-muted-foreground">This plugin works in the background and has no page to open.</p>
+                  <p className="text-sm text-muted-foreground">{regionalText("This plugin works in the background and has no page to open.")}</p>
                 )}
               </CardContent>
             </Card>

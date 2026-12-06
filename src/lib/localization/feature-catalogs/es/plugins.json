@@ -1,0 +1,22 @@
+{
+  "This plugin could not be signed in. Reload the page to try again.": "Este complemento no se pudo iniciar. Recargar la página para intentarlo de nuevo.",
+  "Plugins": "Complementos",
+  "This plugin could not be opened": "Este complemento no se pudo abrir",
+  "Opening the plugin": "Abriendo el complemento",
+  "· a plugin from": "· un complemento de",
+  ", not part of Lead Finder": ", no es parte de Lead Finder",
+  "Rejected. Nothing was started.": "Rechazado, nada empezó.",
+  "This request had already expired.": "Esta solicitud ya había expirado.",
+  "Approved. The work has started.": "Aprobado. El trabajo ha comenzado.",
+  "Apps from the Scale Plugin Store that you connected to Lead Finder.": "Aplicaciones de la tienda de complementos de escala que conectaste con Lead Finder.",
+  "Plugins are not available": "Los complementos no están disponibles",
+  "Plugins could not be loaded.": "Los complementos no se pudieron cargar.",
+  "Waiting for your approval": "Esperando su aprobación",
+  "Asked by the plugin": "Preguntado por el complemento",
+  "Approve": "Aprobar",
+  "Reject": "Rechazar",
+  "No plugins yet": "Todavía no hay complementos",
+  "Plugins you install from the Scale Plugin Store and connect to Lead Finder show up here.": "Complementos que instalas desde el Scale Plugin Store y conecta con Lead Finder aparecen aquí.",
+  "Open": "Abrir",
+  "This plugin works in the background and has no page to open.": "Este plugin funciona en segundo plano y no tiene ninguna página para abrir."
+}

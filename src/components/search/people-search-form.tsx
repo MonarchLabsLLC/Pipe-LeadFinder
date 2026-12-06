@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useEffect, useState } from "react"
 import { useForm, Controller, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -145,6 +146,7 @@ interface PeopleSearchFormProps {
 }
 
 export function PeopleSearchForm({ onSubmit, onCancel, isLoading, initialValues }: PeopleSearchFormProps) {
+  const regionalText = useFeatureCopy("search");
   const [advancedOpen, setAdvancedOpen] = useState(() => hasAdvancedValues(initialValues))
   // Open the advanced filters when new pre-filled values use them.
   const [seenInitialValues, setSeenInitialValues] = useState(initialValues)
@@ -187,21 +189,19 @@ export function PeopleSearchForm({ onSubmit, onCancel, isLoading, initialValues 
 
         {/* ── Search Criteria Section ─────────────────── */}
         <div className="pb-6">
-          <h3 className="text-base font-semibold">
-            Search Criteria
-          </h3>
+          <h3 className="text-base font-semibold">{regionalText("Search Criteria")}</h3>
           <Separator className="mt-2 mb-4" />
           <div className="grid gap-4 sm:grid-cols-3">
-            <FormField label="Description" error={errors.description?.message}>
+            <FormField label={regionalText("Description")} error={errors.description?.message}>
               <Input
-                placeholder="Eg: Web Designer"
+                placeholder={regionalText("Eg: Web Designer")}
                
                 {...register("description")}
                 aria-invalid={!!errors.description}
               />
             </FormField>
 
-            <FormField label="Location" error={errors.location?.message}>
+            <FormField label={regionalText("Location")} error={errors.location?.message}>
               <Controller
                 control={control}
                 name="location"
@@ -209,13 +209,13 @@ export function PeopleSearchForm({ onSubmit, onCancel, isLoading, initialValues 
                   <LocationAutocomplete
                     value={field.value || ""}
                     onChange={field.onChange}
-                    placeholder="City, State or ZIP..."
+                    placeholder={regionalText("City, State or ZIP...")}
                   />
                 )}
               />
             </FormField>
 
-            <FormField label="Results Limit" error={errors.resultsLimit?.message}>
+            <FormField label={regionalText("Results Limit")} error={errors.resultsLimit?.message}>
               <Controller
                 control={control}
                 name="resultsLimit"
@@ -242,7 +242,7 @@ export function PeopleSearchForm({ onSubmit, onCancel, isLoading, initialValues 
                 type="button"
                 className="flex w-full items-center justify-between rounded-md border px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
-                <span>Advanced Filters</span>
+                <span>{regionalText("Advanced Filters")}</span>
                 <ChevronDown
                   className={`size-4 transition-transform duration-200 ${advancedOpen ? "rotate-180" : ""}`}
                 />
@@ -255,26 +255,25 @@ export function PeopleSearchForm({ onSubmit, onCancel, isLoading, initialValues 
                 <div className="mb-4 flex items-start gap-2 rounded-md border border-primary/20 bg-primary/5 px-3 py-2">
                   <Lightbulb className="mt-0.5 size-4 shrink-0 text-primary" />
                   <p className="text-sm text-muted-foreground">
-                    <span className="font-medium text-foreground">PRO TIP:</span> Over-filtering can reduce results. Start broad to return the most.
-                  </p>
+                    <span className="font-medium text-foreground">{regionalText("PRO TIP:")}</span>{" "}{regionalText("Over-filtering can reduce results. Start broad to return the most.")}</p>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <FormField label="Job Title" error={errors.jobTitle?.message}>
-                    <Input placeholder="Search..." {...register("jobTitle")} />
+                  <FormField label={regionalText("Job Title")} error={errors.jobTitle?.message}>
+                    <Input placeholder={regionalText("Search...")} {...register("jobTitle")} />
                   </FormField>
 
-                  <FormField label="Department" error={errors.department?.message}>
-                    <Input placeholder="Search..." {...register("department")} />
+                  <FormField label={regionalText("Department")} error={errors.department?.message}>
+                    <Input placeholder={regionalText("Search...")} {...register("department")} />
                   </FormField>
 
-                  <FormField label="Management Levels" error={errors.managementLevel?.message}>
+                  <FormField label={regionalText("Management Levels")} error={errors.managementLevel?.message}>
                     <Controller
                       control={control}
                       name="managementLevel"
                       render={({ field }) => (
                         <SelectField
-                          placeholder="Choose Level"
+                          placeholder={regionalText("Choose Level")}
                           options={MANAGEMENT_LEVEL_OPTIONS}
                           value={field.value}
                           onValueChange={field.onChange}
@@ -283,13 +282,13 @@ export function PeopleSearchForm({ onSubmit, onCancel, isLoading, initialValues 
                     />
                   </FormField>
 
-                  <FormField label="Changed Jobs Within" error={errors.changedJobsWithin?.message}>
+                  <FormField label={regionalText("Changed Jobs Within")} error={errors.changedJobsWithin?.message}>
                     <Controller
                       control={control}
                       name="changedJobsWithin"
                       render={({ field }) => (
                         <SelectField
-                          placeholder="Choose Period"
+                          placeholder={regionalText("Choose Period")}
                           options={CHANGED_JOBS_OPTIONS}
                           value={field.value}
                           onValueChange={field.onChange}
@@ -298,17 +297,17 @@ export function PeopleSearchForm({ onSubmit, onCancel, isLoading, initialValues 
                     />
                   </FormField>
 
-                  <FormField label="Skills" error={errors.skills?.message}>
-                    <Input placeholder="Eg: Communication" {...register("skills")} />
+                  <FormField label={regionalText("Skills")} error={errors.skills?.message}>
+                    <Input placeholder={regionalText("Eg: Communication")} {...register("skills")} />
                   </FormField>
 
-                  <FormField label="Years of Experience" error={errors.yearsOfExperience?.message}>
+                  <FormField label={regionalText("Years of Experience")} error={errors.yearsOfExperience?.message}>
                     <Controller
                       control={control}
                       name="yearsOfExperience"
                       render={({ field }) => (
                         <SelectField
-                          placeholder="Choose Experience"
+                          placeholder={regionalText("Choose Experience")}
                           options={YEARS_EXPERIENCE_OPTIONS}
                           value={field.value}
                           onValueChange={field.onChange}
@@ -317,17 +316,17 @@ export function PeopleSearchForm({ onSubmit, onCancel, isLoading, initialValues 
                     />
                   </FormField>
 
-                  <FormField label="Company Name or Domain" error={errors.companyNameOrDomain?.message}>
-                    <Input placeholder="Search..." {...register("companyNameOrDomain")} />
+                  <FormField label={regionalText("Company Name or Domain")} error={errors.companyNameOrDomain?.message}>
+                    <Input placeholder={regionalText("Search...")} {...register("companyNameOrDomain")} />
                   </FormField>
 
-                  <FormField label="Employee Count" error={errors.employeeCount?.message}>
+                  <FormField label={regionalText("Employee Count")} error={errors.employeeCount?.message}>
                     <Controller
                       control={control}
                       name="employeeCount"
                       render={({ field }) => (
                         <SelectField
-                          placeholder="Choose Count"
+                          placeholder={regionalText("Choose Count")}
                           options={EMPLOYEE_COUNT_OPTIONS}
                           value={field.value}
                           onValueChange={field.onChange}
@@ -336,12 +335,12 @@ export function PeopleSearchForm({ onSubmit, onCancel, isLoading, initialValues 
                     />
                   </FormField>
 
-                  <FormField label="Industry" error={errors.industry?.message}>
-                    <Input placeholder="Search..." {...register("industry")} />
+                  <FormField label={regionalText("Industry")} error={errors.industry?.message}>
+                    <Input placeholder={regionalText("Search...")} {...register("industry")} />
                   </FormField>
 
-                  <FormField label="School" error={errors.school?.message}>
-                    <Input placeholder="Search..." {...register("school")} />
+                  <FormField label={regionalText("School")} error={errors.school?.message}>
+                    <Input placeholder={regionalText("Search...")} {...register("school")} />
                   </FormField>
                 </div>
               </div>
@@ -353,9 +352,7 @@ export function PeopleSearchForm({ onSubmit, onCancel, isLoading, initialValues 
 
         {/* ── Save & Run Section ──────────────────────── */}
         <div className="pt-6">
-          <h3 className="text-base font-semibold">
-            Save & Run
-          </h3>
+          <h3 className="text-base font-semibold">{regionalText("Save & Run")}</h3>
           <Separator className="mt-2 mb-4" />
 
           <ListSelector
@@ -369,15 +366,13 @@ export function PeopleSearchForm({ onSubmit, onCancel, isLoading, initialValues 
 
           {/* Action Buttons */}
           <div className="mt-4 flex items-center justify-end gap-3">
-            <Button type="button" variant="ghost" onClick={onCancel} disabled={isLoading} className="text-muted-foreground">
-              Cancel
-            </Button>
+            <Button type="button" variant="ghost" onClick={onCancel} disabled={isLoading} className="text-muted-foreground">{regionalText("Cancel")}</Button>
             <Button
               type="submit"
               disabled={isLoading || !listId}
               className="min-w-32"
             >
-              {isLoading ? "Searching..." : "Continue"}
+              {isLoading ? regionalText("Searching...") : regionalText("Continue")}
               {!isLoading && <ArrowRight className="ml-2 size-4" />}
             </Button>
           </div>

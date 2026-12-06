@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import { ArrowUpRight, Building2, MapPin, MessageSquareText, Star, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -86,6 +87,7 @@ export function AgentWelcome({
   busy: boolean
   error?: string
 }) {
+  const regionalText = useFeatureCopy("agent");
   const [text, setText] = useState("")
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const category = AGENT_CATEGORIES.find((c) => c.id === categoryId) ?? null
@@ -113,19 +115,12 @@ export function AgentWelcome({
       />
       <div className="mx-auto w-full max-w-3xl">
         <p className="mx-auto mb-4 flex w-fit items-center gap-2 rounded-full border bg-card/80 px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs backdrop-blur animate-in fade-in-0 slide-in-from-bottom-1">
-          <span className="size-1.5 rounded-full bg-success" aria-hidden />
-          Lead Finder agent · Pro Max
-        </p>
+          <span className="size-1.5 rounded-full bg-success" aria-hidden />{regionalText("Lead Finder agent · Pro Max")}</p>
         <h1
           id="agent-welcome-title"
           className="text-center text-3xl font-semibold tracking-tight text-balance text-foreground animate-in fade-in-0 slide-in-from-bottom-2 sm:text-5xl"
-        >
-          Who do you want to find?
-        </h1>
-        <p className="mx-auto mt-3 max-w-xl text-center text-sm text-balance text-muted-foreground animate-in fade-in-0 slide-in-from-bottom-2 sm:text-base">
-          Describe them in your own words. I&apos;ll ask a quick question or two, then show you the search
-          and its cost. Nothing runs until you approve.
-        </p>
+        >{regionalText("Who do you want to find?")}</h1>
+        <p className="mx-auto mt-3 max-w-xl text-center text-sm text-balance text-muted-foreground animate-in fade-in-0 slide-in-from-bottom-2 sm:text-base">{regionalText("Describe them in your own words. I'll ask a quick question or two, then show you the search and its cost. Nothing runs until you approve.")}</p>
 
         <div className="mt-8 animate-in fade-in-0 slide-in-from-bottom-3 fill-mode-both [animation-delay:80ms]">
           <AgentComposer
@@ -135,15 +130,15 @@ export function AgentWelcome({
             onSubmit={() => void submit(text)}
             disabled={busy}
             pending={busy}
-            placeholder={category?.placeholder ?? "e.g. dentists in Tampa who have an email address"}
-            label="Who do you want to find?"
+            placeholder={category?.placeholder ?? regionalText("e.g. dentists in Tampa who have an email address")}
+            label={regionalText("Who do you want to find?")}
             footer={category ? <span className="font-medium text-primary">{category.label}</span> : null}
           />
         </div>
 
         <div
           role="group"
-          aria-label="What are you looking for?"
+          aria-label={regionalText("What are you looking for?")}
           className="mt-4 flex flex-wrap justify-center gap-2 animate-in fade-in-0 fill-mode-both [animation-delay:140ms]"
         >
           {AGENT_CATEGORIES.map((c) => {
@@ -192,9 +187,7 @@ export function AgentWelcome({
 
         {threads.length ? (
           <div className="mt-8">
-            <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              Recent conversations
-            </h2>
+            <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{regionalText("Recent conversations")}</h2>
             <ul className="divide-y rounded-xl border bg-card/80 backdrop-blur">
               {threads.slice(0, 4).map((thread) => (
                 <li key={thread.id}>

@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { ArrowRight, Loader2, Sparkles, TriangleAlert, Undo2 } from "lucide-react"
 import type { SearchType } from "@/generated/prisma/enums"
@@ -21,6 +22,7 @@ export interface SearchSuggestion {
  * out. It never runs a search — the user reviews the form first.
  */
 export function DescribeSearch({ onSuggested }: { onSuggested: (suggestion: SearchSuggestion) => void }) {
+  const regionalText = useFeatureCopy("search");
   const [text, setText] = useState("")
   const [focused, setFocused] = useState(false)
   const [exampleIndex, setExampleIndex] = useState(0)
@@ -79,19 +81,12 @@ export function DescribeSearch({ onSuggested }: { onSuggested: (suggestion: Sear
         <span className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
           <Sparkles className="size-4" aria-hidden />
         </span>
-        <h2 id="describe-search-title" className="text-base font-semibold">
-          Describe who you want
-        </h2>
+        <h2 id="describe-search-title" className="text-base font-semibold">{regionalText("Describe who you want")}</h2>
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Say it in your own words. We&apos;ll pick the right search and fill it in — you check it before
-        anything runs.
-      </p>
+      <p className="mt-1 text-sm text-muted-foreground">{regionalText("Say it in your own words. We'll pick the right search and fill it in — you check it before anything runs.")}</p>
 
       <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-2 sm:flex-row">
-        <label htmlFor="describe-search-input" className="sr-only">
-          Describe who you&apos;re looking for
-        </label>
+        <label htmlFor="describe-search-input" className="sr-only">{regionalText("Describe who you're looking for")}</label>
         <Input
           id="describe-search-input"
           ref={inputRef}
@@ -112,13 +107,9 @@ export function DescribeSearch({ onSuggested }: { onSuggested: (suggestion: Sear
         >
           {interpret.isPending ? (
             <>
-              <Loader2 className="size-4 animate-spin" aria-hidden />
-              Reading…
-            </>
+              <Loader2 className="size-4 animate-spin" aria-hidden />{regionalText("Reading…")}</>
           ) : (
-            <>
-              Set up my search
-              <ArrowRight className="size-4" aria-hidden />
+            <>{regionalText("Set up my search")}<ArrowRight className="size-4" aria-hidden />
             </>
           )}
         </Button>
@@ -126,7 +117,7 @@ export function DescribeSearch({ onSuggested }: { onSuggested: (suggestion: Sear
 
       <div aria-live="polite">
         {interpret.isPending ? (
-          <p className="mt-2 text-xs text-muted-foreground">Matching your description to a search…</p>
+          <p className="mt-2 text-xs text-muted-foreground">{regionalText("Matching your description to a search…")}</p>
         ) : notice ? (
           <p className="mt-2 flex items-start gap-1.5 text-sm text-foreground">
             <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
@@ -140,9 +131,7 @@ export function DescribeSearch({ onSuggested }: { onSuggested: (suggestion: Sear
                     target="_blank"
                     rel="noreferrer"
                     className="font-medium text-primary underline-offset-2 hover:underline"
-                  >
-                    Open Credit Wallet
-                  </a>
+                  >{regionalText("Open Credit Wallet")}</a>
                 </>
               ) : null}
             </span>
@@ -161,13 +150,13 @@ export function SuggestionNote({
   suggestion: SearchSuggestion
   onChooseAnother: () => void
 }) {
+  const regionalText = useFeatureCopy("search");
   const guide = SEARCH_GUIDE_BY_TYPE[suggestion.searchType]
   return (
     <div className="flex flex-col gap-1 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <p className="flex items-start gap-2">
         <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-        <span>
-          We picked <span className="font-semibold">{guide.name}</span> because {suggestion.explanation}.
+        <span>{regionalText("We picked")}{" "}<span className="font-semibold">{guide.name}</span>{" "}{regionalText("because")}{" "}{suggestion.explanation}.
           Check the details below, then run it.
         </span>
       </p>
@@ -176,9 +165,7 @@ export function SuggestionNote({
         onClick={onChooseAnother}
         className="inline-flex shrink-0 items-center gap-1 self-start pl-6 text-sm font-medium text-primary underline-offset-2 hover:underline sm:self-auto sm:pl-0"
       >
-        <Undo2 className="size-3.5" aria-hidden />
-        Not right? Choose another search
-      </button>
+        <Undo2 className="size-3.5" aria-hidden />{regionalText("Not right? Choose another search")}</button>
     </div>
   )
 }

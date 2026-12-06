@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import Link from "next/link"
 import { ArrowRight, Download, Mail, Phone, Send, Sparkles, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -19,6 +20,7 @@ export function LeadResultsCard({
   disabled: boolean
   onFollowUp: (message: string, listId: string) => void
 }) {
+  const regionalText = useFeatureCopy("agent");
   const listName = summary.list.name
   const followUps = [
     summary.withoutEmail > 0
@@ -34,48 +36,46 @@ export function LeadResultsCard({
 
   return (
     <section
-      aria-label="Search results"
+      aria-label={regionalText("Search results")}
       className="min-w-0 overflow-hidden rounded-2xl border border-success/30 bg-card shadow-sm animate-in fade-in-0 slide-in-from-bottom-2"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-success/5 px-4 py-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-foreground">
-            {summary.found !== null ? `${summary.found} new leads found` : "Your list is updated"}
+            {summary.found !== null ? `${summary.found} new leads found` : regionalText("Your list is updated")}
           </p>
-          <p className="truncate text-xs text-muted-foreground">Saved to {listName}</p>
+          <p className="truncate text-xs text-muted-foreground">{regionalText("Saved to")}{" "}{listName}</p>
         </div>
         <Button asChild size="sm">
-          <Link href={summary.list.url}>
-            Open list
-            <ArrowRight className="size-4" aria-hidden />
+          <Link href={summary.list.url}>{regionalText("Open list")}<ArrowRight className="size-4" aria-hidden />
           </Link>
         </Button>
       </div>
       <div className="space-y-4 p-4">
         <dl className="grid grid-cols-3 gap-2 text-center">
-          <Stat icon={Users} label="In list" value={summary.total} />
-          <Stat icon={Mail} label="With email" value={summary.withEmail} />
-          <Stat icon={Phone} label="With phone" value={summary.withPhone} />
+          <Stat icon={Users} label={regionalText("In list")} value={summary.total} />
+          <Stat icon={Mail} label={regionalText("With email")} value={summary.withEmail} />
+          <Stat icon={Phone} label={regionalText("With phone")} value={summary.withPhone} />
         </dl>
         {summary.sample.length ? (
           <ul className="divide-y rounded-lg border text-sm">
             {summary.sample.map((lead) => (
               <li key={lead.id} className="flex min-w-0 items-center justify-between gap-3 px-3 py-2">
                 <span className="min-w-0">
-                  <span className="block truncate font-medium">{lead.name || lead.company || "Unnamed lead"}</span>
+                  <span className="block truncate font-medium">{lead.name || lead.company || regionalText("Unnamed lead")}</span>
                   <span className="block truncate text-xs text-muted-foreground">
                     {[lead.title, lead.company].filter(Boolean).join(" · ") || "—"}
                   </span>
                 </span>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  {lead.email ? "Email ✓" : "No email"}
+                  {lead.email ? regionalText("Email ✓") : regionalText("No email")}
                 </span>
               </li>
             ))}
           </ul>
         ) : null}
         <div>
-          <p className="mb-2 text-xs font-medium text-muted-foreground">Next</p>
+          <p className="mb-2 text-xs font-medium text-muted-foreground">{regionalText("Next")}</p>
           <div className="flex flex-wrap gap-2">
             {followUps.map((item) => (
               <Button
@@ -92,9 +92,7 @@ export function LeadResultsCard({
             ))}
             <Button asChild size="sm" variant="ghost" className="rounded-full">
               <a href={`/api/lists/${encodeURIComponent(summary.list.id)}/export`}>
-                <Download className="size-3.5" aria-hidden />
-                Export CSV
-              </a>
+                <Download className="size-3.5" aria-hidden />{regionalText("Export CSV")}</a>
             </Button>
           </div>
         </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
@@ -14,15 +15,14 @@ import { SEARCH_GUIDE_BY_TYPE } from "@/components/search/search-guide"
 
 /** "Pick up where you left off": the last six searches, with Open and Run again. */
 export function RecentSearches() {
+  const regionalText = useFeatureCopy("search");
   const { data, isLoading, isError } = useRecentSearches()
 
   return (
     <section aria-labelledby="recent-searches-title" className="space-y-3">
       <div>
-        <h2 id="recent-searches-title" className="text-base font-semibold">
-          Pick up where you left off
-        </h2>
-        <p className="text-sm text-muted-foreground">Your latest searches and the lists they filled.</p>
+        <h2 id="recent-searches-title" className="text-base font-semibold">{regionalText("Pick up where you left off")}</h2>
+        <p className="text-sm text-muted-foreground">{regionalText("Your latest searches and the lists they filled.")}</p>
       </div>
 
       <div className="rounded-xl border bg-card shadow-sm">
@@ -39,13 +39,13 @@ export function RecentSearches() {
             ))}
           </div>
         ) : isError ? (
-          <p className="p-4 text-sm text-muted-foreground">Recent searches could not be loaded right now.</p>
+          <p className="p-4 text-sm text-muted-foreground">{regionalText("Recent searches could not be loaded right now.")}</p>
         ) : !data || data.searches.length === 0 ? (
           <EmptyState
             size="inline"
             icon={History}
-            title="Your first search"
-            description="Try an example above, or describe who you want. Your searches will show up here."
+            title={regionalText("Your first search")}
+            description={regionalText("Try an example above, or describe who you want. Your searches will show up here.")}
           />
         ) : (
           <ul className="divide-y">
@@ -66,6 +66,7 @@ function statusLabel(search: RecentSearch) {
 }
 
 function RecentSearchRow({ search, canRerun }: { search: RecentSearch; canRerun: boolean }) {
+  const regionalText = useFeatureCopy("search");
   const router = useRouter()
   const rerun = useRerunSearch()
   const [pending, setPending] = useState(false)
@@ -112,14 +113,12 @@ function RecentSearchRow({ search, canRerun }: { search: RecentSearch; canRerun:
       <div className="flex shrink-0 gap-2 pl-11 sm:pl-0">
         {listId ? (
           <Button asChild variant="outline" size="sm">
-            <Link href={`/lead-search/saved-lists/${listId}`}>Open list</Link>
+            <Link href={`/lead-search/saved-lists/${listId}`}>{regionalText("Open list")}</Link>
           </Button>
         ) : null}
         {canRerun && listId ? (
           <Button variant="ghost" size="sm" onClick={handleRerun} disabled={pending}>
-            {pending ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <RotateCw className="size-3.5" aria-hidden />}
-            Run again
-          </Button>
+            {pending ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <RotateCw className="size-3.5" aria-hidden />}{regionalText("Run again")}</Button>
         ) : null}
       </div>
     </li>

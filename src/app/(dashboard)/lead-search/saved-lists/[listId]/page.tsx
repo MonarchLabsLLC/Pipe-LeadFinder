@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState, useMemo } from "react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
@@ -82,6 +83,7 @@ async function fetchListDetail(
 }
 
 export default function ListDetailPage() {
+  const regionalText = useFeatureCopy("lead-search");
   const { listId } = useParams<{ listId: string }>()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -130,7 +132,7 @@ export default function ListDetailPage() {
 
   const backButton = (
     <Button variant="ghost" size="icon" className="shrink-0" asChild>
-      <Link href="/lead-search/saved-lists" aria-label="Back to saved lists">
+      <Link href="/lead-search/saved-lists" aria-label={regionalText("Back to saved lists")}>
         <ArrowLeft className="size-4" aria-hidden />
       </Link>
     </Button>
@@ -141,10 +143,10 @@ export default function ListDetailPage() {
       <div className="flex flex-col gap-6">
         <div className="flex items-start gap-3">
           {backButton}
-          <PageHeader className="min-w-0 flex-1" title="List details" />
+          <PageHeader className="min-w-0 flex-1" title={regionalText("List details")} />
         </div>
         <ErrorState
-          title="We could not load this list"
+          title={regionalText("We could not load this list")}
           message="It may have been deleted, or you may not have access. Try again or go back to your saved lists."
           onRetry={() => refetch()}
         />
@@ -179,8 +181,7 @@ export default function ListDetailPage() {
                   {data.list.type.toLowerCase()}
                 </Badge>
                 <span className="tabular-nums">
-                  {counts.ALL} {counts.ALL === 1 ? "lead" : "leads"} · {counts.FOUND} with email
-                </span>
+                  {counts.ALL} {counts.ALL === 1 ? regionalText("lead") : regionalText("leads")} · {counts.FOUND}{" "}{regionalText("with email")}</span>
               </span>
             ) : undefined
           }
@@ -226,7 +227,7 @@ export default function ListDetailPage() {
               ) : (
                 <Sparkles className="size-4" />
               )}
-              {bulkEnrich.isPending ? "Enriching..." : "Data Enrichment"}
+              {bulkEnrich.isPending ? regionalText("Enriching...") : regionalText("Data Enrichment")}
             </Button>
             <Button
               variant="outline"
@@ -265,15 +266,13 @@ export default function ListDetailPage() {
               ) : (
                 <WandSparkles className="size-4" />
               )}
-              {scoreLeads.isPending ? "Scoring..." : "Score Leads"}
+              {scoreLeads.isPending ? regionalText("Scoring...") : regionalText("Score Leads")}
             </Button>
             <Button
               variant="outline"
               onClick={() => router.push("/ai/ai-agent")}
             >
-              <Bot className="size-4" />
-              AI Agent
-            </Button>
+              <Bot className="size-4" />{regionalText("AI Agent")}</Button>
             <Button
               variant="outline"
               disabled={isExporting}
@@ -307,7 +306,7 @@ export default function ListDetailPage() {
               ) : (
                 <Download className="size-4" />
               )}
-              {isExporting ? "Exporting..." : "Export CSV"}
+              {isExporting ? regionalText("Exporting...") : regionalText("Export CSV")}
             </Button>
             </>
           }
@@ -318,7 +317,7 @@ export default function ListDetailPage() {
       <div className="max-w-full overflow-x-auto">
         <div
           role="group"
-          aria-label="Filter leads by email"
+          aria-label={regionalText("Filter leads by email")}
           className="inline-flex h-9 shrink-0 items-center rounded-lg bg-muted p-[3px]"
         >
           {filterTabs.map((tab) => {
@@ -363,23 +362,22 @@ export default function ListDetailPage() {
         <EmptyState
           className="rounded-md border bg-card"
           icon={SearchX}
-          title="No matching leads"
+          title={regionalText("No matching leads")}
           description={`No leads matching the "${filterTabs.find((t) => t.value === emailFilter)?.label}" filter. Try selecting a different filter.`}
         />
       ) : (
         <EmptyState
           className="rounded-md border bg-card"
           icon={Users}
-          title="No leads in this list yet"
-          description="Run a search to add leads to this list, or use the enrichment tools to populate contact data."
+          title={regionalText("No leads in this list yet")}
+          description={regionalText("Run a search to add leads to this list, or use the enrichment tools to populate contact data.")}
         />
       )}
 
       {data && data.pagination.totalPages > 1 && (
         <div className="flex items-center justify-between gap-4">
           <p className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
-            {data.pagination.total} leads
-          </p>
+            {data.pagination.total}{" "}{regionalText("leads")}</p>
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
@@ -387,20 +385,15 @@ export default function ListDetailPage() {
               disabled={page <= 1 || isLoading}
               onClick={() => setPage((current) => Math.max(1, current - 1))}
             >
-              <ChevronLeft className="mr-1 size-4" aria-hidden />
-              Previous
-            </Button>
-            <span className="text-sm tabular-nums text-muted-foreground">
-              Page {data.pagination.page} of {data.pagination.totalPages}
+              <ChevronLeft className="mr-1 size-4" aria-hidden />{regionalText("Previous")}</Button>
+            <span className="text-sm tabular-nums text-muted-foreground">{regionalText("Page")}{" "}{data.pagination.page}{" "}{regionalText("of")}{" "}{data.pagination.totalPages}
             </span>
             <Button
               variant="outline"
               size="sm"
               disabled={page >= data.pagination.totalPages || isLoading}
               onClick={() => setPage((current) => current + 1)}
-            >
-              Next
-              <ChevronRight className="ml-1 size-4" aria-hidden />
+            >{regionalText("Next")}<ChevronRight className="ml-1 size-4" aria-hidden />
             </Button>
           </div>
         </div>
@@ -427,6 +420,7 @@ function SearchHistorySheet({
   listId: string
   onJobQueued: (jobId: string) => void
 }) {
+  const regionalText = useFeatureCopy("lead-search");
   const [open, setOpen] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
   const historyQuery = useQuery({
@@ -512,13 +506,11 @@ function SearchHistorySheet({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="outline">
-          <Clock className="size-4" />
-          History
-        </Button>
+          <Clock className="size-4" />{regionalText("History")}</Button>
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>Search History</SheetTitle>
+          <SheetTitle>{regionalText("Search History")}</SheetTitle>
         </SheetHeader>
         <div className="max-h-[calc(100vh-120px)] space-y-3 overflow-y-auto px-4 pb-4">
           {historyQuery.isLoading && (
@@ -527,19 +519,15 @@ function SearchHistorySheet({
             </div>
           )}
           {historyQuery.isError && (
-            <div className="py-8 text-center text-sm text-destructive">
-              Search history could not be loaded.
-              <Button variant="link" className="ml-1 h-auto p-0" onClick={() => historyQuery.refetch()}>
-                Try again
-              </Button>
+            <div className="py-8 text-center text-sm text-destructive">{regionalText("Search history could not be loaded.")}<Button variant="link" className="ml-1 h-auto p-0" onClick={() => historyQuery.refetch()}>{regionalText("Try again")}</Button>
             </div>
           )}
           {historyQuery.data && historyQuery.data.length === 0 && (
             <EmptyState
               size="inline"
               icon={Search}
-              title="No searches yet"
-              description="Searches that add leads to this list will appear here."
+              title={regionalText("No searches yet")}
+              description={regionalText("Searches that add leads to this list will appear here.")}
             />
           )}
           {historyQuery.data?.map((entry) => (
@@ -561,7 +549,7 @@ function SearchHistorySheet({
                   {formatParams(entry.parameters)}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {entry.resultCount} result{entry.resultCount !== 1 ? "s" : ""}
+                  {entry.resultCount}{" "}{regionalText("result")}{entry.resultCount !== 1 ? "s" : ""}
                 </p>
                 {entry.status === "COMPLETED" && (
                   <div className="mt-2 flex gap-2">
@@ -571,18 +559,14 @@ function SearchHistorySheet({
                       disabled={busyId === entry.id}
                       onClick={() => rerun(entry)}
                     >
-                      {busyId === entry.id ? <Loader2 className="size-3.5 animate-spin" /> : <RotateCcw className="size-3.5" />}
-                      Run again
-                    </Button>
+                      {busyId === entry.id ? <Loader2 className="size-3.5 animate-spin" /> : <RotateCcw className="size-3.5" />}{regionalText("Run again")}</Button>
                     <Button
                       size="sm"
                       variant="ghost"
                       disabled={busyId === entry.id}
                       onClick={() => schedule(entry)}
                     >
-                      <CalendarClock className="size-3.5" />
-                      Weekly
-                    </Button>
+                      <CalendarClock className="size-3.5" />{regionalText("Weekly")}</Button>
                   </div>
                 )}
               </div>

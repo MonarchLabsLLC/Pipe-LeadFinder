@@ -1,5 +1,6 @@
 "use client"
 
+import { useSectionMessages } from "./feature-copy"
 import { createContext, useContext, useEffect } from "react"
 import { usePathname } from "next/navigation"
 import { accountToAppLocale, isMarketingLocale, translate, type AppLocale } from "./message"
@@ -23,4 +24,9 @@ export function useShellCopy() {
   const locale = useContext(LocaleContext)
   const messages = shellMessages[locale]
   return <T,>(text: T) => typeof text === "string" ? translate(messages, text) : text
+}
+
+export function useFeatureCopy(section: string) {
+  const locale = useContext(LocaleContext)
+  return useSectionMessages(locale, section)
 }

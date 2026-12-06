@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { Check } from "lucide-react"
 import type { SearchType } from "@/generated/prisma/enums"
 import { cn } from "@/lib/utils"
@@ -27,10 +28,11 @@ interface SearchTypePickerProps {
  * comes back, an example to try and the live price. One column on phones.
  */
 export function SearchTypePicker({ selectedType, onSelect, onExample }: SearchTypePickerProps) {
+  const regionalText = useFeatureCopy("search");
   const { pricingMap } = usePipeLeadsPricing()
 
   return (
-    <div role="list" aria-label="Search types" className="grid gap-2">
+    <div role="list" aria-label={regionalText("Search types")} className="grid gap-2">
       {SEARCH_GUIDE.map((entry) => (
         <SearchTypeRow
           key={entry.type}
@@ -63,6 +65,7 @@ function SearchTypeRow({
   onSelect: (type: SearchType) => void
   onExample: (type: SearchType, example: SearchExample) => void
 }) {
+  const regionalText = useFeatureCopy("search");
   const Icon = entry.icon
 
   return (
@@ -97,14 +100,14 @@ function SearchTypeRow({
           </span>
           <span className="block text-sm font-semibold">{entry.headline}</span>
           <span className="mt-0.5 block text-xs text-muted-foreground">
-            <span className="sr-only">Best for: </span>
+            <span className="sr-only">{regionalText("Best for:")}{" "}</span>
             {entry.bestFor}
           </span>
         </span>
       </button>
 
       <dl className="min-w-0 pl-12 text-xs lg:pl-0">
-        <dt className="text-muted-foreground">You get</dt>
+        <dt className="text-muted-foreground">{regionalText("You get")}</dt>
         <dd className="font-medium text-foreground">{entry.youGet}</dd>
       </dl>
 
@@ -115,17 +118,15 @@ function SearchTypeRow({
             type="button"
             onClick={() => onExample(entry.type, example)}
             className="rounded-lg border border-dashed border-primary/40 bg-primary/5 px-2.5 py-0.5 text-left text-xs leading-snug text-primary transition-colors hover:border-primary hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            Try “{example.label}”
+          >{regionalText("Try “")}{example.label}”
           </button>
         ))}
       </div>
 
       <p className="pl-12 text-xs text-muted-foreground tabular-nums lg:pl-0 lg:text-right">
-        <span className="font-medium text-foreground">{formatDisplayCredits(creditsPerResult)} credits</span>{" "}
-        per {entry.creditUnit}
+        <span className="font-medium text-foreground">{formatDisplayCredits(creditsPerResult)}{" "}{regionalText("credits")}</span>{" "}{regionalText("per")}{" "}{entry.creditUnit}
         <span className="lg:hidden"> · </span>
-        <span className="lg:block lg:text-[0.7rem]">charged only for results</span>
+        <span className="lg:block lg:text-[0.7rem]">{regionalText("charged only for results")}</span>
       </p>
     </div>
   )

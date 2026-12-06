@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState, useCallback, useEffect, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -103,6 +104,7 @@ const ACTION_CONFIG: {
 ]
 
 export function LeadAIActions({ leadId }: LeadAIActionsProps) {
+  const regionalText = useFeatureCopy("leads");
   const [sheetOpen, setSheetOpen] = useState(false)
   const [activeAction, setActiveAction] = useState<AiActionType | null>(null)
   const [customPrompt, setCustomPrompt] = useState("")
@@ -195,7 +197,7 @@ export function LeadAIActions({ leadId }: LeadAIActionsProps) {
             ref={menuTriggerRef}
             variant="outline"
             size="xs"
-            aria-label="AI actions for this lead"
+            aria-label={regionalText("AI actions for this lead")}
             onClick={(e) => e.stopPropagation()}
           >
             <Sparkles className="size-3" aria-hidden />
@@ -204,9 +206,7 @@ export function LeadAIActions({ leadId }: LeadAIActionsProps) {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-64">
-          <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
-            AI for this lead
-          </DropdownMenuLabel>
+          <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">{regionalText("AI for this lead")}</DropdownMenuLabel>
           {ACTION_CONFIG.map((action, index) => {
             const Icon = action.icon
             // Custom and Library ask for a prompt first: set them apart.
@@ -257,7 +257,7 @@ export function LeadAIActions({ leadId }: LeadAIActionsProps) {
             {activeAction === "CUSTOM" && (
               <div className="space-y-2">
                 <Textarea
-                  placeholder="Enter your custom prompt... (e.g., 'Write a follow-up email mentioning their recent product launch')"
+                  placeholder={regionalText("Enter your custom prompt... (e.g., 'Write a follow-up email mentioning their recent product launch')")}
                   value={customPrompt}
                   onChange={(e) => setCustomPrompt(e.target.value)}
                   rows={3}
@@ -271,14 +271,10 @@ export function LeadAIActions({ leadId }: LeadAIActionsProps) {
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className="size-4 animate-spin" />
-                      Generating...
-                    </>
+                      <Loader2 className="size-4 animate-spin" />{regionalText("Generating...")}</>
                   ) : (
                     <>
-                      <Sparkles className="size-4" />
-                      Generate
-                    </>
+                      <Sparkles className="size-4" />{regionalText("Generate")}</>
                   )}
                 </Button>
               </div>
@@ -312,24 +308,18 @@ export function LeadAIActions({ leadId }: LeadAIActionsProps) {
                     >
                       {isLoading ? (
                         <>
-                          <Loader2 className="size-4 animate-spin" />
-                          Generating...
-                        </>
+                          <Loader2 className="size-4 animate-spin" />{regionalText("Generating...")}</>
                       ) : (
                         <>
-                          <Sparkles className="size-4" />
-                          Generate from Template
-                        </>
+                          <Sparkles className="size-4" />{regionalText("Generate from Template")}</>
                       )}
                     </Button>
                   </>
                 ) : (
                   <div className="text-center py-8 text-muted-foreground">
                     <BookOpen className="size-8 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">No saved templates yet.</p>
-                    <p className="text-xs mt-1">
-                      Create prompt templates in the AI Assistant settings page.
-                    </p>
+                    <p className="text-sm">{regionalText("No saved templates yet.")}</p>
+                    <p className="text-xs mt-1">{regionalText("Create prompt templates in the AI Assistant settings page.")}</p>
                   </div>
                 )}
               </div>
@@ -350,7 +340,7 @@ export function LeadAIActions({ leadId }: LeadAIActionsProps) {
                   {isLoading && !result && (
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <Loader2 className="size-4 animate-spin" />
-                      <span className="text-sm">Generating response...</span>
+                      <span className="text-sm">{regionalText("Generating response...")}</span>
                     </div>
                   )}
                   {result && (
@@ -374,14 +364,10 @@ export function LeadAIActions({ leadId }: LeadAIActionsProps) {
                     >
                       {copied ? (
                         <>
-                          <Check className="size-3.5" />
-                          Copied
-                        </>
+                          <Check className="size-3.5" />{regionalText("Copied")}</>
                       ) : (
                         <>
-                          <Copy className="size-3.5" />
-                          Copy to Clipboard
-                        </>
+                          <Copy className="size-3.5" />{regionalText("Copy to Clipboard")}</>
                       )}
                     </Button>
                   </div>

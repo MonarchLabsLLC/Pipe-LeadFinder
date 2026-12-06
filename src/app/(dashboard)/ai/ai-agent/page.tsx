@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { useAgents, useCreateAgent, useUpdateAgent, useDeleteAgent } from "@/hooks/useAgents"
@@ -76,6 +77,7 @@ function parseConfigCounts(config: Record<string, unknown> | null) {
 }
 
 export default function AiAgentPage() {
+  const regionalText = useFeatureCopy("ai");
   const router = useRouter()
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL")
 
@@ -124,7 +126,7 @@ export default function AiAgentPage() {
   }
 
   const handleDelete = (id: string) => {
-    if (window.confirm("Are you sure you want to delete this agent?")) {
+    if (window.confirm(regionalText("Are you sure you want to delete this agent?"))) {
       deleteAgent.mutate(id, {
         onError: (err) => appToast.error("agentDelete", err),
       })
@@ -134,15 +136,15 @@ export default function AiAgentPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="AI Agent"
-        description="Automated prospecting pipelines that run search, enrichment, and actions."
+        title={regionalText("AI Agent")}
+        description={regionalText("Automated prospecting pipelines that run search, enrichment, and actions.")}
         actions={
           <>
             <Select
               value={statusFilter}
               onValueChange={(val) => setStatusFilter(val as StatusFilter)}
             >
-              <SelectTrigger className="w-40" aria-label="Filter by status">
+              <SelectTrigger className="w-40" aria-label={regionalText("Filter by status")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -154,9 +156,7 @@ export default function AiAgentPage() {
               </SelectContent>
             </Select>
             <Button onClick={() => setCreateOpen(true)}>
-              <Plus className="mr-2 h-4 w-4" aria-hidden />
-              New AI Agent
-            </Button>
+              <Plus className="mr-2 h-4 w-4" aria-hidden />{regionalText("New AI Agent")}</Button>
           </>
         }
       />
@@ -168,7 +168,7 @@ export default function AiAgentPage() {
           onRetry={() => refetch()}
         />
       ) : isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading agents">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label={regionalText("Loading agents")}>
           {Array.from({ length: 6 }).map((_, i) => (
             <ListCardSkeleton key={i} />
           ))}
@@ -176,8 +176,8 @@ export default function AiAgentPage() {
       ) : filteredAgents.length === 0 ? (
         <EmptyState
           icon={Bot}
-          title="No AI Agents yet"
-          description="Create an AI Agent to automate your prospecting pipelines with search, enrichment, and outreach actions."
+          title={regionalText("No AI Agents yet")}
+          description={regionalText("Create an AI Agent to automate your prospecting pipelines with search, enrichment, and outreach actions.")}
           action={{
             label: "Create your first agent",
             onClick: () => setCreateOpen(true),
@@ -214,14 +214,14 @@ export default function AiAgentPage() {
                       </Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {counts.actions} action{counts.actions !== 1 ? "s" : ""} · {counts.connections} connection{counts.connections !== 1 ? "s" : ""} · {counts.leads} lead{counts.leads !== 1 ? "s" : ""}
+                      {counts.actions}{" "}{regionalText("action")}{counts.actions !== 1 ? "s" : ""} · {counts.connections}{" "}{regionalText("connection")}{counts.connections !== 1 ? "s" : ""} · {counts.leads}{" "}{regionalText("lead")}{counts.leads !== 1 ? "s" : ""}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-3 border-t px-4 py-3">
                   <p className="min-w-0 truncate text-xs text-muted-foreground">
-                    <span className="capitalize">{counts.schedule}</span> schedule · Created{" "}
+                    <span className="capitalize">{counts.schedule}</span>{" "}{regionalText("schedule · Created")}{" "}
                     {new Date(agent.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                   </p>
                   <div className="flex shrink-0 items-center gap-1">
@@ -233,7 +233,7 @@ export default function AiAgentPage() {
                         e.stopPropagation()
                         handleToggleStatus(agent.id, agent.status)
                       }}
-                      title={agent.status === "ACTIVE" ? "Pause" : "Activate"}
+                      title={agent.status === "ACTIVE" ? regionalText("Pause") : regionalText("Activate")}
                       aria-label={agent.status === "ACTIVE" ? `Pause ${agent.name}` : `Activate ${agent.name}`}
                     >
                       {agent.status === "ACTIVE" ? (
@@ -250,7 +250,7 @@ export default function AiAgentPage() {
                         e.stopPropagation()
                         handleDelete(agent.id)
                       }}
-                      title="Delete"
+                      title={regionalText("Delete")}
                       aria-label={`Delete ${agent.name}`}
                     >
                       <Trash2 className="h-4 w-4" aria-hidden />
@@ -267,24 +267,24 @@ export default function AiAgentPage() {
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>New AI Agent</DialogTitle>
+            <DialogTitle>{regionalText("New AI Agent")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label htmlFor="agent-name">Name</Label>
+              <Label htmlFor="agent-name">{regionalText("Name")}</Label>
               <Input
                 id="agent-name"
-                placeholder="My Prospecting Agent"
+                placeholder={regionalText("My Prospecting Agent")}
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleCreate()}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="agent-description">Description (optional)</Label>
+              <Label htmlFor="agent-description">{regionalText("Description (optional)")}</Label>
               <Textarea
                 id="agent-description"
-                placeholder="Describe what this agent does..."
+                placeholder={regionalText("Describe what this agent does...")}
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
                 rows={3}
@@ -296,20 +296,16 @@ export default function AiAgentPage() {
                 checked={newAutoSave}
                 onCheckedChange={(checked) => setNewAutoSave(checked === true)}
               />
-              <Label htmlFor="agent-autosave" className="cursor-pointer font-normal">
-                Auto-save changes
-              </Label>
+              <Label htmlFor="agent-autosave" className="cursor-pointer font-normal">{regionalText("Auto-save changes")}</Label>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}>{regionalText("Cancel")}</Button>
             <Button
               onClick={handleCreate}
               disabled={!newName.trim() || createAgent.isPending}
             >
-              {createAgent.isPending ? "Creating..." : "Save"}
+              {createAgent.isPending ? regionalText("Creating...") : regionalText("Save")}
             </Button>
           </DialogFooter>
         </DialogContent>

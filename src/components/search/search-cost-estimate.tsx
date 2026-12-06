@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { Coins, TriangleAlert } from "lucide-react"
 import type { SearchType } from "@/generated/prisma/enums"
 import { useCredits } from "@/contexts/credits-context"
@@ -25,6 +26,7 @@ export function SearchCostEstimate({
   searchType: SearchType
   resultsLimit: unknown
 }) {
+  const regionalText = useFeatureCopy("search");
   const guide = SEARCH_GUIDE_BY_TYPE[searchType]
   const { pricingMap } = usePipeLeadsPricing()
   const { balance, purchaseUrl } = useCredits()
@@ -35,12 +37,10 @@ export function SearchCostEstimate({
     <div className="mt-3 space-y-2" aria-live="polite">
       <p className="flex items-start gap-2 text-xs text-muted-foreground sm:justify-end sm:text-right">
         <Coins className="mt-px size-3.5 shrink-0" aria-hidden />
-        <span>
-          Up to{" "}
+        <span>{regionalText("Up to")}{" "}
           <span className="font-medium text-foreground tabular-nums">
-            {estimate.maxResults} results × {formatDisplayCredits(estimate.creditsPerResult)} credits ={" "}
-            {formatDisplayCredits(estimate.maxCredits)} credits
-          </span>
+            {estimate.maxResults}{" "}{regionalText("results ×")}{" "}{formatDisplayCredits(estimate.creditsPerResult)}{" "}{regionalText("credits =")}{" "}
+            {formatDisplayCredits(estimate.maxCredits)}{" "}{regionalText("credits")}</span>
           . You&apos;re only charged for results we find.
           {guide.costNote ? ` ${guide.costNote}` : null}
         </span>
@@ -48,17 +48,13 @@ export function SearchCostEstimate({
       {estimate.exceedsBalance && balance ? (
         <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-foreground">
           <TriangleAlert className="mt-px size-3.5 shrink-0 text-warning" aria-hidden />
-          <p>
-            You have {formatDisplayCredits(balance.availableCredits)} credits. If this search
-            finds every result it will cost more than that.{" "}
+          <p>{regionalText("You have")}{" "}{formatDisplayCredits(balance.availableCredits)}{" "}{regionalText("credits. If this search finds every result it will cost more than that.")}{" "}
             <a
               href={purchaseUrl}
               target="_blank"
               rel="noreferrer"
               className="font-medium text-primary underline-offset-2 hover:underline"
-            >
-              Add credits in your Credit Wallet
-            </a>
+            >{regionalText("Add credits in your Credit Wallet")}</a>
           </p>
         </div>
       ) : null}

@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useEffect, useState } from "react"
 import { History, MessageSquare, Plus, Settings2, X } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -49,6 +50,7 @@ export function AgentButton({ className }: { className?: string }) {
  * on phones it is full-screen.
  */
 export function AgentDock({ access }: { access: AgentAccess }) {
+  const regionalText = useFeatureCopy("focused-agent");
   const [open, setOpen] = useState(false)
   const [resourceIds, setResourceIds] = useState<string[]>([])
   const [leadIds, setLeadIds] = useState<string[]>([])
@@ -98,12 +100,10 @@ export function AgentDock({ access }: { access: AgentAccess }) {
         aria-controls="lead-finder-agent-dock"
         onClick={() => setOpen((v) => !v)}
       >
-        <MessageSquare className="hidden size-4 sm:block" />
-        Agent
-      </Button>
+        <MessageSquare className="hidden size-4 sm:block" />{regionalText("Agent")}</Button>
       <aside
         id="lead-finder-agent-dock"
-        aria-label="Lead Finder agent"
+        aria-label={regionalText("Lead Finder agent")}
         aria-hidden={!open}
         inert={!open}
         data-state={open ? "open" : "closed"}
@@ -116,18 +116,18 @@ export function AgentDock({ access }: { access: AgentAccess }) {
           <AgentAvatar />
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-sm font-semibold">
-              {agent.state?.thread?.title ?? "Lead Finder agent"}
+              {agent.state?.thread?.title ?? regionalText("Lead Finder agent")}
             </h2>
-            <p className="truncate text-xs text-muted-foreground">Pro Max · AI uses Scale Credits</p>
+            <p className="truncate text-xs text-muted-foreground">{regionalText("Pro Max · AI uses Scale Credits")}</p>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Conversation history">
+              <Button variant="ghost" size="icon" aria-label={regionalText("Conversation history")}>
                 <History className="size-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-72">
-              <DropdownMenuLabel>Recent conversations</DropdownMenuLabel>
+              <DropdownMenuLabel>{regionalText("Recent conversations")}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               {(agent.state?.threads ?? []).slice(0, 12).map((t) => (
                 <DropdownMenuItem key={t.id} onSelect={() => agent.selectThread(t.id)}>
@@ -135,14 +135,14 @@ export function AgentDock({ access }: { access: AgentAccess }) {
                 </DropdownMenuItem>
               ))}
               {!agent.state?.threads.length ? (
-                <p className="px-2 py-1.5 text-sm text-muted-foreground">No conversations yet.</p>
+                <p className="px-2 py-1.5 text-sm text-muted-foreground">{regionalText("No conversations yet.")}</p>
               ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="ghost" size="icon" aria-label="New conversation" onClick={agent.newConversation}>
+          <Button variant="ghost" size="icon" aria-label={regionalText("New conversation")} onClick={agent.newConversation}>
             <Plus className="size-4" />
           </Button>
-          <Button variant="ghost" size="icon" aria-label="Close agent" onClick={() => setOpen(false)}>
+          <Button variant="ghost" size="icon" aria-label={regionalText("Close agent")} onClick={() => setOpen(false)}>
             <X className="size-4" />
           </Button>
         </header>
@@ -161,8 +161,7 @@ export function AgentDock({ access }: { access: AgentAccess }) {
             {otherPending.length ? (
               <details className="shrink-0 border-b px-4 py-2">
                 <summary className={disclosureSummaryClass}>
-                  {otherPending.length} other approval{otherPending.length === 1 ? "" : "s"} waiting
-                </summary>
+                  {otherPending.length}{" "}{regionalText("other approval")}{otherPending.length === 1 ? "" : "s"}{" "}{regionalText("waiting")}</summary>
                 <div className="mt-2 max-h-80 space-y-3 overflow-y-auto pb-2">
                   {otherPending.map((p) => (
                     <ProposalCard
@@ -181,11 +180,7 @@ export function AgentDock({ access }: { access: AgentAccess }) {
                 agent={agent}
                 variant="dock"
                 emptyHint={
-                  <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">
-                    Tell me who you want to reach, like “dentists in Tampa with emails”. I&apos;ll ask what&apos;s
-                    missing and show the search and its cost before anything runs. Pick a saved list under
-                    Context to enrich, label, score or send its leads.
-                  </div>
+                  <div className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{regionalText("Tell me who you want to reach, like “dentists in Tampa with emails”. I'll ask what's missing and show the search and its cost before anything runs. Pick a saved list under Context to enrich, label, score or send its leads.")}</div>
                 }
               />
             </div>
@@ -212,6 +207,7 @@ function ContextBar({
   onResources: (ids: string[]) => void
   onLeads: (ids: string[]) => void
 }) {
+  const regionalText = useFeatureCopy("focused-agent");
   const [query, setQuery] = useState("")
   const [resources, setResources] = useState<AgentResource[]>([])
   const [shared, setShared] = useState(false)
@@ -245,21 +241,19 @@ function ContextBar({
   return (
     <details className="shrink-0 border-b px-4 py-2">
       <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium marker:text-muted-foreground">
-        <Settings2 className="size-4 text-muted-foreground" aria-hidden />
-        Context
-        {resourceIds.length ? (
+        <Settings2 className="size-4 text-muted-foreground" aria-hidden />{regionalText("Context")}{resourceIds.length ? (
           <Badge variant="secondary" className="max-w-[60%] truncate">
-            {selected?.name ?? "Selected list"}
+            {selected?.name ?? regionalText("Selected list")}
             {leadIds.length ? ` · ${leadIds.length} leads` : ""}
           </Badge>
         ) : (
-          <span className="text-xs font-normal text-muted-foreground">All my lists</span>
+          <span className="text-xs font-normal text-muted-foreground">{regionalText("All my lists")}</span>
         )}
       </summary>
       <div className="mt-2 max-h-[45vh] space-y-3 overflow-y-auto pb-2">
         <Input
-          aria-label="Find a list"
-          placeholder="Find a list…"
+          aria-label={regionalText("Find a list")}
+          placeholder={regionalText("Find a list…")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -283,7 +277,7 @@ function ContextBar({
               </span>
             </label>
           ))}
-          {!resources.length ? <p className="py-2 text-sm text-muted-foreground">No lists found.</p> : null}
+          {!resources.length ? <p className="py-2 text-sm text-muted-foreground">{regionalText("No lists found.")}</p> : null}
         </div>
         {resourceIds[0] ? (
           <LeadSelector key={resourceIds[0]} listId={resourceIds[0]} selected={leadIds} onChange={onLeads} />
@@ -292,30 +286,21 @@ function ContextBar({
           <CrmHandoff key={`handoff:${resourceIds[0]}`} listId={resourceIds[0]} leadIds={leadIds} />
         ) : null}
         <details className="text-xs">
-          <summary className="cursor-pointer font-medium text-foreground marker:text-muted-foreground">
-            Connect to Superpowers
-          </summary>
-          <p className="mt-2 text-muted-foreground">
-            Use the private ScalePlus ProMax Superpowers plugin in Codex or Claude with the existing
-            ClickCampaigns OAuth connection. External conversations stay in that app.
-          </p>
+          <summary className="cursor-pointer font-medium text-foreground marker:text-muted-foreground">{regionalText("Connect to Superpowers")}</summary>
+          <p className="mt-2 text-muted-foreground">{regionalText("Use the private ScalePlus ProMax Superpowers plugin in Codex or Claude with the existing ClickCampaigns OAuth connection. External conversations stay in that app.")}</p>
           <a
             className="mt-2 inline-block font-medium text-primary underline-offset-4 hover:underline"
             href="https://clickcampaigns.ai/god-mode-guide"
             target="_blank"
             rel="noopener noreferrer"
-          >
-            Open installation and connection guide
-          </a>
+          >{regionalText("Open installation and connection guide")}</a>
           <label className="mt-2 flex min-h-10 cursor-pointer items-center gap-2 text-muted-foreground">
             <input
               type="checkbox"
               className={nativeCheckboxClass}
               checked={shared}
               onChange={(e) => setShared(e.target.checked)}
-            />
-            Share this selection with Superpowers while this panel is open
-          </label>
+            />{regionalText("Share this selection with Superpowers while this panel is open")}</label>
         </details>
       </div>
     </details>

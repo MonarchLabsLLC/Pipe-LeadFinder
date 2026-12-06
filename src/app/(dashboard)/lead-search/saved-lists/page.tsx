@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState, useMemo } from "react"
 import { SearchType } from "@/generated/prisma/enums"
 import { useLists, useCreateList, useUpdateList, useDeleteList } from "@/hooks/useLists"
@@ -39,6 +40,7 @@ const searchTypeOptions: { value: SearchType; label: string }[] = [
 ]
 
 export default function SavedListsPage() {
+  const regionalText = useFeatureCopy("lead-search");
   const [activeFilter, setActiveFilter] = useState<FilterValue>("ALL")
   const [statusFilter, setStatusFilter] = useState<"ACTIVE" | "ARCHIVED">("ACTIVE")
   const [searchQuery, setSearchQuery] = useState("")
@@ -131,7 +133,7 @@ export default function SavedListsPage() {
   }
 
   const handleDelete = (id: string) => {
-    if (window.confirm("Are you sure you want to delete this list?")) {
+    if (window.confirm(regionalText("Are you sure you want to delete this list?"))) {
       deleteList.mutate(id, {
         onError: (err) => appToast.error("listDelete", err),
       })
@@ -158,13 +160,11 @@ export default function SavedListsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Saved lists"
-        description="Every search saves its leads to a list you can enrich, score and send on."
+        title={regionalText("Saved lists")}
+        description={regionalText("Every search saves its leads to a list you can enrich, score and send on.")}
         actions={
           <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="mr-2 size-4" aria-hidden />
-            Create New
-          </Button>
+            <Plus className="mr-2 size-4" aria-hidden />{regionalText("Create New")}</Button>
         }
       />
 
@@ -172,9 +172,7 @@ export default function SavedListsPage() {
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div className="relative min-w-0 flex-1 sm:max-w-72">
-            <label htmlFor="saved-lists-search" className="sr-only">
-              Search lists
-            </label>
+            <label htmlFor="saved-lists-search" className="sr-only">{regionalText("Search lists")}</label>
             <Search
               className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden
@@ -182,7 +180,7 @@ export default function SavedListsPage() {
             <Input
               id="saved-lists-search"
               type="search"
-              placeholder="Search lists..."
+              placeholder={regionalText("Search lists...")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-8"
@@ -191,7 +189,7 @@ export default function SavedListsPage() {
 
           <div
             role="group"
-            aria-label="Show lists"
+            aria-label={regionalText("Show lists")}
             className="inline-flex h-9 shrink-0 items-center rounded-lg bg-muted p-[3px]"
           >
             <button
@@ -199,28 +197,24 @@ export default function SavedListsPage() {
               aria-pressed={statusFilter === "ACTIVE"}
               onClick={() => setStatusFilter("ACTIVE")}
               className={segment(statusFilter === "ACTIVE")}
-            >
-              Active
-            </button>
+            >{regionalText("Active")}</button>
             <button
               type="button"
               aria-pressed={statusFilter === "ARCHIVED"}
               onClick={() => setStatusFilter("ARCHIVED")}
               className={segment(statusFilter === "ARCHIVED")}
-            >
-              Archived
-            </button>
+            >{regionalText("Archived")}</button>
           </div>
 
           <div
             role="group"
-            aria-label="Layout"
+            aria-label={regionalText("Layout")}
             className="ml-auto inline-flex h-9 shrink-0 items-center rounded-lg bg-muted p-[3px]"
           >
             <button
               type="button"
               aria-pressed={viewMode === "grid"}
-              aria-label="Grid view"
+              aria-label={regionalText("Grid view")}
               onClick={() => setViewMode("grid")}
               className={cn(segment(viewMode === "grid"), "flex w-8 items-center justify-center px-0")}
             >
@@ -229,7 +223,7 @@ export default function SavedListsPage() {
             <button
               type="button"
               aria-pressed={viewMode === "list"}
-              aria-label="List view"
+              aria-label={regionalText("List view")}
               onClick={() => setViewMode("list")}
               className={cn(segment(viewMode === "list"), "flex w-8 items-center justify-center px-0")}
             >
@@ -248,7 +242,7 @@ export default function SavedListsPage() {
       {/* List grid / list */}
       {isError ? (
         <ErrorState
-          title="We could not load your saved lists"
+          title={regionalText("We could not load your saved lists")}
           message="Check your connection and try again."
           onRetry={() => refetch()}
         />
@@ -262,8 +256,8 @@ export default function SavedListsPage() {
         allLists.length === 0 ? (
           <EmptyState
             icon={Bookmark}
-            title="No saved lists yet"
-            description="Run your first search to create a list of leads you can organize, enrich, and export."
+            title={regionalText("No saved lists yet")}
+            description={regionalText("Run your first search to create a list of leads you can organize, enrich, and export.")}
             action={{
               label: "Run your first search",
               onClick: () => {
@@ -274,8 +268,8 @@ export default function SavedListsPage() {
         ) : (
           <EmptyState
             icon={SearchX}
-            title="No lists match that search"
-            description="Try a shorter search or another type, or clear the filters to see every list."
+            title={regionalText("No lists match that search")}
+            description={regionalText("Try a shorter search or another type, or clear the filters to see every list.")}
           />
         )
       ) : (
@@ -308,21 +302,21 @@ export default function SavedListsPage() {
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create New List</DialogTitle>
+            <DialogTitle>{regionalText("Create New List")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label htmlFor="list-name">Name</Label>
+              <Label htmlFor="list-name">{regionalText("Name")}</Label>
               <Input
                 id="list-name"
-                placeholder="My Lead List"
+                placeholder={regionalText("My Lead List")}
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleCreate()}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="list-type">Type</Label>
+              <Label htmlFor="list-type">{regionalText("Type")}</Label>
               <Select
                 value={newType}
                 onValueChange={(val) => setNewType(val as SearchType)}
@@ -341,14 +335,12 @@ export default function SavedListsPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateOpen(false)}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}>{regionalText("Cancel")}</Button>
             <Button
               onClick={handleCreate}
               disabled={!newName.trim() || createList.isPending}
             >
-              {createList.isPending ? "Creating..." : "Create"}
+              {createList.isPending ? regionalText("Creating...") : regionalText("Create")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -358,10 +350,10 @@ export default function SavedListsPage() {
       <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Rename List</DialogTitle>
+            <DialogTitle>{regionalText("Rename List")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-2 py-2">
-            <Label htmlFor="rename-input">Name</Label>
+            <Label htmlFor="rename-input">{regionalText("Name")}</Label>
             <Input
               id="rename-input"
               value={renameName}
@@ -370,14 +362,12 @@ export default function SavedListsPage() {
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRenameOpen(false)}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setRenameOpen(false)}>{regionalText("Cancel")}</Button>
             <Button
               onClick={handleRename}
               disabled={!renameName.trim() || updateList.isPending}
             >
-              {updateList.isPending ? "Saving..." : "Save"}
+              {updateList.isPending ? regionalText("Saving...") : regionalText("Save")}
             </Button>
           </DialogFooter>
         </DialogContent>

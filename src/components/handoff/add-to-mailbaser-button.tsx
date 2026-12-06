@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Loader2, MailPlus } from "lucide-react"
@@ -73,6 +74,7 @@ export function AddToMailBaserButton({
   size?: "xs" | "sm"
   onSent?: () => void
 }) {
+  const regionalText = useFeatureCopy("handoff");
   const userId = useHandoffUserId()
   const key = prefsKey("mailbaser", userId)
   const [open, setOpen] = useState(false)
@@ -137,7 +139,7 @@ export function AddToMailBaserButton({
   const count = leadIds.length
   return (
     <HandoffSplitButton
-      label="MailBaser"
+      label={regionalText("MailBaser")}
       icon={<MailPlus />}
       title={`Add ${count === 1 ? "this lead" : `${count} leads`} to MailBaser`}
       size={size}
@@ -151,31 +153,27 @@ export function AddToMailBaserButton({
         description={
           options.data?.workspaceName
             ? `Leads with an email address become contacts in ${options.data.workspaceName}.`
-            : "Leads with an email address become contacts in MailBaser."
+            : regionalText("Leads with an email address become contacts in MailBaser.")
         }
         footer={
           <>
-            <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>{regionalText("Cancel")}</Button>
             <Button
               type="button"
               size="sm"
               onClick={sendWithDraft}
               disabled={count === 0 || options.isLoading || options.isError}
-            >
-              Add {count === 1 ? "lead" : `${count} leads`}
+            >{regionalText("Add")}{" "}{count === 1 ? regionalText("lead") : `${count} leads`}
             </Button>
           </>
         }
       >
         {options.isLoading ? (
           <p className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Loader2 className="size-3 animate-spin" /> Loading lists and tags...
-          </p>
+            <Loader2 className="size-3 animate-spin" />{" "}{regionalText("Loading lists and tags...")}</p>
         ) : options.isError ? (
           <p className="text-xs text-destructive">
-            {options.error instanceof Error ? options.error.message : "Lists and tags could not be loaded."}
+            {options.error instanceof Error ? options.error.message : regionalText("Lists and tags could not be loaded.")}
           </p>
         ) : (
           <>
@@ -193,9 +191,7 @@ export function AddToMailBaserButton({
               selected={draft.tagIds}
               onChange={(tagIds) => setDraft((prev) => ({ ...prev, tagIds }))}
             />
-            <p className="text-xs text-muted-foreground">
-              Added as prospects, not subscribers. Your choice is remembered for next time.
-            </p>
+            <p className="text-xs text-muted-foreground">{regionalText("Added as prospects, not subscribers. Your choice is remembered for next time.")}</p>
           </>
         )}
       </HandoffPanel>

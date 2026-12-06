@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import type { ComponentType, ReactNode } from "react"
 import {
   Building2,
@@ -66,6 +67,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function LeadDetailSheet({ lead, name, location, phone, open, onOpenChange }: LeadDetailSheetProps) {
+  const regionalText = useFeatureCopy("leads");
   const links = leadProfileLinks(lead)
   const platform = platformLabel(lead.platform)
   const followers = formatFollowerCount(lead.followerCount)
@@ -86,7 +88,7 @@ export function LeadDetailSheet({ lead, name, location, phone, open, onOpenChang
               {subtitle ? (
                 <SheetDescription className="line-clamp-2">{subtitle}</SheetDescription>
               ) : (
-                <SheetDescription className="sr-only">Lead details</SheetDescription>
+                <SheetDescription className="sr-only">{regionalText("Lead details")}</SheetDescription>
               )}
             </div>
           </div>
@@ -98,8 +100,7 @@ export function LeadDetailSheet({ lead, name, location, phone, open, onOpenChang
               {platform && <Badge variant="secondary">{platform}{handle ? ` · ${handle}` : ""}</Badge>}
               {followers && (
                 <Badge variant="outline" className="gap-1">
-                  <Users className="size-3" /> {followers} followers
-                </Badge>
+                  <Users className="size-3" /> {followers}{" "}{regionalText("followers")}</Badge>
               )}
               {lead.engagementRate != null && (
                 <Badge variant="outline" className="gap-1">
@@ -115,14 +116,14 @@ export function LeadDetailSheet({ lead, name, location, phone, open, onOpenChang
           )}
 
           {lead.bio && (
-            <Section title="Bio">
+            <Section title={regionalText("Bio")}>
               <p className="text-sm whitespace-pre-line text-foreground">{lead.bio}</p>
             </Section>
           )}
 
-          <Section title="Profiles">
+          <Section title={regionalText("Profiles")}>
             {links.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No public profile links were found for this lead.</p>
+              <p className="text-sm text-muted-foreground">{regionalText("No public profile links were found for this lead.")}</p>
             ) : (
               <div className="flex flex-col gap-1.5">
                 {links.map((link) => {
@@ -146,7 +147,7 @@ export function LeadDetailSheet({ lead, name, location, phone, open, onOpenChang
             )}
           </Section>
 
-          <Section title="Contact">
+          <Section title={regionalText("Contact")}>
             <div className="space-y-1.5 text-sm">
               <p className="flex items-center gap-2">
                 <Mail className="size-4 shrink-0 text-muted-foreground" />
@@ -154,19 +155,19 @@ export function LeadDetailSheet({ lead, name, location, phone, open, onOpenChang
                   <a href={`mailto:${lead.email}`} className="truncate hover:underline">{lead.email}</a>
                 ) : (
                   <span className="text-muted-foreground">
-                    {lead.emailStatus === "UNKNOWN" ? "No email looked up yet" : "No email found"}
+                    {lead.emailStatus === "UNKNOWN" ? regionalText("No email looked up yet") : regionalText("No email found")}
                   </span>
                 )}
               </p>
               <p className="flex items-center gap-2">
                 <Phone className="size-4 shrink-0 text-muted-foreground" />
-                {phone ? <span>{phone}</span> : <span className="text-muted-foreground">No phone saved</span>}
+                {phone ? <span>{phone}</span> : <span className="text-muted-foreground">{regionalText("No phone saved")}</span>}
               </p>
             </div>
           </Section>
 
           {(lead.companyName || lead.companyIndustry || lead.companySize) && (
-            <Section title="Company">
+            <Section title={regionalText("Company")}>
               <div className="space-y-1 text-sm">
                 {lead.companyName && (
                   <p className="flex items-center gap-2">
@@ -185,11 +186,11 @@ export function LeadDetailSheet({ lead, name, location, phone, open, onOpenChang
             </Section>
           )}
 
-          <Section title="Custom labels">
+          <Section title={regionalText("Custom labels")}>
             <LeadLabelPicker entryId={lead.entryId} labels={lead.labels} removable />
           </Section>
 
-          <Section title="AI Assistant">
+          <Section title={regionalText("AI Assistant")}>
             <LeadAIActions leadId={lead.id} />
           </Section>
         </div>

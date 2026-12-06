@@ -2,6 +2,7 @@
 
 /* eslint-disable react/no-unescaped-entities */
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import Link from "next/link"
 import {
@@ -39,22 +40,23 @@ const QUICK_ANSWERS = [
 ]
 
 export default function SupportPage() {
+  const regionalText = useFeatureCopy("resources");
   const [opened, setOpened] = useState(false)
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <PageHeader
-        title="Support"
+        title={regionalText("Support")}
         description={
           opened
-            ? "Your support portal opened in a new tab. You can also use the resources below to find quick answers."
-            : "Get answers fast — our support team and knowledge base are ready for you."
+            ? regionalText("Your support portal opened in a new tab. You can also use the resources below to find quick answers.")
+            : regionalText("Get answers fast — our support team and knowledge base are ready for you.")
         }
         actions={
           <Button asChild>
             <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" onClick={() => setOpened(true)}>
               <MessageCircle aria-hidden="true" className="size-4" />
-              {opened ? "Open Support Again" : "Open Support Center"}
+              {opened ? regionalText("Open Support Again") : regionalText("Open Support Center")}
               <ExternalLink aria-hidden="true" className="size-3.5 opacity-70" />
             </a>
           </Button>
@@ -66,19 +68,14 @@ export default function SupportPage() {
           <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <BookOpen aria-hidden="true" className="size-5" />
           </div>
-          <h2 className="mb-1 font-semibold text-foreground">Knowledge Base</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Browse articles, how-to guides, and troubleshooting steps written for every feature in
-            PipeLeads.
-          </p>
+          <h2 className="mb-1 font-semibold text-foreground">{regionalText("Knowledge Base")}</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">{regionalText("Browse articles, how-to guides, and troubleshooting steps written for every feature in PipeLeads.")}</p>
           <a
             href={SUPPORT_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-          >
-            Browse articles
-            <ArrowRight aria-hidden="true" className="size-3.5" />
+          >{regionalText("Browse articles")}<ArrowRight aria-hidden="true" className="size-3.5" />
           </a>
         </div>
 
@@ -86,17 +83,12 @@ export default function SupportPage() {
           <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Sparkles aria-hidden="true" className="size-5" />
           </div>
-          <h2 className="mb-1 font-semibold text-foreground">In-App Tutorials</h2>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            Step-by-step walkthroughs for every search type, enrichment, AI actions, labels, and
-            exports — right inside the app.
-          </p>
+          <h2 className="mb-1 font-semibold text-foreground">{regionalText("In-App Tutorials")}</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">{regionalText("Step-by-step walkthroughs for every search type, enrichment, AI actions, labels, and exports — right inside the app.")}</p>
           <Link
             href="/resources/tutorials"
             className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-          >
-            Open tutorials
-            <ArrowRight aria-hidden="true" className="size-3.5" />
+          >{regionalText("Open tutorials")}<ArrowRight aria-hidden="true" className="size-3.5" />
           </Link>
         </div>
       </div>
@@ -104,10 +96,8 @@ export default function SupportPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Clock aria-hidden="true" className="size-4 text-muted-foreground" />
-            Common Questions — Quick Answers
-          </CardTitle>
-          <CardDescription>The questions our support team hears most.</CardDescription>
+            <Clock aria-hidden="true" className="size-4 text-muted-foreground" />{regionalText("Common Questions — Quick Answers")}</CardTitle>
+          <CardDescription>{regionalText("The questions our support team hears most.")}</CardDescription>
         </CardHeader>
         <CardContent>
           <ul className="divide-y">
@@ -124,8 +114,7 @@ export default function SupportPage() {
         </CardContent>
       </Card>
 
-      <p className="text-center text-sm text-muted-foreground">
-        Can't find what you need? Our team typically responds within a few hours at{" "}
+      <p className="text-center text-sm text-muted-foreground">{regionalText("Can't find what you need? Our team typically responds within a few hours at")}{" "}
         <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
           support.groovedigital.com
         </a>

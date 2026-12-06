@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import {
   usePrompts,
@@ -32,6 +33,7 @@ import {
 const VARIABLES = ["{name}", "{company}", "{title}", "{email}", "{location}"]
 
 export default function AiAssistantPage() {
+  const regionalText = useFeatureCopy("ai");
   const [newName, setNewName] = useState("")
   const [newPrompt, setNewPrompt] = useState("")
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -110,34 +112,32 @@ export default function AiAssistantPage() {
   return (
     <div className="flex w-full max-w-4xl flex-col gap-6">
       <PageHeader
-        title="AI Assistant"
-        description="Create reusable prompt templates for your AI Assistant. Use variables to personalize content dynamically for each lead."
+        title={regionalText("AI Assistant")}
+        description={regionalText("Create reusable prompt templates for your AI Assistant. Use variables to personalize content dynamically for each lead.")}
       />
 
       {/* Create Template Section */}
       <Card>
         <CardHeader>
-          <CardTitle>Create template</CardTitle>
-          <CardDescription>
-            Name it, write the prompt, and drop in any of the variables below.
-          </CardDescription>
+          <CardTitle>{regionalText("Create template")}</CardTitle>
+          <CardDescription>{regionalText("Name it, write the prompt, and drop in any of the variables below.")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="new-template-name">Name</Label>
+            <Label htmlFor="new-template-name">{regionalText("Name")}</Label>
             <Input
               id="new-template-name"
-              placeholder="Template name"
+              placeholder={regionalText("Template name")}
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               disabled={createPrompt.isPending}
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="new-template-prompt">Prompt</Label>
+            <Label htmlFor="new-template-prompt">{regionalText("Prompt")}</Label>
             <Textarea
               id="new-template-prompt"
-              placeholder="Write your prompt... Use {name}, {company}, {title} for personalization"
+              placeholder={regionalText("Write your prompt... Use {name}, {company}, {title} for personalization")}
               value={newPrompt}
               onChange={(e) => setNewPrompt(e.target.value)}
               rows={6}
@@ -148,9 +148,7 @@ export default function AiAssistantPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Braces className="h-3 w-3" aria-hidden />
-                Variables
-              </span>
+                <Braces className="h-3 w-3" aria-hidden />{regionalText("Variables")}</span>
               {VARIABLES.map((v) => (
                 <Badge key={v} variant="outline" className="font-mono font-normal">
                   {v}
@@ -168,9 +166,7 @@ export default function AiAssistantPage() {
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
               ) : (
                 <Plus className="mr-2 h-4 w-4" aria-hidden />
-              )}
-              Create Template
-            </Button>
+              )}{regionalText("Create Template")}</Button>
           </div>
           {createPrompt.isError && (
             <p role="alert" className="text-sm text-destructive">
@@ -182,9 +178,7 @@ export default function AiAssistantPage() {
 
       {/* Templates List */}
       <section className="flex flex-col gap-4" aria-labelledby="your-templates">
-        <h2 id="your-templates" className="text-lg font-semibold tracking-tight">
-          Your templates
-          {templates && templates.length > 0 ? (
+        <h2 id="your-templates" className="text-lg font-semibold tracking-tight">{regionalText("Your templates")}{templates && templates.length > 0 ? (
             <span className="ml-2 text-sm font-normal text-muted-foreground">
               {templates.length}
             </span>
@@ -197,7 +191,7 @@ export default function AiAssistantPage() {
             onRetry={() => refetch()}
           />
         ) : isLoading ? (
-          <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading templates">
+          <div className="flex flex-col gap-3" aria-busy="true" aria-label={regionalText("Loading templates")}>
             {[1, 2, 3].map((i) => (
               <Skeleton key={i} className="h-32 w-full rounded-xl" />
             ))}
@@ -205,8 +199,8 @@ export default function AiAssistantPage() {
         ) : !templates || templates.length === 0 ? (
           <EmptyState
             icon={BookTemplate}
-            title="No prompt templates yet"
-            description="Create your first template above."
+            title={regionalText("No prompt templates yet")}
+            description={regionalText("Create your first template above.")}
           />
         ) : (
           <div className="flex flex-col gap-3">
@@ -218,15 +212,15 @@ export default function AiAssistantPage() {
                     <Input
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      placeholder="Template name"
-                      aria-label="Template name"
+                      placeholder={regionalText("Template name")}
+                      aria-label={regionalText("Template name")}
                       disabled={updatePrompt.isPending}
                     />
                     <Textarea
                       value={editPrompt}
                       onChange={(e) => setEditPrompt(e.target.value)}
-                      placeholder="Write your prompt..."
-                      aria-label="Prompt"
+                      placeholder={regionalText("Write your prompt...")}
+                      aria-label={regionalText("Prompt")}
                       rows={5}
                       className="font-mono text-sm"
                       disabled={updatePrompt.isPending}
@@ -245,18 +239,14 @@ export default function AiAssistantPage() {
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
                         ) : (
                           <Check className="mr-2 h-4 w-4" aria-hidden />
-                        )}
-                        Save
-                      </Button>
+                        )}{regionalText("Save")}</Button>
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={handleCancelEdit}
                         disabled={updatePrompt.isPending}
                       >
-                        <X className="mr-1 h-4 w-4" aria-hidden />
-                        Cancel
-                      </Button>
+                        <X className="mr-1 h-4 w-4" aria-hidden />{regionalText("Cancel")}</Button>
                     </div>
                     {updatePrompt.isError && (
                       <p role="alert" className="text-sm text-destructive">
@@ -272,8 +262,7 @@ export default function AiAssistantPage() {
                         <h3 className="truncate font-medium leading-tight">
                           {template.name}
                         </h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Created {formatDate(template.createdAt)}
+                        <p className="mt-1 text-xs text-muted-foreground">{regionalText("Created")}{" "}{formatDate(template.createdAt)}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
@@ -307,9 +296,7 @@ export default function AiAssistantPage() {
                               className="h-8"
                               onClick={() => setDeleteConfirmId(null)}
                               disabled={deletePrompt.isPending}
-                            >
-                              Cancel
-                            </Button>
+                            >{regionalText("Cancel")}</Button>
                           </div>
                         ) : (
                           <Button

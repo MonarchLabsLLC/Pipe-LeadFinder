@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { useTheme } from "next-themes"
@@ -130,6 +131,7 @@ export function MobileCreditsChip() {
  * upwards: usage and prices, the Credit Wallet, theme, help and log out.
  */
 export function SidebarAccount() {
+  const regionalText = useFeatureCopy("layout");
   const { data: session } = useSession()
   const { state, isMobile } = useSidebar()
   const logout = useLogout()
@@ -213,9 +215,7 @@ export function SidebarAccount() {
             <DropdownMenuGroup className="space-y-1 px-1 pb-1">
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <Receipt aria-hidden />
-                  What things cost
-                </DropdownMenuSubTrigger>
+                  <Receipt aria-hidden />{regionalText("What things cost")}</DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="w-60 p-0">
                   <PriceList rows={searchPriceList(pricingMap)} />
                 </DropdownMenuSubContent>
@@ -226,7 +226,7 @@ export function SidebarAccount() {
               >
                 <a href={purchaseUrl} target="_blank" rel="noopener noreferrer">
                   <Wallet aria-hidden />
-                  {tone === "empty" ? "Top up in Credit Wallet" : "Open Credit Wallet"}
+                  {tone === "empty" ? regionalText("Top up in Credit Wallet") : regionalText("Open Credit Wallet")}
                   <ExternalLink aria-hidden className="size-3.5" />
                 </a>
               </DropdownMenuItem>
@@ -237,31 +237,23 @@ export function SidebarAccount() {
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
                 <Link href="/resources/integrations">
-                  <Webhook aria-hidden />
-                  Integrations
-                </Link>
+                  <Webhook aria-hidden />{regionalText("Integrations")}</Link>
               </DropdownMenuItem>
               <ThemeSubmenu />
               <DropdownMenuItem asChild>
                 <Link href="/resources/tutorials">
-                  <GraduationCap aria-hidden />
-                  Help &amp; Tutorials
-                </Link>
+                  <GraduationCap aria-hidden />{regionalText("Help & Tutorials")}</Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link href="/resources/support">
-                  <HelpCircle aria-hidden />
-                  Support
-                </Link>
+                  <HelpCircle aria-hidden />{regionalText("Support")}</Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
 
             <DropdownMenuSeparator />
 
             <DropdownMenuItem onSelect={logout} variant="destructive">
-              <LogOut aria-hidden />
-              Log out
-            </DropdownMenuItem>
+              <LogOut aria-hidden />{regionalText("Log out")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
@@ -282,9 +274,10 @@ function UsagePanel({
   unavailable: boolean
   formatCredits: (credits: number) => string
 }) {
+  const regionalText = useFeatureCopy("layout");
   return (
     <div className="space-y-1 px-2 pt-1.5 pb-2.5">
-      <p className="text-xs font-medium text-muted-foreground">Credits remaining</p>
+      <p className="text-xs font-medium text-muted-foreground">{regionalText("Credits remaining")}</p>
       <p
         className={cn(
           "text-2xl font-semibold tracking-tight tabular-nums",
@@ -294,35 +287,28 @@ function UsagePanel({
         {amount ?? "—"}
       </p>
       {unavailable ? (
-        <p className="text-xs text-muted-foreground">
-          We couldn&apos;t reach your balance just now. It will refresh on its own.
-        </p>
+        <p className="text-xs text-muted-foreground">{regionalText("We couldn't reach your balance just now. It will refresh on its own.")}</p>
       ) : tone === "empty" ? (
-        <p className="text-xs text-muted-foreground">
-          You&apos;re out of credits. Searches and enrichment pause until you top up.
-        </p>
+        <p className="text-xs text-muted-foreground">{regionalText("You're out of credits. Searches and enrichment pause until you top up.")}</p>
       ) : tone === "low" ? (
-        <p className="text-xs text-muted-foreground">
-          Running low: less than a {LOW_BALANCE_PEOPLE_RESULTS}-result People search.
-        </p>
+        <p className="text-xs text-muted-foreground">{regionalText("Running low: less than a")}{" "}{LOW_BALANCE_PEOPLE_RESULTS}{regionalText("-result People search.")}</p>
       ) : null}
       {consumed !== null ? (
         <p className="flex items-baseline justify-between gap-2 pt-1 text-xs text-muted-foreground">
-          <span>Credits used</span>
+          <span>{regionalText("Credits used")}</span>
           <span className="tabular-nums text-foreground">{formatCredits(consumed)}</span>
         </p>
       ) : null}
-      <p className="text-xs text-muted-foreground">
-        You&apos;re only charged for results we find.
-      </p>
+      <p className="text-xs text-muted-foreground">{regionalText("You're only charged for results we find.")}</p>
     </div>
   )
 }
 
 function PriceList({ rows }: { rows: ReturnType<typeof searchPriceList> }) {
+  const regionalText = useFeatureCopy("layout");
   return (
     <div className="space-y-2 p-3 text-sm">
-      <p className="text-xs font-medium text-muted-foreground">Price per result</p>
+      <p className="text-xs font-medium text-muted-foreground">{regionalText("Price per result")}</p>
       <dl className="space-y-1">
         {rows.map((row) => (
           <div key={row.action} className="flex items-baseline justify-between gap-2 text-xs">
@@ -339,27 +325,20 @@ function PriceList({ rows }: { rows: ReturnType<typeof searchPriceList> }) {
 
 /** Light, dark or follow the device: the same setting as the header toggle. */
 function ThemeSubmenu() {
+  const regionalText = useFeatureCopy("layout");
   const { theme, setTheme } = useTheme()
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
-        <SunMoon aria-hidden />
-        Theme
-      </DropdownMenuSubTrigger>
+        <SunMoon aria-hidden />{regionalText("Theme")}</DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
         <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={setTheme}>
           <DropdownMenuRadioItem value="light">
-            <Sun aria-hidden />
-            Light
-          </DropdownMenuRadioItem>
+            <Sun aria-hidden />{regionalText("Light")}</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="dark">
-            <Moon aria-hidden />
-            Dark
-          </DropdownMenuRadioItem>
+            <Moon aria-hidden />{regionalText("Dark")}</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="system">
-            <Monitor aria-hidden />
-            System
-          </DropdownMenuRadioItem>
+            <Monitor aria-hidden />{regionalText("System")}</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuSubContent>
     </DropdownMenuSub>

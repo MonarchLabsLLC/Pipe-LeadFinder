@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState, useCallback, useEffect, useRef } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { useAgent, useUpdateAgent, useRunAgent, type AgentSummary } from "@/hooks/useAgents"
@@ -127,6 +128,7 @@ function parseAgentConfig(agent: AgentSummary): AgentConfig {
 }
 
 export default function AgentBuilderPage() {
+  const regionalText = useFeatureCopy("ai");
   const params = useParams()
   const router = useRouter()
   const agentId = params.agentId as string
@@ -135,7 +137,7 @@ export default function AgentBuilderPage() {
 
   if (isLoading) {
     return (
-      <div className="flex w-full max-w-3xl flex-col gap-6" aria-busy="true" aria-label="Loading agent">
+      <div className="flex w-full max-w-3xl flex-col gap-6" aria-busy="true" aria-label={regionalText("Loading agent")}>
         <Skeleton className="h-9 w-64" />
         <Skeleton className="h-48 w-full rounded-xl" />
         <Skeleton className="h-48 w-full rounded-xl" />
@@ -146,7 +148,7 @@ export default function AgentBuilderPage() {
   if (isError) {
     return (
       <ErrorState
-        title="We could not load this agent"
+        title={regionalText("We could not load this agent")}
         message="Failed to load this agent."
         onRetry={() => refetch()}
       />
@@ -157,8 +159,8 @@ export default function AgentBuilderPage() {
     return (
       <EmptyState
         icon={Bot}
-        title="Agent not found"
-        description="It may have been deleted, or it belongs to another workspace."
+        title={regionalText("Agent not found")}
+        description={regionalText("It may have been deleted, or it belongs to another workspace.")}
         action={{
           label: "Back to Agents",
           onClick: () => router.push("/ai/ai-agent"),
@@ -214,6 +216,7 @@ function StepCard({
 // ---------------------------------------------------------------------------
 
 function AgentBuilderForm({ agent }: { agent: AgentSummary }) {
+  const regionalText = useFeatureCopy("ai");
   const router = useRouter()
   const queryClient = useQueryClient()
   const updateAgent = useUpdateAgent()
@@ -340,13 +343,11 @@ function AgentBuilderForm({ agent }: { agent: AgentSummary }) {
           className="-ml-2 w-fit text-muted-foreground"
           onClick={() => router.push("/ai/ai-agent")}
         >
-          <ArrowLeft className="mr-2 h-4 w-4" aria-hidden />
-          Back to AI Agents
-        </Button>
+          <ArrowLeft className="mr-2 h-4 w-4" aria-hidden />{regionalText("Back to AI Agents")}</Button>
         <PageHeader
           title={
             <span className="flex flex-wrap items-center gap-2">
-              <span className="min-w-0 break-words">{name.trim() || "Untitled agent"}</span>
+              <span className="min-w-0 break-words">{name.trim() || regionalText("Untitled agent")}</span>
               <Badge variant="outline" className="gap-1.5 text-xs font-medium">
                 <span
                   aria-hidden
@@ -357,16 +358,16 @@ function AgentBuilderForm({ agent }: { agent: AgentSummary }) {
               </Badge>
             </span>
           }
-          description="What this agent searches for, what it does with the results, and when it runs."
+          description={regionalText("What this agent searches for, what it does with the results, and when it runs.")}
           actions={
             <>
               <Button variant="outline" onClick={handleSave} disabled={updateAgent.isPending || !name.trim()}>
                 <Save className="mr-2 h-4 w-4" aria-hidden />
-                {updateAgent.isPending ? "Saving..." : "Save"}
+                {updateAgent.isPending ? regionalText("Saving...") : regionalText("Save")}
               </Button>
               <Button onClick={handleRun} disabled={runAgent.isPending || updateAgent.isPending || !name.trim()}>
                 <Play className="mr-2 h-4 w-4" aria-hidden />
-                {runAgent.isPending ? "Running..." : "Run"}
+                {runAgent.isPending ? regionalText("Running...") : regionalText("Run")}
               </Button>
             </>
           }
@@ -383,21 +384,21 @@ function AgentBuilderForm({ agent }: { agent: AgentSummary }) {
 
       <Card>
         <CardContent className="space-y-2">
-          <Label htmlFor="agent-name">Agent name</Label>
+          <Label htmlFor="agent-name">{regionalText("Agent name")}</Label>
           <Input
             id="agent-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Agent name"
+            placeholder={regionalText("Agent name")}
           />
         </CardContent>
       </Card>
 
       {/* Step 1 - Search */}
-      <StepCard number={1} title="Search" description="Who this agent looks for.">
+      <StepCard number={1} title={regionalText("Search")} description={regionalText("Who this agent looks for.")}>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="agent-search-type">Search Type</Label>
+            <Label htmlFor="agent-search-type">{regionalText("Search Type")}</Label>
             <Select
               value={config.searchType}
               onValueChange={(val) =>
@@ -417,10 +418,10 @@ function AgentBuilderForm({ agent }: { agent: AgentSummary }) {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="agent-search-description">Description</Label>
+            <Label htmlFor="agent-search-description">{regionalText("Description")}</Label>
             <Textarea
               id="agent-search-description"
-              placeholder="e.g., Web Designers in San Francisco"
+              placeholder={regionalText("e.g., Web Designers in San Francisco")}
               value={config.searchDescription}
               onChange={(e) =>
                 setConfig((prev) => ({ ...prev, searchDescription: e.target.value }))
@@ -429,10 +430,10 @@ function AgentBuilderForm({ agent }: { agent: AgentSummary }) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="agent-search-location">Location</Label>
+            <Label htmlFor="agent-search-location">{regionalText("Location")}</Label>
             <Input
               id="agent-search-location"
-              placeholder="e.g., San Francisco, CA"
+              placeholder={regionalText("e.g., San Francisco, CA")}
               value={config.searchLocation}
               onChange={(e) =>
                 setConfig((prev) => ({ ...prev, searchLocation: e.target.value }))
@@ -443,7 +444,7 @@ function AgentBuilderForm({ agent }: { agent: AgentSummary }) {
       </StepCard>
 
       {/* Step 2 - Actions */}
-      <StepCard number={2} title="Actions" description="Select actions to perform on search results.">
+      <StepCard number={2} title={regionalText("Actions")} description="Select actions to perform on search results.">
         <div className="space-y-3">
           {actionOptions.map((opt) => (
             <div key={opt.value} className="flex items-center gap-2">
@@ -461,7 +462,7 @@ function AgentBuilderForm({ agent }: { agent: AgentSummary }) {
       </StepCard>
 
       {/* Step 3 - Connections */}
-      <StepCard number={3} title="Connections" description="Add webhook URLs to send results to external services.">
+      <StepCard number={3} title={regionalText("Connections")} description={regionalText("Add webhook URLs to send results to external services.")}>
         <div className="space-y-3">
           {config.connections.map((url, i) => (
             <div key={i} className="flex items-center gap-2">
@@ -486,15 +487,13 @@ function AgentBuilderForm({ agent }: { agent: AgentSummary }) {
               className="flex-1"
             />
             <Button variant="outline" onClick={addConnection} className="shrink-0">
-              <Plus className="mr-2 h-4 w-4" aria-hidden />
-              Add
-            </Button>
+              <Plus className="mr-2 h-4 w-4" aria-hidden />{regionalText("Add")}</Button>
           </div>
         </div>
       </StepCard>
 
       {/* Step 4 - Schedule */}
-      <StepCard number={4} title="Schedule" description="Run it yourself, or on a repeating schedule.">
+      <StepCard number={4} title={regionalText("Schedule")} description={regionalText("Run it yourself, or on a repeating schedule.")}>
         <RadioGroup
           value={config.schedule}
           onValueChange={(val) =>
@@ -504,27 +503,19 @@ function AgentBuilderForm({ agent }: { agent: AgentSummary }) {
         >
           <div className="flex items-center gap-2">
             <RadioGroupItem value="manual" id="schedule-manual" />
-            <Label htmlFor="schedule-manual" className="cursor-pointer font-normal">
-              Manual
-            </Label>
+            <Label htmlFor="schedule-manual" className="cursor-pointer font-normal">{regionalText("Manual")}</Label>
           </div>
           <div className="flex items-center gap-2">
             <RadioGroupItem value="daily" id="schedule-daily" />
-            <Label htmlFor="schedule-daily" className="cursor-pointer font-normal">
-              Daily
-            </Label>
+            <Label htmlFor="schedule-daily" className="cursor-pointer font-normal">{regionalText("Daily")}</Label>
           </div>
           <div className="flex items-center gap-2">
             <RadioGroupItem value="weekly" id="schedule-weekly" />
-            <Label htmlFor="schedule-weekly" className="cursor-pointer font-normal">
-              Weekly
-            </Label>
+            <Label htmlFor="schedule-weekly" className="cursor-pointer font-normal">{regionalText("Weekly")}</Label>
           </div>
           <div className="flex items-center gap-2">
             <RadioGroupItem value="monthly" id="schedule-monthly" />
-            <Label htmlFor="schedule-monthly" className="cursor-pointer font-normal">
-              Monthly
-            </Label>
+            <Label htmlFor="schedule-monthly" className="cursor-pointer font-normal">{regionalText("Monthly")}</Label>
           </div>
         </RadioGroup>
       </StepCard>

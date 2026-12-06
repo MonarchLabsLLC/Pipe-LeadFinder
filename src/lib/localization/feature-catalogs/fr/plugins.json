@@ -1,0 +1,22 @@
+{
+  "This plugin could not be signed in. Reload the page to try again.": "Ce plugin n'a pas pu être signé. Recharger la page pour essayer à nouveau.",
+  "Plugins": "Greffons",
+  "This plugin could not be opened": "Ce plugin n'a pas pu être ouvert",
+  "Opening the plugin": "Ouverture du plugin",
+  "· a plugin from": "· un plugin de",
+  ", not part of Lead Finder": ", ne fait pas partie du rechercheur de prospect",
+  "Rejected. Nothing was started.": "Rien n'a commencé.",
+  "This request had already expired.": "Cette demande avait déjà expiré.",
+  "Approved. The work has started.": "Approuvé. Le travail a commencé.",
+  "Apps from the Scale Plugin Store that you connected to Lead Finder.": "Apps de la boutique de greffons à l'échelle que vous avez connecté à Lead Finder.",
+  "Plugins are not available": "Les greffons ne sont pas disponibles",
+  "Plugins could not be loaded.": "Les greffons ne pouvaient pas être chargés.",
+  "Waiting for your approval": "En attendant votre approbation",
+  "Asked by the plugin": "Interrogé par le plugin",
+  "Approve": "Approuver",
+  "Reject": "Rejet",
+  "No plugins yet": "Pas encore de plugins",
+  "Plugins you install from the Scale Plugin Store and connect to Lead Finder show up here.": "Plugins que vous installez à partir du magasin Plugin de balance et se connecter à Lead Finder apparaissent ici.",
+  "Open": "Ouvrir",
+  "This plugin works in the background and has no page to open.": "Ce plugin fonctionne en arrière-plan et n'a pas de page à ouvrir."
+}
