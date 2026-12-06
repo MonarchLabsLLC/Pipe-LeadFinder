@@ -4,8 +4,15 @@ import { Topbar } from "@/components/layout/topbar"
 import { SkipToContent } from "@/components/layout/skip-to-content"
 import { ScaleWorkspaceBridge } from "@/components/providers/scale-workspace-bridge"
 import { PluginFramePolicyGuard } from "@/components/plugins/policy-guard"
+import type { Metadata } from "next"
+import { Document } from "@/components/layout/document"
+import { SessionProvider } from "@/components/providers/session-provider"
+import { QueryProvider } from "@/components/providers/query-provider"
+import { ThemeProvider } from "@/components/providers/theme-provider"
+import { CreditsProvider } from "@/contexts/credits-context"
+import { Toaster } from "@/components/ui/sonner"
 
-export default function DashboardLayout({
+function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
@@ -34,5 +41,42 @@ export default function DashboardLayout({
         </main>
       </SidebarInset>
     </SidebarProvider>
+  )
+}
+
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: "PipeLeads - LeadFinder AI",
+  description: "AI-Powered Lead Intelligence Platform",
+}
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
+  const useDevAuth =
+    process.env.NODE_ENV === "development" &&
+    process.env.DEV_AUTO_LOGIN === "true"
+
+  return (
+    <Document>
+        {/* Same theme wiring as PipeLeads Suite, so light/dark behaves the
+            same in every PipeLeads app. */}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <QueryProvider>
+            <SessionProvider useDevAuth={useDevAuth}>
+              <CreditsProvider><DashboardLayout>{children}</DashboardLayout></CreditsProvider>
+            </SessionProvider>
+          </QueryProvider>
+          <Toaster />
+        </ThemeProvider>
+    </Document>
   )
 }

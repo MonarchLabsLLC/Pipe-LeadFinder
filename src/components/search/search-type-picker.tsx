@@ -1,6 +1,6 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { Check } from "lucide-react"
 import type { SearchType } from "@/generated/prisma/enums"
 import { cn } from "@/lib/utils"
@@ -65,6 +65,7 @@ function SearchTypeRow({
   onSelect: (type: SearchType) => void
   onExample: (type: SearchType, example: SearchExample) => void
 }) {
+  const locale = useFormattingLocale()
   const regionalText = useFeatureCopy("search");
   const Icon = entry.icon
 
@@ -96,19 +97,19 @@ function SearchTypeRow({
         </span>
         <span className="min-w-0">
           <span className="block text-[0.7rem] font-medium tracking-wide text-muted-foreground uppercase">
-            {entry.name}
+            {regionalText(entry.name)}
           </span>
-          <span className="block text-sm font-semibold">{entry.headline}</span>
+          <span className="block text-sm font-semibold">{regionalText(entry.headline)}</span>
           <span className="mt-0.5 block text-xs text-muted-foreground">
             <span className="sr-only">{regionalText("Best for:")}{" "}</span>
-            {entry.bestFor}
+            {regionalText(entry.bestFor)}
           </span>
         </span>
       </button>
 
       <dl className="min-w-0 pl-12 text-xs lg:pl-0">
         <dt className="text-muted-foreground">{regionalText("You get")}</dt>
-        <dd className="font-medium text-foreground">{entry.youGet}</dd>
+        <dd className="font-medium text-foreground">{regionalText(entry.youGet)}</dd>
       </dl>
 
       <div className="relative z-10 flex min-w-0 flex-wrap gap-1.5 pl-12 lg:pl-0">
@@ -118,13 +119,13 @@ function SearchTypeRow({
             type="button"
             onClick={() => onExample(entry.type, example)}
             className="rounded-lg border border-dashed border-primary/40 bg-primary/5 px-2.5 py-0.5 text-left text-xs leading-snug text-primary transition-colors hover:border-primary hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >{regionalText("Try “")}{example.label}”
+          >{regionalText("Try “")}{regionalText(example.label)}”
           </button>
         ))}
       </div>
 
       <p className="pl-12 text-xs text-muted-foreground tabular-nums lg:pl-0 lg:text-right">
-        <span className="font-medium text-foreground">{formatDisplayCredits(creditsPerResult)}{" "}{regionalText("credits")}</span>{" "}{regionalText("per")}{" "}{entry.creditUnit}
+        <span className="font-medium text-foreground">{formatDisplayCredits(creditsPerResult, locale)}{" "}{regionalText("credits")}</span>{" "}{regionalText("per")}{" "}{regionalText(entry.creditUnit)}
         <span className="lg:hidden"> · </span>
         <span className="lg:block lg:text-[0.7rem]">{regionalText("charged only for results")}</span>
       </p>

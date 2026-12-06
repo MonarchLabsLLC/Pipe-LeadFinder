@@ -70,7 +70,7 @@ export function DescribeSearch({ onSuggested }: { onSuggested: (suggestion: Sear
     }
   }
 
-  const placeholder = `Try “${DESCRIBE_EXAMPLES[exampleIndex]}”`
+  const placeholder = regionalText("Try “{example}”").replace("{example}", () => regionalText(DESCRIBE_EXAMPLES[exampleIndex]))
 
   return (
     <section
@@ -156,8 +156,7 @@ export function SuggestionNote({
     <div className="flex flex-col gap-1 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <p className="flex items-start gap-2">
         <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-        <span>{regionalText("We picked")}{" "}<span className="font-semibold">{guide.name}</span>{" "}{regionalText("because")}{" "}{suggestion.explanation}.
-          Check the details below, then run it.
+        <span>{regionalText("We picked")}{" "}<span className="font-semibold">{regionalText(guide.name)}</span>{" "}{regionalText("because")}{" "}{suggestion.explanation}.{" "}{regionalText("Check the details below, then run it.")}
         </span>
       </p>
       <button

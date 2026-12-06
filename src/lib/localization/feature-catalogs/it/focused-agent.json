@@ -20,14 +20,14 @@
   "Use the private ScalePlus ProMax Superpowers plugin in Codex or Claude with the existing ClickCampaigns OAuth connection. External conversations stay in that app.": "Utilizzare il plugin ScalePlus ProMax Superpowers privato in Codex o Claude con la connessione ClickCampaigns OAuth esistente. Le conversazioni esterne rimangono in quell'app.",
   "Open installation and connection guide": "Aprire la guida all'installazione e alla connessione",
   "Share this selection with Superpowers while this panel is open": "Condividi questa selezione con Superpowers mentre questo pannello è aperto",
-  "Send selected leads to CRM": "Invia i cavi selezionati al CRM",
+  "Send selected leads to CRM": "Invia i contatti selezionati al CRM",
   "Preview": "Anteprima",
   "selected records. Existing matches are skipped, never overwritten. Approval happens in CRM.": "i record selezionati. Le partite esistenti vengono saltate, mai sovrascritte. L'approvazione avviene in CRM.",
   "Choose destination": "Scegli la destinazione",
   "CRM workspace": "Spazio di lavoro CRM",
   "Choose workspace": "Scegli lo spazio di lavoro",
   "Pipeline": "Pipeline di vendita",
-  "CRM pipeline": "Gasdotto CRM",
+  "CRM pipeline": "Pipeline commerciale del CRM",
   "Choose pipeline": "Scegli pipeline",
   "More pipelines are available. Ask the Agent to find a pipeline by name.": "Chiedi all'agente di trovare un condotto per nome.",
   "Stage": "Fase",
@@ -46,6 +46,6 @@
   "Choose records for enrichment or scoring. Your approved preview always identifies the exact records.": "Scegli record per l'arricchimento o il punteggio. L'anteprima approvata identifica sempre i record esatti.",
   "Unnamed lead": "Lead senza nome",
   "Incomplete contact": "Contatto incompleto",
-  "Load more leads": "Carica più cavi",
-  "No saved leads in this list yet.": "Non sono ancora stati salvati i cavi in questa lista."
+  "Load more leads": "Carica altri contatti",
+  "No saved leads in this list yet.": "Questa lista non contiene ancora contatti salvati."
 }

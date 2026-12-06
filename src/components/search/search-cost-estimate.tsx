@@ -1,6 +1,6 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { Coins, TriangleAlert } from "lucide-react"
 import type { SearchType } from "@/generated/prisma/enums"
 import { useCredits } from "@/contexts/credits-context"
@@ -26,6 +26,7 @@ export function SearchCostEstimate({
   searchType: SearchType
   resultsLimit: unknown
 }) {
+  const locale = useFormattingLocale()
   const regionalText = useFeatureCopy("search");
   const guide = SEARCH_GUIDE_BY_TYPE[searchType]
   const { pricingMap } = usePipeLeadsPricing()
@@ -39,10 +40,10 @@ export function SearchCostEstimate({
         <Coins className="mt-px size-3.5 shrink-0" aria-hidden />
         <span>{regionalText("Up to")}{" "}
           <span className="font-medium text-foreground tabular-nums">
-            {estimate.maxResults}{" "}{regionalText("results ×")}{" "}{formatDisplayCredits(estimate.creditsPerResult)}{" "}{regionalText("credits =")}{" "}
-            {formatDisplayCredits(estimate.maxCredits)}{" "}{regionalText("credits")}</span>
-          . You&apos;re only charged for results we find.
-          {guide.costNote ? ` ${guide.costNote}` : null}
+            {estimate.maxResults}{" "}{regionalText("results ×")}{" "}{formatDisplayCredits(estimate.creditsPerResult, locale)}{" "}{regionalText("credits =")}{" "}
+            {formatDisplayCredits(estimate.maxCredits, locale)}{" "}{regionalText("credits")}</span>
+          .{" "}{regionalText("You're only charged for results we find.")}
+          {guide.costNote ? " " + regionalText(guide.costNote) : null}
         </span>
       </p>
       {estimate.exceedsBalance && balance ? (

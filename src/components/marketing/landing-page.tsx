@@ -1,5 +1,6 @@
+import { publicPath, publicUrl, regions } from "@/lib/localization/public-regions"
 import { MarketingLanguageLinks } from "@/components/marketing/language-links"
-import { translate, type Messages } from "@/lib/localization/message"
+import { translate, type Messages, type AppLocale } from "@/lib/localization/message"
 import {
   Search,
   Users,
@@ -29,16 +30,20 @@ import {
 import Link from "next/link"
 import { CREDIT_COSTS, formatDisplayCredits, getScaledDisplayCredits } from "@/lib/pipeleads-credit-pricing"
 
-export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
+export function LandingPage({ locale = "en", messages = {} }: { locale?: AppLocale; messages?: Messages } = {}) {
   const t = (text: string) => translate(messages, text)
   const creditCopy = (message: string, cost: number) =>
-    t(message).replace("{credits}", formatDisplayCredits(getScaledDisplayCredits(cost)))
+    t(message).replace("{credits}", formatDisplayCredits(getScaledDisplayCredits(cost), regions[locale].tag))
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({
+        "@context": "https://schema.org", "@type": "WebPage", url: publicUrl(locale),
+        inLanguage: regions[locale].tag, about: { "@type": "SoftwareApplication", name: "PipeLeads Lead Finder", applicationCategory: "BusinessApplication", operatingSystem: "Web" },
+      })}} />
       {/* Navigation */}
       <nav className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href={publicPath(locale)} className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
               <Search className="h-4 w-4 text-primary-foreground" />
             </div>
@@ -66,7 +71,8 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
             </a>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <MarketingLanguageLinks locale={locale} />
             <Link
               href="/lead-search/new-search"
               className="hidden rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-accent sm:inline-flex"
@@ -479,7 +485,6 @@ export function LandingPage({ messages = {} }: { messages?: Messages } = {}) {
             </p>
           </div>
         </div>
-        <MarketingLanguageLinks />
       </footer>
     </div>
   )

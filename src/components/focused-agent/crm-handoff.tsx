@@ -1,6 +1,6 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -19,6 +19,7 @@ async function request<T>(action: string, input?: unknown): Promise<T> {
   return result.data
 }
 export function CrmHandoff({ listId, leadIds }: { listId: string; leadIds: string[] }) {
+  const locale = useFormattingLocale()
   const regionalText = useFeatureCopy("focused-agent");
   const [destinations, setDestinations] = useState<Destinations | null>(null)
   const [pipeline, setPipeline] = useState("")

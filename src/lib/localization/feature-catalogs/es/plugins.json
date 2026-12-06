@@ -18,5 +18,12 @@
   "No plugins yet": "Todavía no hay complementos",
   "Plugins you install from the Scale Plugin Store and connect to Lead Finder show up here.": "Complementos que instalas desde el Scale Plugin Store y conecta con Lead Finder aparecen aquí.",
   "Open": "Abrir",
-  "This plugin works in the background and has no page to open.": "Este plugin funciona en segundo plano y no tiene ninguna página para abrir."
+  "This plugin works in the background and has no page to open.": "Este plugin funciona en segundo plano y no tiene ninguna página para abrir.",
+  "Uses metered AI, charged to your Scale Credits as it runs.": "El uso de la IA se descuenta de tus Scale Credits a medida que se ejecuta.",
+  "Free.": "Gratis.",
+  "Up to {total} Scale Credits ({each} each, at most {count}).": "Hasta {total} Scale Credits ({each} por unidad, hasta {count} unidades).",
+  "Up to {total} Scale Credits.": "Hasta {total} Scale Credits.",
+  "Expires within the hour": "Caduca en menos de una hora",
+  "Expires in {hours} hours": "Caduca en {hours} horas",
+  "List: {name}": "Lista: {name}"
 }

@@ -1,5 +1,5 @@
 {
-  "Bulk actions": "Actions en vrac",
+  "Bulk actions": "Actions groupées",
   "selected": "sélectionné",
   "Email": "Courriel",
   "Phone": "Téléphone",
@@ -22,9 +22,9 @@
   "leads": "mène",
   "with email": "avec courriel",
   "Filter lists by type": "Filtrer les listes par type",
-  "Name": "Dénomination",
+  "Name": "Nom",
   "Lead Score": "Score principal",
-  "AI Assistant": "Assistant AI",
+  "AI Assistant": "Assistant IA",
   "Send to": "Envoyer à",
   "Contact Info": "Coordonnées",
   "Company": "Société",

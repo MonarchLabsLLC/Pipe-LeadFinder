@@ -12,7 +12,7 @@
   "Switch to the light theme": "Wechseln Sie zum Lichtthema",
   "Switch to the dark theme": "Wechseln Sie zum dunklen Thema",
   "Account menu": "Menü Konto",
-  "User Guide & Tutorials": "Benutzerhandbuch & Tutorials",
+  "User Guide & Tutorials": "Benutzerhandbuch und Anleitungen",
   "Integrations": "Integrationen",
   "Support": "Unterstützung",
   "Log out": "Abmelden",
@@ -27,7 +27,7 @@
   "What things cost": "Was die Dinge kosten",
   "Top up in Credit Wallet": "Auffüllen in der Kreditbörse",
   "Open Credit Wallet": "Offene Kreditbörse",
-  "Help & Tutorials": "Hilfe & Anleitungen",
+  "Help & Tutorials": "Hilfe und Anleitungen",
   "Credits remaining": "Restbeträge",
   "We couldn't reach your balance just now. It will refresh on its own.": "Wir konnten gerade nicht an dein Gleichgewicht kommen, es wird sich von selbst erfrischen.",
   "You're out of credits. Searches and enrichment pause until you top up.": "Sie haben keine Credits mehr, suchen und bereichern sich, bis Sie aufsteigen.",
@@ -40,5 +40,12 @@
   "Light": "Leicht",
   "Dark": "Dunkel",
   "System": "System",
-  "Client Services Suite": "Client Services Suite"
+  "Client Services Suite": "Client Services Suite",
+  "Language settings": "Spracheinstellungen",
+  "{amount} credits": "{amount} Credits",
+  "{credits}. Open account and credits": "{credits}. Konto und Guthaben öffnen",
+  "Account and credits: {name}, {credits}": "Konto und Guthaben: {name}, {credits}",
+  "Loading credits": "Guthaben wird geladen",
+  "Credits unavailable": "Guthaben nicht verfügbar",
+  "Credits": "Credits"
 }

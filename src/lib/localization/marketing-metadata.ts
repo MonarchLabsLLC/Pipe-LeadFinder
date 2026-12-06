@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { getGT, initializeGT, withGT } from "gt-node"
-import type { MarketingLocale } from "./message"
+import { alternateLanguages, publicUrl, regions } from "./public-regions"
+import type { AppLocale, MarketingLocale } from "./message"
 
 const translations = {
   fr: () => import("../../_gt/fr.json"),
@@ -17,12 +18,16 @@ initializeGT({
     : {},
 })
 
-export function marketingMetadata(locale: MarketingLocale): Promise<Metadata> {
+export function marketingMetadata(locale: AppLocale): Promise<Metadata> {
   return withGT(locale, async () => {
     const gt = await getGT()
-    return {
-      title: { absolute: gt("PipeLeads Lead Finder | Find and qualify sales prospects") },
-      description: gt("Find sales prospects, review company and contact details, and manage reusable lead lists in PipeLeads Lead Finder."),
+    const title = gt("PipeLeads Lead Finder | Find and qualify sales prospects")
+    const description = gt("Find sales prospects, review company and contact details, and manage reusable lead lists in PipeLeads Lead Finder.")
+    return { title: { absolute: title }, description,
+      alternates: { canonical: publicUrl(locale), languages: alternateLanguages },
+      robots: { index: true, follow: true },
+      openGraph: { type: "website", title, description, url: publicUrl(locale), locale: regions[locale].tag.replace("-", "_") },
+      twitter: { card: "summary", title, description },
     }
   })
 }

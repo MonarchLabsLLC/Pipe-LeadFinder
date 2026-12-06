@@ -46,6 +46,7 @@ export function HeaderUserMenu() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild><a href="https://app.scaleplus.gg/profile">{regionalText("Language settings")}</a></DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/resources/tutorials" className="flex items-center">
             <GraduationCap aria-hidden="true" className="mr-2 size-4" />

@@ -1,7 +1,7 @@
 {
   "Agent": "Agente",
   "Lead Finder agent": "Agente de búsqueda de contactos",
-  "Pro Max · AI uses Scale Credits": "Pro Max · AI utiliza créditos de escala",
+  "Pro Max · AI uses Scale Credits": "Pro Max · La IA utiliza Scale Credits",
   "Conversation history": "Historial de conversación",
   "Recent conversations": "Conversaciones recientes",
   "No conversations yet.": "Todavía no hay conversaciones.",
@@ -26,10 +26,10 @@
   "Choose destination": "Elegir destino",
   "CRM workspace": "Espacio de trabajo CRM",
   "Choose workspace": "Elegir espacio de trabajo",
-  "Pipeline": "Cartera de oportunidades",
-  "CRM pipeline": "Gasoducto CRM",
+  "Pipeline": "Proceso de ventas",
+  "CRM pipeline": "Proceso de ventas del CRM",
   "Choose pipeline": "Elegir tubería",
-  "More pipelines are available. Ask the Agent to find a pipeline by name.": "Más tuberías están disponibles. Pídale al agente que encuentre una tubería por nombre.",
+  "More pipelines are available. Ask the Agent to find a pipeline by name.": "Hay más procesos de ventas disponibles. Pide al agente que busque uno por su nombre.",
   "Stage": "Etapa",
   "CRM stage": "Etapa CRM",
   "Choose stage": "Elegir etapa",
@@ -47,5 +47,5 @@
   "Unnamed lead": "Contacto potencial sin nombre",
   "Incomplete contact": "Contacto incompleto",
   "Load more leads": "Cargar más cables",
-  "No saved leads in this list yet.": "Todavía no hay pistas guardadas en esta lista."
+  "No saved leads in this list yet.": "Todavía no hay contactos guardados en esta lista."
 }

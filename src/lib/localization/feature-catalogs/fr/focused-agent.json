@@ -1,7 +1,7 @@
 {
   "Agent": "Agent",
   "Lead Finder agent": "Agent de recherche de prospects",
-  "Pro Max · AI uses Scale Credits": "Pro Max · AI utilise des crédits de balance",
+  "Pro Max · AI uses Scale Credits": "Pro Max · L’IA utilise des Scale Credits",
   "Conversation history": "Historique de la conversation",
   "Recent conversations": "Des conversations récentes",
   "No conversations yet.": "Pas encore de conversation.",
@@ -9,7 +9,7 @@
   "Close agent": "Agent proche",
   "other approval": "autre homologation",
   "waiting": "En attente",
-  "Tell me who you want to reach, like “dentists in Tampa with emails”. I'll ask what's missing and show the search and its cost before anything runs. Pick a saved list under Context to enrich, label, score or send its leads.": "Dites-moi qui vous voulez joindre, comme les -dentistes à Tampa avec des emails. Je vais demander ce qui manque et montrer la recherche et son coût avant que tout tourne. Choisissez une liste sauvegardée sous Contexte pour enrichir, étiquetter, marquer ou envoyer ses pistes.",
+  "Tell me who you want to reach, like “dentists in Tampa with emails”. I'll ask what's missing and show the search and its cost before anything runs. Pick a saved list under Context to enrich, label, score or send its leads.": "Dites-moi qui vous voulez joindre, comme les -dentistes à Tampa avec des emails. Je vais demander ce qui manque et montrer la recherche et son coût avant que tout tourne. Choisissez une liste sauvegardée sous Contexte pour enrichir, étiquetter, marquer ou envoyer ses prospects.",
   "Context": "Contexte",
   "Selected list": "Liste sélectionnée",
   "All my lists": "Toutes mes listes",
@@ -20,7 +20,7 @@
   "Use the private ScalePlus ProMax Superpowers plugin in Codex or Claude with the existing ClickCampaigns OAuth connection. External conversations stay in that app.": "Utilisez le plugin privé ScalePlus ProMax Superpowers dans Codex ou Claude avec la connexion ClickCampaigns OAuth existante. Les conversations externes restent dans cette application.",
   "Open installation and connection guide": "Ouvrir le guide d'installation et de connexion",
   "Share this selection with Superpowers while this panel is open": "Partagez cette sélection avec Superpowers pendant que ce panneau est ouvert",
-  "Send selected leads to CRM": "Envoyer les pistes sélectionnées au CRM",
+  "Send selected leads to CRM": "Envoyer les prospects sélectionnés au CRM",
   "Preview": "Aperçu",
   "selected records. Existing matches are skipped, never overwritten. Approval happens in CRM.": "les enregistrements sélectionnés. Les correspondances existantes sont ignorées, jamais écrasées. L'approbation se produit dans CRM.",
   "Choose destination": "Choisir une destination",
@@ -42,10 +42,10 @@
   "Open": "Ouvrir",
   "Refresh progress": "Actualisation des progrès",
   "Loading transfer…": "Chargement du transfert...",
-  "Selected saved leads (": "Sélection des pistes sauvegardées (",
+  "Selected saved leads (": "Sélection des prospects sauvegardées (",
   "Choose records for enrichment or scoring. Your approved preview always identifies the exact records.": "Choisissez des enregistrements pour l'enrichissement ou la notation. Votre aperçu approuvé identifie toujours les enregistrements exacts.",
   "Unnamed lead": "Lead sans nom",
   "Incomplete contact": "Contact incomplet",
-  "Load more leads": "Charger plus de pistes",
-  "No saved leads in this list yet.": "Aucune piste enregistrée dans cette liste."
+  "Load more leads": "Charger plus de prospects",
+  "No saved leads in this list yet.": "Aucune prospect enregistrée dans cette liste."
 }

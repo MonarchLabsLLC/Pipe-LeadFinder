@@ -1,6 +1,6 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Check, Loader2, Puzzle, X } from "lucide-react"
 import { toast } from "sonner"
@@ -48,22 +48,26 @@ async function loadPlugins(): Promise<PluginsData> {
 }
 
 /** What approving costs, in the owner's words. */
-function costLine(cost: Proposal["cost"]): string {
+function costLine(cost: Proposal["cost"], t: (value: string) => string, locale: string): string {
   if (!cost) return ""
-  if (cost.kind === "tokens") return "Uses metered AI, charged to your Scale Credits as it runs."
+  if (cost.kind === "tokens") return t("Uses metered AI, charged to your Scale Credits as it runs.")
   if (typeof cost.maximumCredits !== "number") return cost.note ?? ""
-  if (cost.maximumCredits === 0) return "Free."
-  return `Up to ${cost.maximumCredits.toLocaleString()} Scale Credits${
-    typeof cost.creditsPerUnit === "number" && typeof cost.maximumUnits === "number" ? ` (${cost.creditsPerUnit} each, at most ${cost.maximumUnits})` : ""
-  }.`
+  if (cost.maximumCredits === 0) return t("Free.")
+  const total = cost.maximumCredits.toLocaleString(locale)
+  if (typeof cost.creditsPerUnit === "number" && typeof cost.maximumUnits === "number") {
+    return t("Up to {total} Scale Credits ({each} each, at most {count}).")
+      .replace("{total}", total).replace("{each}", cost.creditsPerUnit.toLocaleString(locale)).replace("{count}", cost.maximumUnits.toLocaleString(locale))
+  }
+  return t("Up to {total} Scale Credits.").replace("{total}", total)
 }
 
-function hoursLeft(expiresAt: string): string {
+function hoursLeft(expiresAt: string, t: (value: string) => string, locale: string): string {
   const hours = Math.max(0, Math.round((new Date(expiresAt).getTime() - Date.now()) / 3_600_000))
-  return hours <= 1 ? "Expires within the hour" : `Expires in ${hours} hours`
+  return hours <= 1 ? t("Expires within the hour") : t("Expires in {hours} hours").replace("{hours}", hours.toLocaleString(locale))
 }
 
 export function PluginsPage() {
+  const locale = useFormattingLocale()
   const regionalText = useFeatureCopy("plugins");
   const queryClient = useQueryClient()
   const plugins = useQuery({ queryKey: ["plugins"], queryFn: loadPlugins, retry: false })
@@ -122,11 +126,11 @@ export function PluginsPage() {
               <CardHeader>
                 <CardTitle className="text-base break-words">{proposal.title}</CardTitle>
                 <CardDescription>{regionalText("Asked by the plugin")}{" "}{proposal.pluginName}
-                  {proposal.list?.name ? ` · List: ${proposal.list.name}` : ""} · {hoursLeft(proposal.expiresAt)}
+                  {proposal.list?.name ? " · " + regionalText("List: {name}").replace("{name}", () => proposal.list?.name ?? "") : ""} · {hoursLeft(proposal.expiresAt, regionalText, locale)}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                {costLine(proposal.cost) ? <p className="text-sm font-medium">{costLine(proposal.cost)}</p> : null}
+                {costLine(proposal.cost, regionalText, locale) ? <p className="text-sm font-medium">{costLine(proposal.cost, regionalText, locale)}</p> : null}
                 {proposal.cost?.note && typeof proposal.cost.maximumCredits === "number" ? <p className="text-sm text-muted-foreground">{proposal.cost.note}</p> : null}
                 {proposal.effects.length > 0 ? (
                   <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">

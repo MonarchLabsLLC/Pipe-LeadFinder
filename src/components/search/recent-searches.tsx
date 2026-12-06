@@ -1,6 +1,6 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
@@ -59,13 +59,14 @@ export function RecentSearches() {
   )
 }
 
-function statusLabel(search: RecentSearch) {
-  if (search.status === "FAILED") return "Failed"
-  if (search.status === "PENDING" || search.status === "RUNNING") return "Running"
-  return `${search.resultCount.toLocaleString()} ${search.resultCount === 1 ? "result" : "results"}`
+function statusLabel(search: RecentSearch, t: (text: string) => string, locale: string) {
+  if (search.status === "FAILED") return t("Failed")
+  if (search.status === "PENDING" || search.status === "RUNNING") return t("Running")
+  return t(search.resultCount === 1 ? "{count} result" : "{count} results").replace("{count}", search.resultCount.toLocaleString(locale))
 }
 
 function RecentSearchRow({ search, canRerun }: { search: RecentSearch; canRerun: boolean }) {
+  const locale = useFormattingLocale()
   const regionalText = useFeatureCopy("search");
   const router = useRouter()
   const rerun = useRerunSearch()
@@ -91,10 +92,10 @@ function RecentSearchRow({ search, canRerun }: { search: RecentSearch; canRerun:
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <span
           className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
-          title={guide.name}
+          title={regionalText(guide.name)}
         >
           <Icon className="size-4" aria-hidden />
-          <span className="sr-only">{guide.name}</span>
+          <span className="sr-only">{regionalText(guide.name)}</span>
         </span>
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">
@@ -102,10 +103,10 @@ function RecentSearchRow({ search, canRerun }: { search: RecentSearch; canRerun:
           </p>
           <p className="truncate text-xs text-muted-foreground">
             <span className={search.status === "FAILED" ? "text-destructive" : undefined}>
-              {statusLabel(search)}
+              {statusLabel(search, regionalText, locale)}
             </span>
             {" · "}
-            <time dateTime={search.createdAt}>{formatRelativeTime(search.createdAt)}</time>
+            <time dateTime={search.createdAt}>{formatRelativeTime(search.createdAt, new Date(), locale)}</time>
             {search.list ? <> · {search.list.name}</> : null}
           </p>
         </div>

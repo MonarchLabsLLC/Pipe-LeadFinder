@@ -1,6 +1,6 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import {
@@ -85,6 +85,7 @@ export function ProposalCard({
   onDecide: (approval: AgentApproval, decision: "approve" | "reject") => void
   onEdit?: (approval: AgentApproval) => void
 }) {
+  const locale = useFormattingLocale()
   const regionalText = useFeatureCopy("agent");
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
@@ -278,7 +279,7 @@ export function ProposalCard({
               ) : null}
               <Button size="sm" variant="ghost" onClick={() => onDecide(approval, "reject")} disabled={busy}>{regionalText("Reject")}</Button>
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Clock3 className="size-3.5" aria-hidden />{regionalText("Expires")}{" "}{new Date(approval.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                <Clock3 className="size-3.5" aria-hidden />{regionalText("Expires")}{" "}{new Date(approval.expiresAt).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}
               </span>
             </>
           ) : null}

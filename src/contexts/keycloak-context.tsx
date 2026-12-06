@@ -70,6 +70,7 @@ export function KeycloakProvider({ children }: { children: React.ReactNode }) {
 
           setKeycloakUser(tokenParsed ?? null)
           setIsKeycloakAuthenticated(true)
+          window.dispatchEvent(new Event("pipeleads-auth-ready"))
           setHasRequiredRole(true) // initKeycloak returns false if role missing
 
           // Bridge to NextAuth: create a session from the Keycloak token

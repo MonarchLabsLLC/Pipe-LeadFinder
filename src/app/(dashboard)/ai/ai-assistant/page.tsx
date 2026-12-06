@@ -1,6 +1,6 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import {
   usePrompts,
@@ -33,6 +33,7 @@ import {
 const VARIABLES = ["{name}", "{company}", "{title}", "{email}", "{location}"]
 
 export default function AiAssistantPage() {
+  const locale = useFormattingLocale()
   const regionalText = useFeatureCopy("ai");
   const [newName, setNewName] = useState("")
   const [newPrompt, setNewPrompt] = useState("")
@@ -102,7 +103,7 @@ export default function AiAssistantPage() {
   }
 
   const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString("en-US", {
+    return new Date(dateStr).toLocaleDateString(locale, {
       month: "short",
       day: "numeric",
       year: "numeric",

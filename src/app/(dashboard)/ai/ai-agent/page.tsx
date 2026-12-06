@@ -1,6 +1,6 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { useState, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { useAgents, useCreateAgent, useUpdateAgent, useDeleteAgent } from "@/hooks/useAgents"
@@ -77,6 +77,7 @@ function parseConfigCounts(config: Record<string, unknown> | null) {
 }
 
 export default function AiAgentPage() {
+  const locale = useFormattingLocale()
   const regionalText = useFeatureCopy("ai");
   const router = useRouter()
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL")
@@ -222,7 +223,7 @@ export default function AiAgentPage() {
                 <div className="flex items-center justify-between gap-3 border-t px-4 py-3">
                   <p className="min-w-0 truncate text-xs text-muted-foreground">
                     <span className="capitalize">{counts.schedule}</span>{" "}{regionalText("schedule · Created")}{" "}
-                    {new Date(agent.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    {new Date(agent.createdAt).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })}
                   </p>
                   <div className="flex shrink-0 items-center gap-1">
                     <Button

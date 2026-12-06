@@ -1,5 +1,7 @@
 "use client"
 
+import { useFormattingLocale } from "@/lib/localization/account-provider"
+
 import { usePathname } from "next/navigation"
 import { isMarketingPath } from "@/lib/localization/message"
 
@@ -37,10 +39,11 @@ export function CreditsProvider({ children }: { children: React.ReactNode }) {
   const isActiveRef = useRef(false)
   const balanceRef = useRef<CreditBalance | null>(null)
 
+  const locale = useFormattingLocale()
   const formatCredits = useCallback(
     (credits: number) =>
-      credits.toLocaleString(undefined, { maximumFractionDigits: 0 }),
-    []
+      credits.toLocaleString(locale, { maximumFractionDigits: 0 }),
+    [locale]
   )
 
   const fetchBalance = useCallback(async (showLoading = false) => {

@@ -12,8 +12,8 @@
   "Switch to the light theme": "Passa al tema della luce",
   "Switch to the dark theme": "Passa al tema scuro",
   "Account menu": "Menù account",
-  "User Guide & Tutorials": "Guida utente e tutorial",
-  "Integrations": "Integrazione",
+  "User Guide & Tutorials": "Guida all’uso e tutorial",
+  "Integrations": "Integrazioni",
   "Support": "Assistenza",
   "Log out": "Esci",
   "credits": "crediti",
@@ -40,5 +40,12 @@
   "Light": "Luce",
   "Dark": "Scuro",
   "System": "Sistema",
-  "Client Services Suite": "Suite servizi clienti"
+  "Client Services Suite": "Suite servizi clienti",
+  "Language settings": "Impostazioni della lingua",
+  "{amount} credits": "{amount} crediti",
+  "{credits}. Open account and credits": "{credits}. Apri account e crediti",
+  "Account and credits: {name}, {credits}": "Account e crediti: {name}, {credits}",
+  "Loading credits": "Caricamento crediti",
+  "Credits unavailable": "Crediti non disponibili",
+  "Credits": "Crediti"
 }

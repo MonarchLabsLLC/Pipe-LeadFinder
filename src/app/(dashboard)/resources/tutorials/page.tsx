@@ -3,7 +3,7 @@
 /* eslint-disable react/no-unescaped-entities */
 
 import { useFeatureCopy as useControlLocale } from "@/lib/localization/account-provider";
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import Link from "next/link"
 import {
@@ -59,8 +59,6 @@ import { cn } from "@/lib/utils"
 import {
   CREDIT_COSTS,
   formatDisplayCredits,
-  formatScaledCreditLabel,
-  formatScaledCreditText,
   getScaledDisplayCredits,
 } from "@/lib/pipeleads-credit-pricing"
 
@@ -105,50 +103,6 @@ function Step({
     </div>
   )
 }
-
-const PEOPLE_SEARCH_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["search:people"],
-  "contact"
-)
-const PEOPLE_SEARCH_CREDIT_TEXT = formatScaledCreditText(
-  CREDIT_COSTS["search:people"],
-  "contact"
-)
-const LOCAL_SEARCH_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["search:local"],
-  "business"
-)
-const LOCAL_SEARCH_CREDIT_TEXT = formatScaledCreditText(
-  CREDIT_COSTS["search:local"],
-  "business"
-)
-const COMPANY_SEARCH_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["search:company"],
-  "company"
-)
-const DOMAIN_SEARCH_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["search:domain"],
-  "contact"
-)
-const DOMAIN_SEVEN_CONTACTS_CREDITS = formatDisplayCredits(
-  getScaledDisplayCredits(CREDIT_COSTS["search:domain"]) * 7
-)
-const INFLUENCER_SEARCH_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["search:influencer"],
-  "profile"
-)
-const ENRICH_EMAIL_CREDIT_TEXT = formatScaledCreditText(
-  CREDIT_COSTS["enrich:email"],
-  "profile"
-)
-const ENRICH_EMAIL_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["enrich:email"],
-  "lead"
-)
-const ENRICH_PHONE_CREDIT_LABEL = formatScaledCreditLabel(
-  CREDIT_COSTS["enrich:phone"],
-  "lead"
-)
 
 // ─── Guide search index ───────────────────────────────────────────────────────
 // Every topic the guide covers, with the tab (and sub-tab) that holds it, so the
@@ -303,6 +257,20 @@ const FAQ = [
 export default function TutorialsPage() {
   const controlText = useControlLocale("interface-controls");
   const regionalText = useFeatureCopy("resources");
+  const guideText = useFeatureCopy("guide-topics")
+  const locale = useFormattingLocale()
+  const creditText = (source: string, count: number) => guideText(source).replace("{credits}", formatDisplayCredits(count, locale))
+  const DOMAIN_SEVEN_CONTACTS_CREDITS = formatDisplayCredits(getScaledDisplayCredits(CREDIT_COSTS["search:domain"]) * 7, locale)
+  const PEOPLE_SEARCH_CREDIT_LABEL = creditText("{credits} credits / contact", CREDIT_COSTS["search:people"])
+  const PEOPLE_SEARCH_CREDIT_TEXT = creditText("{credits} credits per contact", CREDIT_COSTS["search:people"])
+  const LOCAL_SEARCH_CREDIT_LABEL = creditText("{credits} credits / business", CREDIT_COSTS["search:local"])
+  const LOCAL_SEARCH_CREDIT_TEXT = creditText("{credits} credits per business", CREDIT_COSTS["search:local"])
+  const COMPANY_SEARCH_CREDIT_LABEL = creditText("{credits} credits / company", CREDIT_COSTS["search:company"])
+  const DOMAIN_SEARCH_CREDIT_LABEL = creditText("{credits} credits / contact", CREDIT_COSTS["search:domain"])
+  const INFLUENCER_SEARCH_CREDIT_LABEL = creditText("{credits} credits / profile", CREDIT_COSTS["search:influencer"])
+  const ENRICH_EMAIL_CREDIT_TEXT = creditText("{credits} credits per profile", CREDIT_COSTS["enrich:email"])
+  const ENRICH_EMAIL_CREDIT_LABEL = creditText("{credits} credits / lead", CREDIT_COSTS["enrich:email"])
+  const ENRICH_PHONE_CREDIT_LABEL = creditText("{credits} credits / lead", CREDIT_COSTS["enrich:phone"])
   const [activeTab, setActiveTab] = useState("whats-new")
   const [activeSubTab, setActiveSubTab] = useState<Record<string, string>>({
     "getting-started": "overview",
@@ -319,12 +287,13 @@ export default function TutorialsPage() {
     setActiveSubTab((prev) => ({ ...prev, [main]: value }))
   }
 
-  const trimmedQuery = query.trim().toLowerCase()
+  const normalize = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(locale)
+  const trimmedQuery = normalize(query.trim())
   const searchResults = trimmedQuery
     ? GUIDE_TOPICS.filter((topic) =>
         trimmedQuery
           .split(/\s+/)
-          .every((word) => `${topic.title} ${topic.keywords}`.toLowerCase().includes(word))
+          .every((word) => normalize(`${guideText(topic.title)} ${guideText(topic.keywords)} ${guideText(topic.title)} ${topic.keywords}`).includes(word))
       ).slice(0, 8)
     : []
 
@@ -412,9 +381,9 @@ export default function TutorialsPage() {
                         "hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
                       )}
                     >
-                      <span className="font-medium">{topic.title}</span>
+                      <span className="font-medium">{guideText(topic.title)}</span>
                       <span className="shrink-0 text-xs text-muted-foreground">
-                        {categories.find((c) => c.id === topic.tab)?.label}
+                        {guideText(categories.find((c) => c.id === topic.tab)?.label ?? "")}
                       </span>
                     </button>
                   </li>
@@ -437,7 +406,7 @@ export default function TutorialsPage() {
                 className="h-auto flex-none gap-2 rounded-lg border-0 px-4 py-2.5 text-sm font-medium text-muted-foreground shadow-none hover:bg-muted hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
               >
                 <cat.icon aria-hidden="true" className="size-4" />
-                <span>{cat.label}</span>
+                <span>{guideText(cat.label)}</span>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -460,7 +429,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -504,8 +473,8 @@ export default function TutorialsPage() {
                           <item.icon className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold">{item.title}</p>
-                          <p className="text-xs text-muted-foreground">{item.desc}</p>
+                          <p className="text-sm font-semibold">{guideText(item.title)}</p>
+                          <p className="text-xs text-muted-foreground">{guideText(item.desc)}</p>
                         </div>
                       </div>
                     ))}
@@ -564,8 +533,8 @@ export default function TutorialsPage() {
                           <item.icon className="h-4 w-4" />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold">{item.label}</p>
-                          <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
+                          <p className="text-sm font-semibold">{guideText(item.label)}</p>
+                          <p className="text-xs text-muted-foreground leading-relaxed">{guideText(item.desc)}</p>
                         </div>
                       </div>
                     ))}
@@ -618,16 +587,16 @@ export default function TutorialsPage() {
                           ["Local Search (per business)", LOCAL_SEARCH_CREDIT_LABEL, "Free if no email found"],
                           ["Company Search (per company)", COMPANY_SEARCH_CREDIT_LABEL, "Business profile data"],
                           ["Domain Search (per contact)", DOMAIN_SEARCH_CREDIT_LABEL, "All contacts at one company"],
-                          ["Influencer Search (per profile)", INFLUENCER_SEARCH_CREDIT_LABEL, `Email enrichment: ${ENRICH_EMAIL_CREDIT_TEXT} when found`],
+                          ["Influencer Search (per profile)", INFLUENCER_SEARCH_CREDIT_LABEL, guideText("Email enrichment: {price} when found").replace("{price}", ENRICH_EMAIL_CREDIT_TEXT)],
                           ["Email Enrichment", ENRICH_EMAIL_CREDIT_LABEL, "Charged only when contact info is found"],
                           ["Phone Enrichment", ENRICH_PHONE_CREDIT_LABEL, "Charged only when contact info is found"],
                           ["AI Actions (messages, etc.)", "usage-based", "Regular AI credits by token usage"],
                           ["CSV Export", "0", "Always free"],
                         ].map(([action, cost, note]) => (
                           <tr key={action}>
-                            <td className="py-2">{action}</td>
-                            <td className="py-2 text-right font-medium">{cost}</td>
-                            <td className="py-2 text-right text-xs text-muted-foreground">{note}</td>
+                            <td className="py-2">{guideText(action)}</td>
+                            <td className="py-2 text-right font-medium">{guideText(cost)}</td>
+                            <td className="py-2 text-right text-xs text-muted-foreground">{guideText(note)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -668,8 +637,8 @@ export default function TutorialsPage() {
                       ["Red", "Out of credits. Searches and enrichment pause until you top up."],
                     ].map(([state, desc]) => (
                       <div key={state} className="flex gap-2">
-                        <span className="w-16 shrink-0 font-medium text-foreground">{state}</span>
-                        <span>{desc}</span>
+                        <span className="w-16 shrink-0 font-medium text-foreground">{guideText(state)}</span>
+                        <span>{guideText(desc)}</span>
                       </div>
                     ))}
                   </div>
@@ -703,7 +672,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -829,7 +798,7 @@ export default function TutorialsPage() {
                         icon: Instagram,
                         label: "Influencer Search",
                         cost: INFLUENCER_SEARCH_CREDIT_LABEL,
-                        desc: `Find influencers on Instagram, TikTok, or YouTube. Filter by follower count, engagement rate, niche, language, and more. Add email enrichment for ${ENRICH_EMAIL_CREDIT_TEXT} when found.`,
+                        desc: guideText("Find influencers on Instagram, TikTok, or YouTube. Filter by follower count, engagement rate, niche, language, and more. Add email enrichment for {price} when found.").replace("{price}", ENRICH_EMAIL_CREDIT_TEXT),
                         best: "Influencer marketing campaigns, partnership outreach",
                       },
                     ].map((item) => (
@@ -837,15 +806,15 @@ export default function TutorialsPage() {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2 font-semibold text-sm">
                             <item.icon className="h-4 w-4 text-primary" />
-                            {item.label}
+                            {guideText(item.label)}
                           </div>
                           <span className="text-xs bg-muted px-2 py-0.5 rounded-full font-medium">
-                            {item.cost}
+                            {guideText(item.cost)}
                           </span>
                         </div>
-                        <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
+                        <p className="text-xs text-muted-foreground leading-relaxed">{guideText(item.desc)}</p>
                         <p className="text-xs text-primary/80">
-                          <strong>{regionalText("Best for:")}</strong> {item.best}
+                          <strong>{regionalText("Best for:")}</strong> {guideText(item.best)}
                         </p>
                       </div>
                     ))}
@@ -949,7 +918,7 @@ export default function TutorialsPage() {
                         ].map((f) => (
                           <div key={f} className="flex items-center gap-1.5">
                             <CheckCircle2 className="h-3 w-3 text-primary shrink-0" />
-                            {f}
+                            {guideText(f)}
                           </div>
                         ))}
                       </div>
@@ -1034,7 +1003,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -1058,8 +1027,8 @@ export default function TutorialsPage() {
                       { label: "Each list card", desc: "Shows the list type, how many leads are in it, how many have verified emails, and when it was created." },
                     ].map((item) => (
                       <div key={item.label} className="rounded-lg bg-muted/50 p-3">
-                        <p className="text-xs font-semibold mb-0.5">{item.label}</p>
-                        <p className="text-xs text-muted-foreground">{item.desc}</p>
+                        <p className="text-xs font-semibold mb-0.5">{guideText(item.label)}</p>
+                        <p className="text-xs text-muted-foreground">{guideText(item.desc)}</p>
                       </div>
                     ))}
                   </div>
@@ -1077,8 +1046,8 @@ export default function TutorialsPage() {
                       ["Created", "When this lead was added to your list"],
                     ].map(([col, desc]) => (
                       <div key={col} className="flex gap-2">
-                        <span className="font-medium shrink-0 w-24">{col}</span>
-                        <span>{desc}</span>
+                        <span className="font-medium shrink-0 w-24">{guideText(col)}</span>
+                        <span>{guideText(desc)}</span>
                       </div>
                     ))}
                   </div>
@@ -1102,8 +1071,8 @@ export default function TutorialsPage() {
                       ["No email", "Not found. Use Add Email to look it up."],
                     ].map(([badge, desc]) => (
                       <div key={badge} className="flex gap-2">
-                        <span className="w-28 shrink-0 font-medium text-foreground">{badge}</span>
-                        <span>{desc}</span>
+                        <span className="w-28 shrink-0 font-medium text-foreground">{guideText(badge)}</span>
+                        <span>{guideText(desc)}</span>
                       </div>
                     ))}
                   </div>
@@ -1158,8 +1127,8 @@ export default function TutorialsPage() {
                           <item.icon className="h-3.5 w-3.5" />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold">{item.label}</p>
-                          <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
+                          <p className="text-sm font-semibold">{guideText(item.label)}</p>
+                          <p className="text-xs text-muted-foreground leading-relaxed">{guideText(item.desc)}</p>
                         </div>
                       </div>
                     ))}
@@ -1190,8 +1159,8 @@ export default function TutorialsPage() {
                           <item.icon className="h-3.5 w-3.5" />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold">{item.label}</p>
-                          <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
+                          <p className="text-sm font-semibold">{guideText(item.label)}</p>
+                          <p className="text-xs text-muted-foreground leading-relaxed">{guideText(item.desc)}</p>
                         </div>
                       </div>
                     ))}
@@ -1248,7 +1217,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -1363,7 +1332,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -1392,8 +1361,8 @@ export default function TutorialsPage() {
                       <div key={item.label} className="flex gap-2 text-sm">
                         <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
                         <span>
-                          <strong>{item.label}</strong>{" "}
-                          <span className="text-muted-foreground">— {item.desc}</span>
+                          <strong>{guideText(item.label)}</strong>{" "}
+                          <span className="text-muted-foreground">— {guideText(item.desc)}</span>
                         </span>
                       </div>
                     ))}
@@ -1411,8 +1380,8 @@ export default function TutorialsPage() {
                       <div key={item.label} className="flex gap-2 text-sm">
                         <Star className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
                         <span>
-                          <strong>{item.label}</strong>{" "}
-                          <span className="text-muted-foreground">— {item.desc}</span>
+                          <strong>{guideText(item.label)}</strong>{" "}
+                          <span className="text-muted-foreground">— {guideText(item.desc)}</span>
                         </span>
                       </div>
                     ))}
@@ -1463,8 +1432,8 @@ export default function TutorialsPage() {
                             ["Similar People", "Suggest search parameters to find more people like this lead"],
                           ].map(([action, desc]) => (
                             <tr key={action}>
-                              <td className="py-2 font-medium pr-4 whitespace-nowrap">{action}</td>
-                              <td className="py-2 text-muted-foreground pl-4">{desc}</td>
+                              <td className="py-2 font-medium pr-4 whitespace-nowrap">{guideText(action)}</td>
+                              <td className="py-2 text-muted-foreground pl-4">{guideText(desc)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -1513,8 +1482,8 @@ export default function TutorialsPage() {
                         <div className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary">
                           <item.icon className="h-3.5 w-3.5" />
                         </div>
-                        <p className="text-xs font-semibold">{item.label}</p>
-                        <p className="text-xs text-muted-foreground">{item.desc}</p>
+                        <p className="text-xs font-semibold">{guideText(item.label)}</p>
+                        <p className="text-xs text-muted-foreground">{guideText(item.desc)}</p>
                       </div>
                     ))}
                   </div>
@@ -1541,7 +1510,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -1648,11 +1617,11 @@ export default function TutorialsPage() {
               {WHATS_NEW.map((entry) => (
                 <div key={entry.date + entry.title} className="flex gap-4">
                   <div className="w-24 shrink-0 pt-0.5 text-xs font-medium tabular-nums text-muted-foreground">
-                    {entry.date}
+                    {new Date(entry.date + " 12:00 UTC").toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })}
                   </div>
                   <div className="min-w-0 space-y-1 border-l pl-4">
-                    <p className="text-sm font-semibold">{entry.title}</p>
-                    <p className="text-sm leading-relaxed text-muted-foreground">{entry.body}</p>
+                    <p className="text-sm font-semibold">{guideText(entry.title)}</p>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{guideText(entry.body)}</p>
                     {entry.tab && (
                       <button
                         type="button"
@@ -1688,7 +1657,7 @@ export default function TutorialsPage() {
                   value={t.value}
                   className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground shadow-none hover:border-muted-foreground/30 hover:text-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-primary dark:data-[state=active]:bg-transparent"
                 >
-                  {t.label}
+                  {guideText(t.label)}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -1775,8 +1744,8 @@ export default function TutorialsPage() {
                   <ul className="divide-y">
                     {FAQ.map((item) => (
                       <li key={item.q} className="py-3 first:pt-0 last:pb-0">
-                        <p className="text-sm font-semibold">{item.q}</p>
-                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+                        <p className="text-sm font-semibold">{guideText(item.q)}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{guideText(item.a)}</p>
                       </li>
                     ))}
                   </ul>
