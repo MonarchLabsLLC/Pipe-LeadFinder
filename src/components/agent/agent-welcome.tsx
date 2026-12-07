@@ -130,9 +130,9 @@ export function AgentWelcome({
             onSubmit={() => void submit(text)}
             disabled={busy}
             pending={busy}
-            placeholder={category?.placeholder ?? regionalText("e.g. dentists in Tampa who have an email address")}
+            placeholder={category ? regionalText(category.placeholder) : regionalText("e.g. dentists in Tampa who have an email address")}
             label={regionalText("Who do you want to find?")}
-            footer={category ? <span className="font-medium text-primary">{category.label}</span> : null}
+            footer={category ? <span className="font-medium text-primary">{regionalText(category.label)}</span> : null}
           />
         </div>
 
@@ -157,7 +157,7 @@ export function AgentWelcome({
                 )}
               >
                 <c.icon className="size-4" aria-hidden />
-                {c.label}
+                {regionalText(c.label)}
               </button>
             )
           })}

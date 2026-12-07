@@ -33,6 +33,7 @@ const state = vi.hoisted(() => ({
   tokenCharges: 0,
   billingFails: false,
   generations: 0,
+  systemPrompt: "",
   searches: 0,
   enrichments: 0,
   modelCalls: [] as { toolName: string; toolCallId: string; input: unknown }[],
@@ -111,7 +112,8 @@ vi.mock("@/services/credits-service", () => ({
 }))
 vi.mock("ai", async (importOriginal) => ({
   ...(await importOriginal<typeof import("ai")>()),
-  generateText: async () => {
+  generateText: async ({ system }: { system: string }) => {
+    state.systemPrompt = system
     state.generations++
     const calls = state.modelCalls.splice(0)
     return {
@@ -260,6 +262,7 @@ describe.skipIf(!enabled)(
         tokenCharges: 0,
         billingFails: false,
         generations: 0,
+  systemPrompt: "",
         searches: 0,
         enrichments: 0,
         modelCalls: [],
@@ -629,6 +632,7 @@ describe.skipIf(!enabled)(
         input = {
           threadId: thread.id,
           message: "Help me find leads",
+          locale: "es",
           resourceIds: [listId],
           leadIds: [],
           idempotencyKey: randomUUID(),
@@ -638,6 +642,8 @@ describe.skipIf(!enabled)(
       await runChat(r.runId)
       await runChat(r.runId)
       expect(state.generations).toBe(1)
+      expect(state.systemPrompt).toContain("Spanish (Spain) for member-facing answers")
+      expect(state.systemPrompt).toContain("structured tool arguments, and quoted customer data intact")
       expect(state.tokenCharges).toBe(1)
       const saved = await getState(a, thread.id)
       expect(saved.messages.map((m) => m.role)).toEqual(["user", "assistant"])

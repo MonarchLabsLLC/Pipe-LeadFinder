@@ -1,5 +1,6 @@
 import { generateText, tool, type ModelMessage, type ToolSet } from "ai"
 import { z } from "zod"
+import { MARKETING_LOCALES, type AppLocale } from "@/lib/localization/message"
 import { prisma } from "@/lib/prisma"
 import { getAiLanguageModel, getAiRuntimeConfig } from "@/services/ai-runtime"
 import { actions, dispatch, getApprovedJob } from "./actions"
@@ -10,9 +11,18 @@ import { proposalView } from "./proposals"
 import { FocusedAgentError, hashCanonical } from "./security"
 import type { AskUser } from "./tools"
 
+const responseLanguages: Record<AppLocale, string> = {
+  en: "English", fr: "French (France)", es: "Spanish (Spain)", de: "German (Germany)", it: "Italian (Italy)",
+}
+
+export function responseLanguageInstruction(locale: AppLocale = "en") {
+  return `Default to ${responseLanguages[locale]} for member-facing answers, summaries, clarification questions and option labels unless the member explicitly requests another language. Keep all identifiers, links, company and person names, structured tool arguments, and quoted customer data intact.`
+}
+
 export const chatSchema = z
   .object({
     threadId: z.string().uuid(),
+    locale: z.enum(["en", ...MARKETING_LOCALES]).optional(),
     message: z.string().trim().min(1).max(8000),
     resourceIds: z.array(id).max(1),
     leadIds: z.array(id).max(50).default([]),
@@ -384,7 +394,7 @@ export async function runChat(runId: string) {
       generationStarted = true
       const response = await generateText({
         model: getAiLanguageModel(config),
-        system: `${AGENT_INSTRUCTIONS}\nSelected list: ${JSON.stringify(input.resourceIds)}\nSelected lead IDs: ${JSON.stringify(input.leadIds)}`,
+        system: `${AGENT_INSTRUCTIONS}\n${responseLanguageInstruction(input.locale)}\nSelected list: ${JSON.stringify(input.resourceIds)}\nSelected lead IDs: ${JSON.stringify(input.leadIds)}`,
         messages,
         tools: modelTools(),
         maxRetries: 0,

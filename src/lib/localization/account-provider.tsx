@@ -92,3 +92,7 @@ export function useFeatureCopy(section: string) {
   const locale = useContext(LocaleContext)
   return useSectionMessages(locale, section)
 }
+
+export function useAccountLocale() {
+  return useContext(LocaleContext)
+}
