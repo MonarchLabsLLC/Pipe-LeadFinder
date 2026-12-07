@@ -1,6 +1,7 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { formatRelativeTime, TYPE_LABELS } from "@/lib/search-summary"
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -36,32 +37,6 @@ const typeIcons: Record<SearchType, LucideIcon> = {
   INFLUENCER: Star,
 }
 
-const typeLabels: Record<SearchType, string> = {
-  PEOPLE: "People",
-  LOCAL: "Local",
-  COMPANY: "Company",
-  DOMAIN: "Domain",
-  INFLUENCER: "Influencer",
-}
-
-function relativeTime(date: string | Date): string {
-  const now = Date.now()
-  const then = new Date(date).getTime()
-  const seconds = Math.floor((now - then) / 1000)
-
-  if (seconds < 60) return "just now"
-  const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return `${minutes}m ago`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  const days = Math.floor(hours / 24)
-  if (days < 30) return `${days}d ago`
-  const months = Math.floor(days / 30)
-  if (months < 12) return `${months} month${months > 1 ? "s" : ""} ago`
-  const years = Math.floor(months / 12)
-  return `${years} year${years > 1 ? "s" : ""} ago`
-}
-
 interface ListCardProps {
   id: string
   name: string
@@ -88,6 +63,7 @@ export function ListCard({
   archived = false,
 }: ListCardProps) {
   const regionalText = useFeatureCopy("lists");
+  const locale = useFormattingLocale()
   const router = useRouter()
   const Icon = typeIcons[type]
 
@@ -104,7 +80,7 @@ export function ListCard({
           <div className="min-w-0 flex-1">
             <h3 className="line-clamp-2 text-base font-semibold">{name}</h3>
             <Badge variant="secondary" className="mt-1">
-              {typeLabels[type]}
+              {regionalText(TYPE_LABELS[type])}
             </Badge>
           </div>
 
@@ -149,7 +125,7 @@ export function ListCard({
           <span className="flex items-center gap-1 tabular-nums">
             <Mail className="size-3.5" aria-hidden />
             {emailFoundCount}{" "}{regionalText("with email")}</span>
-          <span className="ml-auto">{relativeTime(createdAt)}</span>
+          <span className="ml-auto">{formatRelativeTime(createdAt, new Date(), locale)}</span>
         </div>
       </CardContent>
     </Card>

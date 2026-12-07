@@ -120,6 +120,7 @@ function SelectField({
   value: string | undefined
   onValueChange: (value: string) => void
 }) {
+  const regionalText = useFeatureCopy("search")
   return (
     <Select value={value || ""} onValueChange={onValueChange}>
       <SelectTrigger className="w-full">
@@ -128,7 +129,7 @@ function SelectField({
       <SelectContent>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
-            {option.label}
+            {regionalText(option.label)}
           </SelectItem>
         ))}
       </SelectContent>

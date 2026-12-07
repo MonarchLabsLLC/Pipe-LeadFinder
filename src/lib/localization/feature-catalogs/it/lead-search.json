@@ -67,8 +67,18 @@
   "Type": "Tipo",
   "Cancel": "Annulla",
   "Creating...": "Creazione...",
-  "Create": "Creata",
+  "Create": "Crea",
   "Rename List": "Rinomina elenco",
   "Saving...": "Salvando...",
-  "Save": "Salva"
+  "Save": "Salva",
+  "People": "Persone",
+  "Local": "Attività locali",
+  "Company": "Azienda",
+  "Domain": "Dominio",
+  "Influencer": "Creator",
+  "All": "Tutti",
+  "Email found": "Indirizzo email trovato",
+  "Email not found": "Indirizzo email non trovato",
+  "Potential": "Possibile indirizzo email",
+  "No leads matching the \"{filter}\" filter. Try selecting a different filter.": "Nessun potenziale cliente corrisponde al filtro «{filter}». Prova un altro filtro."
 }

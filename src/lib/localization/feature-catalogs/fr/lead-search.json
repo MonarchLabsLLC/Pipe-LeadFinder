@@ -70,5 +70,15 @@
   "Create": "Créer",
   "Rename List": "Renommer la liste",
   "Saving...": "Sauver...",
-  "Save": "Enregistrer"
+  "Save": "Enregistrer",
+  "People": "Personnes",
+  "Local": "Établissements locaux",
+  "Company": "Entreprise",
+  "Domain": "Nom de domaine",
+  "Influencer": "Créateurs de contenu",
+  "All": "Tous",
+  "Email found": "Adresse e-mail trouvée",
+  "Email not found": "Adresse e-mail introuvable",
+  "Potential": "Adresse possible",
+  "No leads matching the \"{filter}\" filter. Try selecting a different filter.": "Aucun prospect ne correspond au filtre « {filter} ». Essayez un autre filtre."
 }

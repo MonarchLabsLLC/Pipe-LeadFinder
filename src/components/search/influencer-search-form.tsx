@@ -178,7 +178,7 @@ export function InfluencerSearchForm({
                 {...register("description")}
               />
               {errors.description && (
-                <p className="text-xs text-destructive">{errors.description.message}</p>
+                <p className="text-xs text-destructive">{regionalText(errors.description.message ?? "")}</p>
               )}
             </div>
             <div className="space-y-1.5">
@@ -231,7 +231,7 @@ export function InfluencerSearchForm({
                     <SelectContent>
                       <SelectItem value="none">{regionalText("Any category")}</SelectItem>
                       {CATEGORIES.map((value) => (
-                        <SelectItem key={value} value={value} className="capitalize">{value}</SelectItem>
+                        <SelectItem key={value} value={value} className="capitalize">{regionalText(value === "business" ? "Business sector" : value)}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -253,7 +253,7 @@ export function InfluencerSearchForm({
               />
               <p className="text-xs text-muted-foreground">{regionalText("Creators rarely list where they live, so the location is searched as a keyword. Use a country or city name (for example Singapore), and leave it empty for a wider search.")}</p>
               {errors.location && (
-                <p className="text-xs text-destructive">{errors.location.message}</p>
+                <p className="text-xs text-destructive">{regionalText(errors.location.message ?? "")}</p>
               )}
             </div>
             <div className="space-y-1.5">
@@ -275,12 +275,12 @@ export function InfluencerSearchForm({
                 <Input type="number" min={0} placeholder={regionalText("Min")} className={inputClass} {...register("followersFrom", { setValueAs: optionalNumberValue })} />
                 <Input type="number" min={0} placeholder={regionalText("Max")} className={inputClass} {...register("followersTo", { setValueAs: optionalNumberValue })} />
               </div>
-              {errors.followersTo && <p className="text-xs text-destructive">{errors.followersTo.message}</p>}
+              {errors.followersTo && <p className="text-xs text-destructive">{regionalText(errors.followersTo.message ?? "")}</p>}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="engagementRate">{regionalText("Minimum engagement (%)")}</Label>
               <Input id="engagementRate" type="number" min="0.1" max="50" step="0.1" placeholder="2" className={inputClass} {...register("engagementRate", { setValueAs: optionalNumberValue })} />
-              {errors.engagementRate && <p className="text-xs text-destructive">{errors.engagementRate.message}</p>}
+              {errors.engagementRate && <p className="text-xs text-destructive">{regionalText("Enter an engagement rate between 0.1% and 50%.")}</p>}
             </div>
             <div className="space-y-1.5">
               <Label>{regionalText("Language")}</Label>
@@ -292,7 +292,7 @@ export function InfluencerSearchForm({
                     <SelectTrigger className={selectClass}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {LANGUAGES.map(([value, label]) => (
-                        <SelectItem key={value} value={value}>{label}</SelectItem>
+                        <SelectItem key={value} value={value}>{regionalText(label)}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>

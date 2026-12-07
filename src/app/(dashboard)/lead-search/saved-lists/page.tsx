@@ -327,7 +327,7 @@ export default function SavedListsPage() {
                 <SelectContent>
                   {searchTypeOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
-                      {opt.label}
+                      {regionalText(opt.label)}
                     </SelectItem>
                   ))}
                 </SelectContent>

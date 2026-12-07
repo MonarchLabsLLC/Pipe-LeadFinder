@@ -56,7 +56,7 @@ export function ListFilters({
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {tab.label}
+              {regionalText(tab.label)}
               <span className="text-xs tabular-nums text-muted-foreground">
                 {counts[tab.value] ?? 0}
               </span>

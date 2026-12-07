@@ -27,7 +27,12 @@
   "AI Assistant": "Assistant IA",
   "Send to": "Envoyer à",
   "Contact Info": "Coordonnées",
-  "Company": "Société",
+  "Company": "Entreprise",
   "Custom Labels": "Étiquettes personnalisées",
-  "Created At": "Créée à"
+  "Created At": "Créée à",
+  "People": "Personnes",
+  "Local": "Établissements locaux",
+  "Domain": "Nom de domaine",
+  "Influencer": "Créateurs de contenu",
+  "All": "Tous"
 }
