@@ -1,5 +1,6 @@
 "use client"
 
+import { useAccountLocale } from "@/lib/localization/account-provider"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   agentApi,
@@ -41,6 +42,7 @@ export function useAgentThread({
   resourceIds?: string[]
   leadIds?: string[]
 }) {
+  const locale = useAccountLocale()
   const storageKey = threadStorageKey(access)
   const [threadId, setThreadId] = useState("")
   const [state, setState] = useState<AgentState | null>(null)
@@ -147,6 +149,7 @@ export function useAgentThread({
         await agentApi("chat", {
           threadId: id,
           message: message.slice(0, 8000),
+          locale,
           resourceIds: options.resourceIds ?? resourceIds,
           leadIds: options.resourceIds ? [] : leadIds,
           idempotencyKey: crypto.randomUUID(),
@@ -161,7 +164,7 @@ export function useAgentThread({
         setBusy(false)
       }
     },
-    [busy, runBusy, threadId, resourceIds, leadIds, selectThread, refresh]
+    [busy, runBusy, locale, threadId, resourceIds, leadIds, selectThread, refresh]
   )
 
   const decide = useCallback(
