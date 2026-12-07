@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { PageHeader } from "@/components/layout/page-header"
 import { cn } from "@/lib/utils"
+import type { SearchType } from "@/generated/prisma/enums"
+import { formatRelativeTime, TYPE_LABELS } from "@/lib/search-summary"
 import { ResultsTable } from "@/components/lists/results-table"
 import type { LeadData } from "@/components/leads/lead-row"
 import {
@@ -51,7 +53,7 @@ interface ListDetailResponse {
   list: {
     id: string
     name: string
-    type: string
+    type: SearchType
     status: string
     createdAt: string
     updatedAt: string
@@ -125,10 +127,10 @@ export default function ListDetailPage() {
   }, [data])
 
   const filterTabs: { value: EmailFilter; label: string }[] = [
-    { value: "ALL", label: "All" },
-    { value: "FOUND", label: "Email found" },
-    { value: "NOT_FOUND", label: "Email not found" },
-    { value: "POTENTIAL", label: "Potential" },
+    { value: "ALL", label: regionalText("All") },
+    { value: "FOUND", label: regionalText("Email found") },
+    { value: "NOT_FOUND", label: regionalText("Email not found") },
+    { value: "POTENTIAL", label: regionalText("Potential") },
   ]
 
   const backButton = (
@@ -179,7 +181,7 @@ export default function ListDetailPage() {
             data ? (
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <Badge variant="secondary" className="capitalize">
-                  {data.list.type.toLowerCase()}
+                  {regionalText(TYPE_LABELS[data.list.type] ?? data.list.type)}
                 </Badge>
                 <span className="tabular-nums">
                   {counts.ALL} {counts.ALL === 1 ? regionalText("lead") : regionalText("leads")} · {counts.FOUND}{" "}{regionalText("with email")}</span>
@@ -364,7 +366,7 @@ export default function ListDetailPage() {
           className="rounded-md border bg-card"
           icon={SearchX}
           title={regionalText("No matching leads")}
-          description={`No leads matching the "${filterTabs.find((t) => t.value === emailFilter)?.label}" filter. Try selecting a different filter.`}
+          description={regionalText('No leads matching the "{filter}" filter. Try selecting a different filter.').replace("{filter}", () => filterTabs.find((t) => t.value === emailFilter)?.label ?? "")}
         />
       ) : (
         <EmptyState
@@ -422,6 +424,7 @@ function SearchHistorySheet({
   onJobQueued: (jobId: string) => void
 }) {
   const regionalText = useFeatureCopy("lead-search");
+  const locale = useFormattingLocale()
   const [open, setOpen] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
   const historyQuery = useQuery({
@@ -452,18 +455,6 @@ function SearchHistorySheet({
     if (params.description) parts.push(String(params.description))
     if (params.location) parts.push(String(params.location))
     return parts.join(" · ") || "—"
-  }
-
-  const timeAgo = (dateStr: string, now: number) => {
-    if (!now) return ""
-    const diff = now - new Date(dateStr).getTime()
-    const mins = Math.floor(diff / 60000)
-    if (mins < 1) return "just now"
-    if (mins < 60) return `${mins}m ago`
-    const hrs = Math.floor(mins / 60)
-    if (hrs < 24) return `${hrs}h ago`
-    const days = Math.floor(hrs / 24)
-    return `${days}d ago`
   }
 
   async function rerun(entry: HistoryEntry) {
@@ -543,7 +534,7 @@ function SearchHistorySheet({
                     {entry.searchType.toLowerCase()}
                   </Badge>
                   <span className="text-xs text-muted-foreground">
-                    {timeAgo(entry.createdAt, historyQuery.dataUpdatedAt)}
+                    {formatRelativeTime(entry.createdAt, new Date(historyQuery.dataUpdatedAt), locale)}
                   </span>
                 </div>
                 <p className="text-sm mt-1 truncate">

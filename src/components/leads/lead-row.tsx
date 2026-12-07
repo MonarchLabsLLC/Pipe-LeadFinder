@@ -1,6 +1,6 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { useState, useRef } from "react"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -18,7 +18,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { formatRelativeTime, getInitials } from "@/lib/format"
+import { formatRelativeTime } from "@/lib/search-summary"
+import { getInitials } from "@/lib/format"
 import {
   ExternalLink,
   Flame,
@@ -112,6 +113,7 @@ const EMAIL_BADGE_TONE: Record<EmailStatusKind, string> = {
 
 /** The email status in plain words, explained on hover or keyboard focus. */
 function EmailStatusBadge({ status, email }: { status: LeadData["emailStatus"]; email: string | null }) {
+  const regionalText = useFeatureCopy("leads")
   const display = describeEmailStatus(status, email)
   return (
     <Tooltip>
@@ -119,13 +121,13 @@ function EmailStatusBadge({ status, email }: { status: LeadData["emailStatus"]; 
         <Badge
           variant="secondary"
           tabIndex={0}
-          aria-label={`Email status: ${display.description}`}
+          aria-label={`${regionalText("Email status")}: ${regionalText(display.description)}`}
           className={cn("cursor-help", EMAIL_BADGE_TONE[display.kind])}
         >
-          {display.label}
+          {regionalText(display.label)}
         </Badge>
       </TooltipTrigger>
-      <TooltipContent side="top">{display.description}</TooltipContent>
+      <TooltipContent side="top">{regionalText(display.description)}</TooltipContent>
     </Tooltip>
   )
 }
@@ -246,6 +248,7 @@ function LeadScoreCell({ score }: { score: LeadScoreSummary | null }) {
 }
 
 export function LeadRow({ lead, selected, onSelectChange, showHandoff = false }: LeadRowProps) {
+  const locale = useFormattingLocale()
   const regionalText = useFeatureCopy("leads");
   const name = displayName(lead)
   const loc = locationText(lead)
@@ -557,7 +560,7 @@ export function LeadRow({ lead, selected, onSelectChange, showHandoff = false }:
       {/* Created At */}
       <TableCell>
         <span className="text-sm text-muted-foreground">
-          {formatRelativeTime(lead.createdAt)}
+          {formatRelativeTime(lead.createdAt, new Date(), locale)}
         </span>
       </TableCell>
       <LeadDetailSheet

@@ -70,5 +70,15 @@
   "Create": "Crear",
   "Rename List": "Cambiar nombre de lista",
   "Saving...": "Salvando...",
-  "Save": "Guardar"
+  "Save": "Guardar",
+  "People": "Personas",
+  "Local": "Negocios locales",
+  "Company": "Empresa",
+  "Domain": "Dominio",
+  "Influencer": "Creadores de contenido",
+  "All": "Todos",
+  "Email found": "Correo encontrado",
+  "Email not found": "Correo no encontrado",
+  "Potential": "Correo posible",
+  "No leads matching the \"{filter}\" filter. Try selecting a different filter.": "Ningún contacto potencial coincide con el filtro «{filter}». Prueba con otro filtro."
 }

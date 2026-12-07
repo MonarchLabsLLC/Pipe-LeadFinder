@@ -13,7 +13,7 @@ export const AUTO_LIST_ID = "__auto_new_list__"
 /** Matches `createListSchema` (name max 100). */
 const MAX_LIST_NAME = 100
 
-const TYPE_LABELS: Record<SearchTypeKey, string> = {
+export const TYPE_LABELS: Record<SearchTypeKey, string> = {
   PEOPLE: "People",
   LOCAL: "Local",
   COMPANY: "Company",

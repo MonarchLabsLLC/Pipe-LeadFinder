@@ -1,6 +1,6 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useFeatureCopy, useShellCopy } from "@/lib/localization/account-provider";
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -34,6 +34,7 @@ export function buildCrumbs(pathname: string): Crumb[] {
 /** The trail in the header, drawn like PipeLeads Suite's breadcrumb. */
 export function AppBreadcrumb() {
   const regionalText = useFeatureCopy("layout");
+  const shellText = useShellCopy()
   const pathname = usePathname()
   const crumbs = React.useMemo(() => buildCrumbs(pathname), [pathname])
   const lastIndex = crumbs.length - 1
@@ -63,17 +64,17 @@ export function AppBreadcrumb() {
               <li className={cn("min-w-0", !isLast && "hidden lg:block")}>
                 {isLast ? (
                   <span aria-current="page" className="block truncate font-medium text-foreground">
-                    {crumb.label}
+                    {shellText(crumb.label)}
                   </span>
                 ) : crumb.href ? (
                   <Link
                     href={crumb.href}
                     className="block truncate transition-colors hover:text-foreground"
                   >
-                    {crumb.label}
+                    {shellText(crumb.label)}
                   </Link>
                 ) : (
-                  <span className="block truncate">{crumb.label}</span>
+                  <span className="block truncate">{shellText(crumb.label)}</span>
                 )}
               </li>
             </React.Fragment>

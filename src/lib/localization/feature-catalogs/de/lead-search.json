@@ -70,5 +70,15 @@
   "Create": "Erstellen",
   "Rename List": "Liste umbenennt",
   "Saving...": "Speichern...",
-  "Save": "Speichern"
+  "Save": "Speichern",
+  "People": "Personen",
+  "Local": "Lokale Unternehmen",
+  "Company": "Unternehmen",
+  "Domain": "Domain",
+  "Influencer": "Creator",
+  "All": "Alle",
+  "Email found": "E-Mail-Adresse gefunden",
+  "Email not found": "Keine E-Mail-Adresse gefunden",
+  "Potential": "Mögliche E-Mail-Adresse",
+  "No leads matching the \"{filter}\" filter. Try selecting a different filter.": "Kein Lead entspricht dem Filter „{filter}“. Wählen Sie einen anderen Filter."
 }
