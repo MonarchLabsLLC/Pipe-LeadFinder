@@ -6,6 +6,7 @@ import { Check, Copy, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { AgentApproval, AgentMessage } from "./agent-api"
 import { AgentComposer } from "./agent-composer"
+import { SentAttachments, useAgentAttachments } from "./agent-attachments"
 import { AgentMarkdown } from "./agent-markdown"
 import { ChoiceQuestion } from "./choice-question"
 import { LeadResultsCard } from "./lead-results-card"
@@ -30,6 +31,7 @@ export function AgentConversation({
 }) {
   const regionalText = useFeatureCopy("agent");
   const [draft, setDraft] = useState("")
+  const attachments = useAgentAttachments()
   const end = useRef<HTMLDivElement>(null)
   const { timeline, runBusy, busy } = agent
   const lastKey = timeline.length
@@ -119,10 +121,13 @@ export function AgentConversation({
         <AgentComposer
           value={draft}
           onChange={setDraft}
+          attachments={attachments}
           onSubmit={async () => {
             const text = draft
+            const files = attachments.files.map((f) => f.file)
             setDraft("")
-            if (!(await agent.send(text))) setDraft(text)
+            if (await agent.send(text, { files })) attachments.clear()
+            else setDraft(text)
           }}
           disabled={busy || runBusy}
           pending={busy}
@@ -147,7 +152,8 @@ function MessageBubble({
 }) {
   if (message.role === "user")
     return (
-      <div className="flex justify-end animate-in fade-in-0 slide-in-from-bottom-1">
+      <div className="flex flex-col items-end gap-1.5 animate-in fade-in-0 slide-in-from-bottom-1">
+        <SentAttachments files={message.metadata?.attachments ?? []} className="max-w-[85%] justify-end" />
         <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm break-words whitespace-pre-wrap text-primary-foreground shadow-sm">
           {message.content}
         </p>

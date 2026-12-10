@@ -2,6 +2,7 @@
 
 import { useAccountLocale } from "@/lib/localization/account-provider"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { defaultAttachmentMessage } from "@/lib/agent-attachments"
 import {
   agentApi,
   AGENT_REFRESH_EVENT,
@@ -134,8 +135,12 @@ export function useAgentThread({
   )
 
   const send = useCallback(
-    async (text: string, options: { resourceIds?: string[]; newThread?: boolean } = {}) => {
-      const message = text.trim()
+    async (
+      text: string,
+      options: { resourceIds?: string[]; newThread?: boolean; files?: File[] } = {}
+    ) => {
+      const files = options.files ?? []
+      const message = text.trim() || (files.length ? defaultAttachmentMessage(files.length) : "")
       if (!message || busy || runBusy) return false
       setBusy(true)
       setError("")
@@ -146,14 +151,21 @@ export function useAgentThread({
           id = created.thread.id
           selectThread(id)
         }
-        await agentApi("chat", {
+        const payload = {
           threadId: id,
           message: message.slice(0, 8000),
           locale,
           resourceIds: options.resourceIds ?? resourceIds,
           leadIds: options.resourceIds ? [] : leadIds,
           idempotencyKey: crypto.randomUUID(),
-        })
+        }
+        if (files.length) {
+          // Files travel with the message in one multipart request.
+          const form = new FormData()
+          form.append("payload", JSON.stringify(payload))
+          for (const file of files) form.append("files", file, file.name)
+          await agentApi("chat", form)
+        } else await agentApi("chat", payload)
         refresh()
         window.dispatchEvent(new CustomEvent(AGENT_REFRESH_EVENT))
         return true
