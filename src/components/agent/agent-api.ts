@@ -1,3 +1,5 @@
+import type { AgentAttachmentSummary } from "@/lib/agent-attachments"
+
 /**
  * Browser side of the Lead Finder Agent API (/api/focused-agent/*): types and
  * the fetch helper shared by the new-search front door and the docked panel.
@@ -42,6 +44,8 @@ export type AgentMessage = {
     kind?: string
     lead?: string
     question?: AgentQuestion
+    /** Files the member sent with this message (names and sizes only). */
+    attachments?: AgentAttachmentSummary[]
   } | null
 }
 
@@ -155,21 +159,28 @@ export async function agentApi<T>(
   body?: unknown,
   signal?: AbortSignal
 ): Promise<T> {
+  const form = body instanceof FormData
   const response = await fetch(`/api/focused-agent/${path}`, {
     method: body === undefined ? "GET" : "POST",
     credentials: "same-origin",
     cache: "no-store",
     signal,
+    // The browser sets the multipart boundary for FormData itself.
     headers:
       body === undefined
         ? {}
-        : { "Content-Type": "application/json", "X-Focused-Agent-Action": "1" },
-    body: body === undefined ? undefined : JSON.stringify(body),
+        : form
+          ? { "X-Focused-Agent-Action": "1" }
+          : { "Content-Type": "application/json", "X-Focused-Agent-Action": "1" },
+    body: body === undefined ? undefined : form ? body : JSON.stringify(body),
   })
   const payload = await response.json().catch(() => null)
   if (!response.ok)
     throw new AgentApiError(
-      payload?.error?.message || "The Agent request failed.",
+      payload?.error?.message ||
+        (response.status === 413
+          ? "These files are too big. All files in one message can add up to 4 MB."
+          : "The Agent request failed."),
       response.status,
       payload?.error?.code
     )

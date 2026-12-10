@@ -77,7 +77,7 @@ function ProMaxFrontDoor({
         error={agent.error}
         threads={agent.state?.threads ?? []}
         onOpenThread={agent.selectThread}
-        onSend={(message) => agent.send(message, { newThread: true })}
+        onSend={(message, files) => agent.send(message, { newThread: true, files })}
       />
     )
 

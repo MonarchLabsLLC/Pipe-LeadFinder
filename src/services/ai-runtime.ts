@@ -18,6 +18,12 @@ export type AiProviderName = "openrouter"
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1" as const
 export const OPENROUTER_TEXT_MODEL = "deepseek/deepseek-v4.1-flash" as const
 export const OPENROUTER_TEXT_FALLBACK_MODELS = ["deepseek/deepseek-v4-flash-0731"] as const
+/**
+ * The Agent's model for messages with a picture attached (DeepSeek cannot see
+ * pictures). Must accept image input and tools. LEADFINDER_AGENT_VISION_MODEL
+ * overrides it.
+ */
+export const OPENROUTER_VISION_MODEL = "google/gemini-3.7-flash" as const
 export const OPENROUTER_APP_TITLE = "PipeLeads Lead Finder" as const
 const DEFAULT_APP_URL = "https://leadfinder.pipeleads.ai"
 
@@ -55,6 +61,15 @@ export function getAiRuntimeConfig(feature: AiRuntimeFeature): AiRuntimeConfig {
     provider: "openrouter",
     model,
     fallbackModels: OPENROUTER_TEXT_FALLBACK_MODELS.filter((m) => m !== model),
+  }
+}
+
+/** Runtime config for Agent runs that include a picture. */
+export function getAgentVisionConfig(): AiRuntimeConfig {
+  return {
+    provider: "openrouter",
+    model: process.env.LEADFINDER_AGENT_VISION_MODEL?.trim() || OPENROUTER_VISION_MODEL,
+    fallbackModels: [],
   }
 }
 
