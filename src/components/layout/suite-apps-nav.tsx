@@ -63,7 +63,7 @@ function useStoredOpen() {
 }
 
 /**
- * The suite's shared "Client Services Suite" section: all six apps in one
+ * The suite's shared "Client Services Suite" section: all seven apps in one
  * fixed order, expanded by default, the viewer's choice remembered. It reads
  * as one block: a dark title band over a lifted panel. Lead Finder is the
  * current app: bold with a dot, no fill (the fill marks the current page).
@@ -73,7 +73,7 @@ export function SuiteAppsNav() {
   const { state, isMobile } = useSidebar()
   const open = useStoredOpen()
 
-  // On the icon rail the header is hidden, so the six icons always show.
+  // On the icon rail the header is hidden, so the seven icons always show.
   const iconRail = state === "collapsed" && !isMobile
 
   return (
@@ -99,7 +99,7 @@ export function SuiteAppsNav() {
             <SidebarGroupContent className="p-1 group-data-[collapsible=icon]:p-0">
               <SidebarMenu>
                 {appItems.map((app) => (
-                  <SidebarMenuItem key={app.title}>
+                  <SidebarMenuItem key={app.key}>
                     <SidebarMenuButton
                       asChild
                       tooltip={app.title}

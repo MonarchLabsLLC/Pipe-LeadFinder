@@ -14,6 +14,7 @@ import {
   Puzzle,
   Receipt,
   Search,
+  Send,
   Tags,
   Webhook,
   type LucideIcon,
@@ -33,47 +34,60 @@ export const LEAD_FINDER_HOME = "/lead-search/new-search"
 
 export type NavItem = { title: string; url: string; icon: LucideIcon }
 
-export type AppItem = NavItem & { current: boolean }
+export type AppItem = NavItem & { key: string; current: boolean }
 
 /** Where the other suite apps are launched from (their ScalePlus launch URLs). */
 const SCALEPLUS_LAUNCH = "https://app.scaleplus.gg/app"
 
 /**
- * The suite's six apps, in the one order every PipeLeads-family app uses. CRM
+ * The suite's seven apps, in the one order every PipeLeads-family app uses. CRM
  * and ProjectBaser go straight to the Suite (the ScalePlus `pipeleads` and
- * `projectbaser` launch slugs open the legacy 1.0 apps); the rest launch
- * through ScalePlus. Lead Finder is this app, so it links to its own home.
+ * `projectbaser` launch slugs open the legacy 1.0 apps); Outreach Agent links
+ * directly; the rest launch through ScalePlus. Lead Finder is this app, so it
+ * links to its own home.
  */
 export const appItems: AppItem[] = [
+  { key: "leadfinder", title: "Lead Finder", url: LEAD_FINDER_HOME, icon: Search, current: true },
   {
-    title: "PipeLeads CRM",
-    url: `${PIPELEADS_SUITE_URL}/crm/pipeline`,
-    icon: BarChart3,
-    current: false,
-  },
-  { title: "Lead Finder", url: LEAD_FINDER_HOME, icon: Search, current: true },
-  {
-    title: "ProjectBaser",
-    url: `${PIPELEADS_SUITE_URL}/pm/boards`,
-    icon: FolderKanban,
+    key: "outreach",
+    title: "Outreach Agent",
+    url: "https://outreach.pipeleads.ai/today",
+    icon: Send,
     current: false,
   },
   {
+    key: "calendarbug",
     title: "CalendarBug",
     url: `${SCALEPLUS_LAUNCH}/calendarbug/launch`,
     icon: CalendarDays,
     current: false,
   },
   {
+    key: "pipeleads",
+    title: "PipeLeads CRM",
+    url: `${PIPELEADS_SUITE_URL}/crm/pipeline`,
+    icon: BarChart3,
+    current: false,
+  },
+  {
+    key: "invoicer",
     title: "Invoicer",
     url: `${SCALEPLUS_LAUNCH}/invoicer/launch`,
     icon: Receipt,
     current: false,
   },
   {
+    key: "docsigner",
     title: "DocSigner",
     url: `${SCALEPLUS_LAUNCH}/docsigner/launch`,
     icon: FileSignature,
+    current: false,
+  },
+  {
+    key: "projectbaser",
+    title: "ProjectBaser",
+    url: `${PIPELEADS_SUITE_URL}/pm/boards`,
+    icon: FolderKanban,
     current: false,
   },
 ]
