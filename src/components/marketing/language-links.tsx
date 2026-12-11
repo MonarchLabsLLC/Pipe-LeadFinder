@@ -13,8 +13,8 @@ export function MarketingLanguageLinks({locale}: {locale: AppLocale}) {
     if (preferred !== "en") location.replace(publicPath(preferred) + location.search + location.hash)
   }, [locale])
   return <details className="relative">
-    <summary aria-label={regions[locale].label} className="cursor-pointer whitespace-nowrap rounded-md border px-2 py-2 text-sm">
-      <span aria-hidden="true">{regions[locale].flag}</span> {regions[locale].country}
+    <summary aria-label={`${regions[locale].label}: ${regions[locale].name}`} className="list-none [&::-webkit-details-marker]:hidden cursor-pointer whitespace-nowrap rounded-md border px-2 py-2 text-sm">
+      <span aria-hidden="true">{regions[locale].flag}</span>
     </summary>
     <nav aria-label={regions[locale].label} className="absolute end-0 z-50 mt-2 grid min-w-40 rounded-md border bg-background p-1 shadow">
       {publicLocales.map(code => <a key={code} href={publicPath(code)} lang={regions[code].tag} hrefLang={regions[code].tag}
