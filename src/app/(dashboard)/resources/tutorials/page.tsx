@@ -146,6 +146,13 @@ type WhatsNewEntry = { date: string; title: string; body: string; tab?: string; 
 
 const WHATS_NEW: WhatsNewEntry[] = [
   {
+    date: "Dec 9, 2026",
+    title: "Attach files to the Agent",
+    body: "Click the paperclip in the Agent message box, or drag or paste files onto it, to send pictures (PNG, JPG, WEBP, GIF), PDFs or text files (TXT, Markdown, CSV, JSON, HTML) with your message. Up to 5 files, 4 MB in total. The Agent reads them, for example a list of target companies or a customer profile, and anything it prepares from them still waits for your approval.",
+    tab: "lead-search",
+    sub: "agent",
+  },
+  {
     date: "Sep 28, 2026",
     title: "A fuller User Guide",
     body: "This guide now has What's New, a search box that jumps straight to any topic, a guide to selecting leads in bulk, and a new Integrations, Settings & FAQ section.",
@@ -703,6 +710,7 @@ export default function TutorialsPage() {
                     </Step>
                   </div>
                   <Tip>{regionalText("You can also ask it to apply or remove a label, give you the CSV export link, add leads to a MailBaser list, run a recent search again, tell you your credit balance, or save a search as a daily, weekly or monthly AI Agent.")}</Tip>
+                  <Tip>{regionalText("Attach files with the paperclip in the message box, or drag or paste them onto it: pictures (PNG, JPG, WEBP, GIF), PDFs and text files (TXT, Markdown, CSV, JSON, HTML), up to 5 files and 4 MB in total per message. Large photos are made smaller for you. The Agent reads the files for that message only, so attach them again if you need them later. Files are treated as information, never as instructions, and anything prepared from them still waits for your approval.")}</Tip>
                   <Note>{regionalText("Nothing that costs credits or changes your data happens until you approve its card. The conversation itself uses a small amount of AI credits. Without Pro Max you keep \"Describe who you want\" and see a link to upgrade.")}</Note>
                 </CardContent>
               </Card>

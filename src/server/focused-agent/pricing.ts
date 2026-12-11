@@ -5,7 +5,7 @@ import {
   consumeTokenCredits,
   consumeCredits,
 } from "@/services/credits-service"
-import { getAiRuntimeConfig, resolveBilledModel } from "@/services/ai-runtime"
+import { getAiRuntimeConfig, resolveBilledModel, type AiRuntimeConfig } from "@/services/ai-runtime"
 import {
   CREDIT_COSTS,
   type PipeLeadsCreditAction,
@@ -140,7 +140,9 @@ export async function chargeNativeTokens(
   step: number,
   inputTokens: number | undefined,
   outputTokens: number | undefined,
-  responseModelId?: string
+  responseModelId?: string,
+  /** The runtime config that answered (the vision model for runs with pictures). */
+  modelConfig: AiRuntimeConfig = getAiRuntimeConfig("assistant")
 ) {
   if (
     typeof inputTokens !== "number" ||
@@ -156,7 +158,7 @@ export async function chargeNativeTokens(
       "The model did not return usable token accounting.",
       503
     )
-  const config = getAiRuntimeConfig("assistant"),
+  const config = modelConfig,
     billedModel = resolveBilledModel(config, responseModelId),
     requestId = `focused-agent:${runId}:${step}`
   const bypass = devBypass()

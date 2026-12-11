@@ -3,7 +3,9 @@ import {
   AiNotConfiguredError,
   OPENROUTER_TEXT_FALLBACK_MODELS,
   OPENROUTER_TEXT_MODEL,
+  OPENROUTER_VISION_MODEL,
   describeAiError,
+  getAgentVisionConfig,
   getAiLanguageModel,
   getAiRuntimeConfig,
   getOpenRouterApiKey,
@@ -26,6 +28,18 @@ describe("AI runtime — OpenRouter model selection", () => {
     }
     expect(OPENROUTER_TEXT_MODEL).toBe("deepseek/deepseek-v4.1-flash")
     expect(OPENROUTER_TEXT_FALLBACK_MODELS).toEqual(["deepseek/deepseek-v4-flash-0731"])
+  })
+
+  it("uses the vision model only for Agent runs with a picture", () => {
+    vi.stubEnv("LEADFINDER_AGENT_VISION_MODEL", "")
+    expect(OPENROUTER_VISION_MODEL).toBe("google/gemini-3.7-flash")
+    expect(getAgentVisionConfig()).toEqual({
+      provider: "openrouter",
+      model: "google/gemini-3.7-flash",
+      fallbackModels: [],
+    })
+    vi.stubEnv("LEADFINDER_AGENT_VISION_MODEL", " google/other-vision ")
+    expect(getAgentVisionConfig().model).toBe("google/other-vision")
   })
 
   it("lets LEADFINDER_AI_MODEL override the primary model", () => {

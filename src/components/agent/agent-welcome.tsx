@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { formatRelativeTime } from "@/lib/search-summary"
 import type { AgentThread } from "./agent-api"
 import { AgentComposer } from "./agent-composer"
+import { useAgentAttachments } from "./agent-attachments"
 
 type Category = {
   id: string
@@ -81,7 +82,7 @@ export function AgentWelcome({
   busy,
   error,
 }: {
-  onSend: (message: string) => Promise<boolean>
+  onSend: (message: string, files?: File[]) => Promise<boolean>
   threads: AgentThread[]
   onOpenThread: (id: string) => void
   busy: boolean
@@ -89,15 +90,20 @@ export function AgentWelcome({
 }) {
   const regionalText = useFeatureCopy("agent");
   const [text, setText] = useState("")
+  const attachments = useAgentAttachments()
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const category = AGENT_CATEGORIES.find((c) => c.id === categoryId) ?? null
   const prompts = category?.prompts ?? DEFAULT_PROMPTS
 
-  async function submit(value: string) {
+  async function submit(value: string, withFiles = false) {
     const trimmed = value.trim()
-    if (!trimmed) return
-    const message = category ? `${category.lead}: ${trimmed}` : trimmed
-    if (await onSend(message)) setText("")
+    const files = withFiles ? attachments.files.map((f) => f.file) : []
+    if (!trimmed && !files.length) return
+    const message = trimmed && category ? `${category.lead}: ${trimmed}` : trimmed
+    if (await onSend(message, files)) {
+      setText("")
+      if (files.length) attachments.clear()
+    }
   }
 
   return (
@@ -127,7 +133,8 @@ export function AgentWelcome({
             variant="hero"
             value={text}
             onChange={setText}
-            onSubmit={() => void submit(text)}
+            onSubmit={() => void submit(text, true)}
+            attachments={attachments}
             disabled={busy}
             pending={busy}
             placeholder={category ? regionalText(category.placeholder) : regionalText("e.g. dentists in Tampa who have an email address")}

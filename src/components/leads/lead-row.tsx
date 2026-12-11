@@ -207,7 +207,7 @@ function LeadScoreCell({ score }: { score: LeadScoreSummary | null }) {
             <div>
               <p className="text-sm font-semibold">{regionalText("Lead fit score")}</p>
               <p className="text-xs text-muted-foreground">
-                {score.model ? `Scored with ${score.model}` : regionalText("AI-ranked lead")}
+                {regionalText("AI-ranked lead")}
               </p>
             </div>
             <Badge variant="secondary" className={cn("tabular-nums", tone.labelClass)}>{score.score}/100</Badge>

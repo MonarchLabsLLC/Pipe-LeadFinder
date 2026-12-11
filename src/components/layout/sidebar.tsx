@@ -57,7 +57,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
 
       <SidebarContent>
-        {/* The suite's six apps, the same accordion in every PipeLeads app */}
+        {/* The suite's seven apps, the same accordion in every PipeLeads app */}
         <SuiteAppsNav />
 
         <SidebarSeparator />
