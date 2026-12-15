@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto"
 import { generateText } from "ai"
+import { tokenMeter } from "@/services/ai-usage"
 import { prisma } from "@/lib/prisma"
 import {
   buildLeadScorePromptTag,
@@ -13,6 +14,7 @@ import {
   resolveBilledModel,
 } from "@/services/ai-runtime"
 import { consumeTokenCredits } from "@/services/credits-service"
+import type { TokenMeter } from "@/types/credits"
 import type { Lead } from "@/generated/prisma/client"
 
 const LEAD_SCORING_AI_CONFIG = getAiRuntimeConfig("scoring")
@@ -170,6 +172,7 @@ export async function scoreLeadsForList({
   requireBillingSuccess?: boolean
   beforePersist?: () => Promise<void>
   onGenerated?: (result: {
+    meter: TokenMeter
     text: string
     model: string
     inputTokens: number | undefined
@@ -189,9 +192,9 @@ export async function scoreLeadsForList({
   const now = new Date().toISOString()
   const compactLeads = leads.map(compactLead)
 
-  const { text, usage, response } = await generateText({
+  const { text, usage, response, providerMetadata } = await generateText({
+    maxRetries: 0,
     model: getAiLanguageModel(LEAD_SCORING_AI_CONFIG),
-    ...(requireBillingSuccess ? { maxRetries: 0 } : {}),
     maxOutputTokens: Math.min(8_000, 500 + leads.length * 300),
     system: `You are a senior sales strategist ranking leads for outbound prospecting.
 Score each lead from 0 to 100 based on fit to the business context, seniority, relevance, company fit, data completeness, and likely outreach quality.
@@ -218,6 +221,7 @@ Return one JSON object for every lead using this exact shape:
   if (onGenerated) {
     // The focused Agent persists the provider result and charges before parsing.
     await onGenerated({
+      meter: tokenMeter(usage, providerMetadata),
       text,
       model: billedModel,
       inputTokens: usage.inputTokens,
@@ -232,6 +236,7 @@ Return one JSON object for every lead using this exact shape:
       {
         provider: LEAD_SCORING_AI_CONFIG.provider,
         model: billedModel,
+        ...tokenMeter(usage, providerMetadata),
         inputTokens: usage.inputTokens ?? 0,
         outputTokens: usage.outputTokens ?? 0,
         description: `Lead Finder AI lead scoring (${leads.length} leads)`,

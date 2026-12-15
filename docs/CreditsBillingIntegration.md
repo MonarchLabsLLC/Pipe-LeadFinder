@@ -72,19 +72,21 @@ These send a fixed `amount` to the `/api/micro/credits/consume` endpoint.
 
 ### 2. Token-Based Credits (every AI feature)
 
-The AI Assistant, AI Agents, lead scoring, the focused Agent and "Describe who you want" all run through **OpenRouter** with **`deepseek/deepseek-v4.1-flash`** (fallback **`deepseek/deepseek-v4-flash-0731`**), set up the same way as ClickCampaigns (`src/services/ai-runtime.ts`). Each call sends its real token usage to the microservice in the same `TextUsagePayload` shape ClickCampaigns uses.
+The AI Assistant, AI Agents, lead scoring, the focused Agent and "Describe who you want" use the text policy in `src/services/ai-runtime.ts`. It tries `deepseek/deepseek-v4.1-flash-1214` and then only `deepseek/deepseek-v4.1-flash`. Pictures keep their separate vision model. Each call reports the model that answered. Provider rotation within one model produces one charge.
 
 **Payload example** (token-based, built by `buildTokenConsumeBody()`):
 ```json
 {
   "provider": "openrouter",
-  "model": "deepseek/deepseek-v4.1-flash",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
   "inputTokens": 1250,
+  "cachedTokens": 250,
+  "providerCostUsd": 0.0001265,
   "outputTokens": 450,
   "description": "Lead Finder AI assistant (SUMMARY)",
-  "metadata": { "feature": "assistant", "actionType": "SUMMARY", "appName": "PipeLeads" },
+  "metadata": { "feature": "assistant", "actionType": "SUMMARY", "appName": "PipeLeads", "upstreamProvider": "Relace", "inputTokens": 1250, "cachedTokens": 250, "outputTokens": 450 },
   "appName": "PipeLeads",
-  "idempotencyKey": "optional"
+  "idempotencyKey": "PipeLeads:assistant:example"
 }
 ```
 
@@ -96,12 +98,12 @@ The AI Assistant, AI Agents, lead scoring, the focused Agent and "Describe who y
 
 ### 1. Verify the DeepSeek rows are in the Pricing Table
 
-Both models are seeded by ScaleCredits migration `0020_seed_deepseek_v41_flash_pricing.sql` (shared with ClickCampaigns). Check **Admin > Pricing Configuration > Text Models**:
+Before rollout, verify both model IDs in the shared pricing registry. Keep the existing multipliers, display scale and historical rates. The 1214 Relace base rate for cached input is $0.006 per million. Cache hits are included in input tokens. The signed request forwards OpenRouter’s reported USD cost when available, separately from customer credits. Keep the cached count in metadata for services that do not yet accept it at the top level.
 
 | Model | Input / 1M | Output / 1M | Multiplier |
 |-------|-----------|-------------|-----------|
 | `deepseek/deepseek-v4.1-flash` | `$0.15` | `$0.60` | `2.0` |
-| `deepseek/deepseek-v4-flash-0731` | `$0.14` | `$0.28` | `2.0` |
+| `deepseek/deepseek-v4.1-flash-1214` | `$0.08` | `$0.10` | `2.0` |
 
 If `LEADFINDER_AI_MODEL` is ever set to another model, that model needs its own row first.
 
@@ -186,15 +188,15 @@ These are the Apify actors we call. PipeLeads pays Apify per actor run — this 
 
 ## AI Costs (OpenRouter DeepSeek V4.1 Flash)
 
-**Current model:** `deepseek/deepseek-v4.1-flash` (fallback `deepseek/deepseek-v4-flash-0731`), reasoning off.
+Uncached 1214 examples at the Relace base rate, before multipliers
 
-| Model | Provider | Input Price | Output Price | Typical Action | Est. Tokens | Est. Cost |
-|-------|----------|------------|-------------|----------------|-------------|-----------|
-| `deepseek/deepseek-v4.1-flash` | OpenRouter | $0.15/1M | $0.60/1M | DM generation | ~1,500 in / ~500 out | ~$0.0005 |
-| `deepseek/deepseek-v4.1-flash` | OpenRouter | $0.15/1M | $0.60/1M | Summary | ~2,000 in / ~800 out | ~$0.0008 |
-| `deepseek/deepseek-v4.1-flash` | OpenRouter | $0.15/1M | $0.60/1M | Search interpretation | ~1,200 in / ~150 out | ~$0.0003 |
+| Action | Input tokens | Output tokens | Estimated USD |
+|---|---:|---:|---:|
+| DM generation | 1,500 | 500 | $0.000170 |
+| Summary | 2,000 | 800 | $0.000240 |
+| Search interpretation | 1,200 | 150 | $0.000111 |
 
-At the 2x model multiplier (2,000 credits per dollar) a typical action costs about 1-3 credits.
+A summary with 1,250 input tokens including 250 cache hits and 450 output tokens costs $0.0001265 at that rate. Other endpoints may report different costs. If the backup answers, the same token counts go to the undated model’s pricing row.
 
 ---
 
@@ -223,7 +225,7 @@ At the 2x model multiplier (2,000 credits per dollar) a typical action costs abo
 - [ ] Run an AI Assistant action — verify token-based credits in ledger
 - [ ] Set balance to negative in admin — verify searches are blocked with 402
 - [ ] Click Credit Wallet — verify it opens credits.scaleplus.gg
-- [ ] Verify `deepseek/deepseek-v4.1-flash` and `deepseek/deepseek-v4-flash-0731` pricing rows exist in ScaleCredits admin
+- [ ] Verify `deepseek/deepseek-v4.1-flash` and `deepseek/deepseek-v4.1-flash-1214` pricing rows exist in ScaleCredits admin
 - [ ] Verify `pipe-leadfinder` row exists in project_multipliers
 - [ ] (Production) Set INTERNAL_WEBHOOK_SECRET in both apps
 - [ ] Review enrichment credit pricing — may need increase for margin

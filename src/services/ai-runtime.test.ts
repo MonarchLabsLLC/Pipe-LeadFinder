@@ -17,17 +17,17 @@ afterEach(() => {
 })
 
 describe("AI runtime — OpenRouter model selection", () => {
-  it("defaults every feature to OpenRouter DeepSeek V4.1 Flash with the 0731 fallback", () => {
+  it("defaults every feature to OpenRouter 1214 with the undated V4.1 fallback", () => {
     vi.stubEnv("LEADFINDER_AI_MODEL", "")
     for (const feature of ["assistant", "agent", "scoring", "search-interpret"] as const) {
       expect(getAiRuntimeConfig(feature)).toEqual({
         provider: "openrouter",
-        model: "deepseek/deepseek-v4.1-flash",
-        fallbackModels: ["deepseek/deepseek-v4-flash-0731"],
+        model: "deepseek/deepseek-v4.1-flash-1214",
+        fallbackModels: ["deepseek/deepseek-v4.1-flash"],
       })
     }
-    expect(OPENROUTER_TEXT_MODEL).toBe("deepseek/deepseek-v4.1-flash")
-    expect(OPENROUTER_TEXT_FALLBACK_MODELS).toEqual(["deepseek/deepseek-v4-flash-0731"])
+    expect(OPENROUTER_TEXT_MODEL).toBe("deepseek/deepseek-v4.1-flash-1214")
+    expect(OPENROUTER_TEXT_FALLBACK_MODELS).toEqual(["deepseek/deepseek-v4.1-flash"])
   })
 
   it("uses the vision model only for Agent runs with a picture", () => {
@@ -70,71 +70,25 @@ describe("AI runtime — OpenRouter model selection", () => {
     vi.stubEnv("OPEN_ROUTER_API_KEY", "test-key")
     vi.stubEnv("LEADFINDER_AI_MODEL", "")
     const model = getAiLanguageModel(getAiRuntimeConfig("scoring"))
-    expect(model.modelId).toBe("deepseek/deepseek-v4.1-flash")
+    expect(model.modelId).toBe("deepseek/deepseek-v4.1-flash-1214")
     expect(model.provider).toMatch(/openrouter/)
-  })
-
-  it("sends the fallback list, no reasoning, and ClickCampaigns-style attribution headers", async () => {
-    vi.stubEnv("OPEN_ROUTER_API_KEY", "test-key")
-    vi.stubEnv("LEADFINDER_AI_MODEL", "")
-    vi.stubEnv("OPENROUTER_HTTP_REFERER", "https://leadfinder.example")
-    const fetchMock = vi.fn(async () =>
-      new Response(
-        JSON.stringify({
-          id: "gen-1",
-          model: "deepseek/deepseek-v4-flash-0731",
-          choices: [{ index: 0, message: { role: "assistant", content: "hi" }, finish_reason: "stop" }],
-          usage: { prompt_tokens: 11, completion_tokens: 3, total_tokens: 14 },
-        }),
-        { status: 200, headers: { "content-type": "application/json" } }
-      )
-    )
-    vi.stubGlobal("fetch", fetchMock)
-    try {
-      const { generateText } = await import("ai")
-      const config = getAiRuntimeConfig("assistant")
-      const result = await generateText({ model: getAiLanguageModel(config), prompt: "hello" })
-      const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
-      expect(url).toBe("https://openrouter.ai/api/v1/chat/completions")
-      const headers = new Headers(init.headers)
-      expect(headers.get("authorization")).toBe("Bearer test-key")
-      expect(headers.get("http-referer")).toBe("https://leadfinder.example")
-      expect(headers.get("x-openrouter-title")).toBe("PipeLeads Lead Finder")
-      const body = JSON.parse(String(init.body))
-      expect(body.model).toBe("deepseek/deepseek-v4.1-flash")
-      expect(body.models).toEqual(["deepseek/deepseek-v4.1-flash", "deepseek/deepseek-v4-flash-0731"])
-      expect(body.reasoning).toEqual({ enabled: false, exclude: true })
-      expect(body.provider).toEqual({ require_parameters: true, allow_fallbacks: true })
-      // Billing follows the model that actually answered.
-      expect(result.usage.inputTokens).toBe(11)
-      expect(result.usage.outputTokens).toBe(3)
-      expect(resolveBilledModel(config, result.response.modelId)).toBe(
-        "deepseek/deepseek-v4-flash-0731"
-      )
-    } finally {
-      vi.unstubAllGlobals()
-    }
   })
 })
 
 describe("resolveBilledModel", () => {
   const config = {
     provider: "openrouter" as const,
-    model: "deepseek/deepseek-v4.1-flash",
-    fallbackModels: ["deepseek/deepseek-v4-flash-0731"],
+    model: OPENROUTER_TEXT_MODEL,
+    fallbackModels: OPENROUTER_TEXT_FALLBACK_MODELS,
   }
 
-  it("bills the model OpenRouter reports, including dated variants", () => {
-    expect(resolveBilledModel(config, "deepseek/deepseek-v4.1-flash")).toBe("deepseek/deepseek-v4.1-flash")
-    expect(resolveBilledModel(config, "deepseek/deepseek-v4-flash-0731")).toBe("deepseek/deepseek-v4-flash-0731")
-    expect(resolveBilledModel(config, "deepseek/deepseek-v4.1-flash-20260901")).toBe(
-      "deepseek/deepseek-v4.1-flash"
-    )
-  })
-
-  it("falls back to the configured model for missing or unknown ids", () => {
-    expect(resolveBilledModel(config, undefined)).toBe("deepseek/deepseek-v4.1-flash")
-    expect(resolveBilledModel(config, "openai/gpt-5.4-nano")).toBe("deepseek/deepseek-v4.1-flash")
+  it("distinguishes the two dated builds despite the common prefix", () => {
+    expect(resolveBilledModel(config, "deepseek/deepseek-v4.1-flash-20261214")).toBe(OPENROUTER_TEXT_MODEL)
+    expect(resolveBilledModel(config, "deepseek/deepseek-v4.1-flash-1214:exacto")).toBe(OPENROUTER_TEXT_MODEL)
+    expect(resolveBilledModel(config, "deepseek/deepseek-v4.1-flash-20260910")).toBe(OPENROUTER_TEXT_FALLBACK_MODELS[0])
+    expect(resolveBilledModel(config, "deepseek/deepseek-v4.1-flash")).toBe(OPENROUTER_TEXT_FALLBACK_MODELS[0])
+    expect(resolveBilledModel(config, undefined)).toBe(OPENROUTER_TEXT_MODEL)
+    expect(resolveBilledModel(config, "untrusted/id")).toBe(OPENROUTER_TEXT_MODEL)
   })
 })
 

@@ -14,7 +14,7 @@ describe("AI token billing payload (ClickCampaigns TextUsagePayload shape)", () 
   it("sends provider, model, real token counts, description and metadata", () => {
     const body = buildTokenConsumeBody({
       provider: "openrouter",
-      model: "deepseek/deepseek-v4.1-flash",
+      model: "deepseek/deepseek-v4.1-flash-1214",
       inputTokens: 1234,
       outputTokens: 567,
       description: "Lead Finder AI search interpretation",
@@ -23,7 +23,7 @@ describe("AI token billing payload (ClickCampaigns TextUsagePayload shape)", () 
     })
     expect(body).toEqual({
       provider: "openrouter",
-      model: "deepseek/deepseek-v4.1-flash",
+      model: "deepseek/deepseek-v4.1-flash-1214",
       inputTokens: 1234,
       outputTokens: 567,
       description: "Lead Finder AI search interpretation",
@@ -41,11 +41,11 @@ describe("AI token billing payload (ClickCampaigns TextUsagePayload shape)", () 
   it("gives a default description and omits an absent idempotency key", () => {
     const body = buildTokenConsumeBody({
       provider: "openrouter",
-      model: "deepseek/deepseek-v4-flash-0731",
+      model: "deepseek/deepseek-v4.1-flash",
       inputTokens: 10,
       outputTokens: 2,
     })
-    expect(body.description).toBe("Lead Finder AI (deepseek/deepseek-v4-flash-0731)")
+    expect(body.description).toBe("Lead Finder AI (deepseek/deepseek-v4.1-flash)")
     expect(body).not.toHaveProperty("idempotencyKey")
   })
 
@@ -58,8 +58,11 @@ describe("AI token billing payload (ClickCampaigns TextUsagePayload shape)", () 
       USER_UUID,
       {
         provider: "openrouter",
-        model: "deepseek/deepseek-v4.1-flash",
+        model: "deepseek/deepseek-v4.1-flash-1214",
         inputTokens: 100,
+        cachedTokens: 42,
+        providerCostUsd: 0.00001,
+        upstreamProvider: "Relace",
         outputTokens: 50,
         description: "Lead Finder AI assistant (SUMMARY)",
         metadata: { feature: "assistant" },
@@ -73,8 +76,11 @@ describe("AI token billing payload (ClickCampaigns TextUsagePayload shape)", () 
     const body = JSON.parse(String(init.body))
     expect(body).toMatchObject({
       provider: "openrouter",
-      model: "deepseek/deepseek-v4.1-flash",
+      model: "deepseek/deepseek-v4.1-flash-1214",
       inputTokens: 100,
+      cachedTokens: 42,
+      providerCostUsd: 0.00001,
+      metadata: { cachedTokens: 42, upstreamProvider: "Relace" },
       outputTokens: 50,
       description: "Lead Finder AI assistant (SUMMARY)",
       appName: "PipeLeads",

@@ -13,6 +13,7 @@ import {
   consumeTokenCredits,
   ensureCreditsAvailable,
 } from "@/services/credits-service"
+import type { TokenMeter } from "@/types/credits"
 import { getAiRuntimeConfig } from "@/services/ai-runtime"
 
 const payloadSchema = z.object({
@@ -138,6 +139,7 @@ export async function processBulkJob(jobRunId: string) {
                 await requireApprovedJob(jobRunId, false)
               },
               onGenerated: async (r: {
+                meter: TokenMeter
                 text: string
                 model: string
                 inputTokens: number | undefined
@@ -151,6 +153,7 @@ export async function processBulkJob(jobRunId: string) {
                       batch: index,
                       text: r.text,
                       model: r.model,
+                      ...r.meter,
                       inputTokens: r.inputTokens ?? null,
                       outputTokens: r.outputTokens ?? null,
                     },
@@ -167,6 +170,7 @@ export async function processBulkJob(jobRunId: string) {
                   payload.userId,
                   {
                     provider: config.provider,
+                    ...r.meter,
                     model: r.model,
                     description: `Lead Finder AI lead scoring (${batch.length} leads)`,
                     metadata: { feature: "scoring", jobRunId, batch: index },

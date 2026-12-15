@@ -1410,7 +1410,7 @@ export default function TutorialsPage() {
                 <CardContent className="space-y-5">
                   <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("The AI Assistant creates personalized outreach content for any lead in your list. It uses the lead's name, job title, company, and location — combined with your business profile — to generate messages that actually sound like they were written for that specific person.")}</p>
                   <p className="text-sm text-muted-foreground">
-                    <strong>{regionalText("AI actions use regular AI credits")}</strong>{" "}{regionalText("based on token usage, using the AI API keys configured in Settings.")}</p>
+                    <strong>{regionalText("AI actions use regular AI credits")}</strong>{" "}{regionalText("based on the input and output tokens used by the model that answers. If DeepSeek V4.1 Flash 1214 is unavailable, Lead Finder can use the previous V4.1 Flash model at its own rate.")}</p>
 
                   <div className="space-y-3">
                     <p className="text-sm font-semibold">{regionalText("How to use AI Assistant on a lead:")}</p>
