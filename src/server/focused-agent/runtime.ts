@@ -1,5 +1,6 @@
 import { generateText, tool, type ModelMessage, type ToolSet } from "ai"
 import { z } from "zod"
+import { tokenMeter } from "@/services/ai-usage"
 import { MARKETING_LOCALES, type AppLocale } from "@/lib/localization/message"
 import { prisma } from "@/lib/prisma"
 import { getAgentVisionConfig, getAiLanguageModel, getAiRuntimeConfig } from "@/services/ai-runtime"
@@ -446,7 +447,8 @@ export async function runChat(runId: string) {
         response.usage.inputTokens,
         response.usage.outputTokens,
         response.response.modelId,
-        config
+        config,
+        tokenMeter(response.usage, response.providerMetadata)
       )
       messages.push(...response.response.messages)
       if (!response.toolCalls.length) {

@@ -21,6 +21,8 @@ import {
   getAiRuntimeConfig,
   resolveBilledModel,
 } from "@/services/ai-runtime"
+import { tokenMeter } from "@/services/ai-usage"
+import type { TokenMeter } from "@/types/credits"
 import { consumeTokenCredits } from "@/services/credits-service"
 import {
   SEARCH_RESULT_LIMITS,
@@ -186,7 +188,8 @@ function cleanExplanation(searchType: SearchTypeKey, raw: string) {
 }
 
 export interface InterpretDeps {
-  generate: (text: string) => Promise<{
+  generate: (text: string, signal?: AbortSignal) => Promise<{
+    meter?: TokenMeter
     output: InterpretModelOutput
     usage: { inputTokens?: number; outputTokens?: number }
     /** The model OpenRouter reports as having answered. */
@@ -216,16 +219,21 @@ export function repairInterpretOutput(text: string | undefined): InterpretModelO
   }
 }
 
-export async function generateWithModel(text: string) {
+export async function generateWithModel(text: string, signal?: AbortSignal) {
+  // Structured validation can throw after the SDK has finished the paid step.
+  let completedMeter: TokenMeter | undefined
   try {
-    const { output, usage, response } = await generateText({
+    const { output, usage, response, providerMetadata } = await generateText({
+      maxRetries: 0,
+      abortSignal: signal,
+      onStepFinish: (step) => { completedMeter = tokenMeter(step.usage, step.providerMetadata) },
       model: getAiLanguageModel(INTERPRET_AI_CONFIG),
       output: Output.object({ schema: interpretModelSchema, name: "lead_search" }),
       system: SYSTEM_PROMPT,
       prompt: text,
       maxOutputTokens: 2_000,
     })
-    return { output, usage, modelId: response?.modelId }
+    return { output, usage, modelId: response?.modelId, meter: tokenMeter(usage, providerMetadata) }
   } catch (error) {
     // Tokens were spent even though the JSON did not validate: keep them for
     // billing and fall back to the lenient parse, or "unclear".
@@ -233,6 +241,7 @@ export async function generateWithModel(text: string) {
       return {
         output: repairInterpretOutput(error.text) ?? UNCLEAR_OUTPUT,
         usage: error.usage ?? {},
+        meter: completedMeter ?? tokenMeter(error.usage),
         modelId: error.response?.modelId,
       }
     }
@@ -243,16 +252,17 @@ export async function generateWithModel(text: string) {
 const defaultDeps: InterpretDeps = { generate: generateWithModel, bill: consumeTokenCredits }
 
 export async function interpretSearch(
-  input: { text: string; userId: string; email?: string | null; idempotencyKey?: string },
+  input: { text: string; userId: string; email?: string | null; idempotencyKey?: string; signal?: AbortSignal },
   deps: InterpretDeps = defaultDeps
 ): Promise<InterpretResult> {
-  const { output, usage, modelId } = await deps.generate(input.text)
+  const { output, usage, modelId, meter } = await deps.generate(input.text, input.signal)
 
   // Tokens were spent whatever the answer, so bill like every other AI action.
   if (usage?.inputTokens || usage?.outputTokens) {
     await deps.bill(
       input.userId,
       {
+        ...meter,
         provider: INTERPRET_AI_CONFIG.provider,
         model: resolveBilledModel(INTERPRET_AI_CONFIG, modelId),
         inputTokens: usage.inputTokens ?? 0,

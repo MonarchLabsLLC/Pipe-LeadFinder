@@ -3,21 +3,15 @@ import {
   type OpenRouterProviderOptions,
 } from "@openrouter/ai-sdk-provider"
 
-/**
- * One AI runtime for every Lead Finder feature (assistant, Agent, scoring,
- * "Describe who you want"). It mirrors the ClickCampaigns OpenRouter setup:
- * same base URL, same key variables, same attribution headers, DeepSeek V4.1
- * Flash with the V4 Flash 0731 fallback, reasoning switched off for these
- * short structured tasks. Generation, stored result metadata and ScaleCredits
- * token billing all read the model from here so they cannot drift apart.
- */
+import { BACKUP, PRIMARY, OPENROUTER_BASE_URL, canonicalModel, managedFetch } from "./openrouter-routing"
+
+export { OPENROUTER_BASE_URL }
+export const OPENROUTER_TEXT_MODEL = PRIMARY
+export const OPENROUTER_TEXT_FALLBACK_MODELS = [BACKUP] as const
 
 export type AiRuntimeFeature = "assistant" | "agent" | "scoring" | "search-interpret"
 export type AiProviderName = "openrouter"
 
-export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1" as const
-export const OPENROUTER_TEXT_MODEL = "deepseek/deepseek-v4.1-flash" as const
-export const OPENROUTER_TEXT_FALLBACK_MODELS = ["deepseek/deepseek-v4-flash-0731"] as const
 /**
  * The Agent's model for messages with a picture attached (DeepSeek cannot see
  * pictures). Must accept image input and tools. LEADFINDER_AGENT_VISION_MODEL
@@ -34,7 +28,7 @@ export interface AiRuntimeConfig {
   provider: AiProviderName
   /** Primary model, from LEADFINDER_AI_MODEL or DeepSeek V4.1 Flash. */
   model: string
-  /** Tried in order by OpenRouter when the primary model is unavailable. */
+  /** The managed route uses separate requests for model-specific policies. */
   fallbackModels: readonly string[]
 }
 
@@ -60,7 +54,7 @@ export function getAiRuntimeConfig(feature: AiRuntimeFeature): AiRuntimeConfig {
   return {
     provider: "openrouter",
     model,
-    fallbackModels: OPENROUTER_TEXT_FALLBACK_MODELS.filter((m) => m !== model),
+    fallbackModels: model === PRIMARY ? OPENROUTER_TEXT_FALLBACK_MODELS : [],
   }
 }
 
@@ -73,11 +67,14 @@ export function getAgentVisionConfig(): AiRuntimeConfig {
   }
 }
 
-export function getAiLanguageModel(config: AiRuntimeConfig) {
+export function getAiLanguageModel(config: AiRuntimeConfig, onRoute?: (model: string) => void) {
   const apiKey = getOpenRouterApiKey()
   if (!apiKey) throw new AiNotConfiguredError()
   const provider = createOpenRouter({
     apiKey,
+    ...(config.model === PRIMARY && config.fallbackModels.includes(BACKUP)
+      ? { fetch: managedFetch(onRoute) }
+      : {}),
     baseURL: OPENROUTER_BASE_URL,
     compatibility: "strict",
     appName: OPENROUTER_APP_TITLE,
@@ -88,11 +85,7 @@ export function getAiLanguageModel(config: AiRuntimeConfig) {
       DEFAULT_APP_URL,
   })
   return provider.chat(config.model, {
-    // OpenRouter falls through this list server-side when the primary fails.
-    ...(config.fallbackModels.length
-      ? { models: [config.model, ...config.fallbackModels] }
-      : {}),
-    // Same as ClickCampaigns' non-"high" roles: no paid reasoning tokens.
+    // Short structured tasks do not need reasoning.
     reasoning: { enabled: false, exclude: true } as OpenRouterProviderOptions["reasoning"],
     // Only route to hosts that honour json_schema / tools when we send them.
     provider: { require_parameters: true, allow_fallbacks: true },
@@ -111,6 +104,9 @@ export function resolveBilledModel(
 ): string {
   const candidates = [config.model, ...config.fallbackModels]
   if (!responseModelId) return config.model
+  if (config.model === PRIMARY && config.fallbackModels.includes(BACKUP)) {
+    return canonicalModel(responseModelId) ?? config.model
+  }
   const exact = candidates.find((m) => m === responseModelId)
   if (exact) return exact
   const prefixed = candidates

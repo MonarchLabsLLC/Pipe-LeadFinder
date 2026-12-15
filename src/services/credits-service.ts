@@ -516,9 +516,13 @@ export function buildTokenConsumeBody(usage: TokenUsagePayload) {
     model: usage.model,
     inputTokens: Math.max(0, Math.round(usage.inputTokens)),
     outputTokens: Math.max(0, Math.round(usage.outputTokens)),
+    ...(usage.cachedTokens !== undefined ? { cachedTokens: usage.cachedTokens } : {}),
+    ...(usage.providerCostUsd !== undefined ? { providerCostUsd: usage.providerCostUsd } : {}),
     description: usage.description || `Lead Finder AI (${usage.model})`,
     metadata: {
       ...usage.metadata,
+      ...(usage.upstreamProvider ? { upstreamProvider: usage.upstreamProvider } : {}),
+      ...(usage.cachedTokens !== undefined ? { cachedTokens: usage.cachedTokens } : {}),
       appName: APP_NAME,
       inputTokens: Math.max(0, Math.round(usage.inputTokens)),
       outputTokens: Math.max(0, Math.round(usage.outputTokens)),

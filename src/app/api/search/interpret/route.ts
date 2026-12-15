@@ -38,6 +38,7 @@ export async function POST(req: NextRequest) {
   try {
     const result = await interpretSearch({
       text: parsed.data.text,
+      signal: req.signal,
       userId: scope.tenantUserId,
       email: scope.tenantEmail,
       idempotencyKey: req.headers.get("idempotency-key") ?? undefined,

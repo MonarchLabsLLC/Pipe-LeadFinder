@@ -30,7 +30,8 @@ const state = vi.hoisted(() => ({
   price: 7,
   configured: true,
   charges: [] as unknown[],
-  tokenCharges: 0,
+  tokenCharges: [] as unknown[],
+  responseModels: [] as string[],
   billingFails: false,
   generations: 0,
   systemPrompt: "",
@@ -107,8 +108,8 @@ vi.mock("@/services/credits-service", () => ({
     state.charges.push(input)
     return { success: !state.billingFails }
   },
-  consumeTokenCredits: async () => {
-    state.tokenCharges++
+  consumeTokenCredits: async (_id: string, input: unknown) => {
+    state.tokenCharges.push(input)
     return { success: !state.billingFails }
   },
 }))
@@ -131,8 +132,10 @@ vi.mock("ai", async (importOriginal) => ({
     return {
       text: "**Saved answer**\n\nChoose an existing list to start.",
       toolCalls: calls,
-      usage: { inputTokens: 10, outputTokens: 5 },
+      usage: { inputTokens: 10, outputTokens: 5, inputTokenDetails: { cacheReadTokens: 3 } },
+      providerMetadata: { openrouter: { provider: "Relace", usage: { cost: 0.000001 } } },
       response: {
+        modelId: state.responseModels.shift() ?? state.lastModel,
         messages: [
           { role: "assistant", content: "Choose an existing list to start." },
         ],
@@ -271,7 +274,8 @@ describe.skipIf(!enabled)(
         price: 7,
         configured: true,
         charges: [],
-        tokenCharges: 0,
+        tokenCharges: [],
+        responseModels: [],
         billingFails: false,
         generations: 0,
   systemPrompt: "",
@@ -591,14 +595,18 @@ describe.skipIf(!enabled)(
           "approve"
         ),
         scoreJob = (queued.result as { jobId: string }).jobId
+      state.responseModels = ["deepseek/deepseek-v4.1-flash-20260910"]
       await expect(
         runTrackedJob(scoreJob, () => processBulkJob(scoreJob))
       ).rejects.toThrow("JSON array")
-      expect(state.tokenCharges).toBe(1)
+      expect(state.tokenCharges[0]).toMatchObject({
+        model: "deepseek/deepseek-v4.1-flash", cachedTokens: 3, providerCostUsd: 0.000001,
+      })
+      expect(state.tokenCharges).toHaveLength(1)
       await expect(
         runTrackedJob(scoreJob, () => processBulkJob(scoreJob))
       ).rejects.toThrow("will not be automatically repeated")
-      expect(state.tokenCharges).toBe(1)
+      expect(state.tokenCharges).toHaveLength(1)
     })
     it("recovers a lost worker as needs-review without replaying paid work", async () => {
       const a = await actor(),
@@ -640,6 +648,27 @@ describe.skipIf(!enabled)(
       expect(result.response.status).toBe(200)
       expect((await result.replay()).status).toBe(409)
     })
+    it("bills a primary tool step and its backup follow-up once each", async () => {
+      const a = await actor()
+      const thread = await createThread(a)
+      const { runId } = await enqueueChat(a, {
+        threadId: thread.id, message: "Show my lists", resourceIds: [], leadIds: [],
+        idempotencyKey: randomUUID(),
+      })
+      state.responseModels = ["deepseek/deepseek-v4.1-flash-20261214", "deepseek/deepseek-v4.1-flash-20260910"]
+      state.modelCalls = [{ toolName: "list_resources", toolCallId: "list1", input: {} }]
+      await runChat(runId)
+      await runChat(runId)
+      expect(state.generations).toBe(2)
+      expect(state.tokenCharges).toEqual(
+        ["deepseek/deepseek-v4.1-flash-1214", "deepseek/deepseek-v4.1-flash"].map((model, step) =>
+          expect.objectContaining({
+            model, idempotencyKey: `focused-agent:${runId}:${step}`, upstreamProvider: "Relace",
+            cachedTokens: 3, providerCostUsd: 0.000001, inputTokens: 10, outputTokens: 5,
+          })
+        )
+      )
+    })
     it("restores private history, charges actual tokens once and stops uncertain billing before tools", async () => {
       const a = await actor(),
         thread = await createThread(a),
@@ -658,7 +687,7 @@ describe.skipIf(!enabled)(
       expect(state.generations).toBe(1)
       expect(state.systemPrompt).toContain("Spanish (Spain) for member-facing answers")
       expect(state.systemPrompt).toContain("structured tool arguments, and quoted customer data intact")
-      expect(state.tokenCharges).toBe(1)
+      expect(state.tokenCharges).toHaveLength(1)
       const saved = await getState(a, thread.id)
       expect(saved.messages.map((m) => m.role)).toEqual(["user", "assistant"])
       await expect(
@@ -737,7 +766,7 @@ describe.skipIf(!enabled)(
       // The next message goes back to DeepSeek and only names the earlier files.
       const next = await enqueueChat(a, JSON.parse(payload("Thanks")))
       await runChat(next.runId)
-      expect(state.lastModel).toBe("deepseek/deepseek-v4.1-flash")
+      expect(state.lastModel).toBe("deepseek/deepseek-v4.1-flash-1214")
       expect(JSON.stringify(state.lastMessages)).toContain("not included any more")
       expect(JSON.stringify(state.lastMessages)).not.toContain('"type":"image"')
       // A renamed binary is refused in plain words before anything runs.

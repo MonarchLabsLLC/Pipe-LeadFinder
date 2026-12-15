@@ -348,7 +348,7 @@
   "Generate personalized messages and content for each lead": "Generar mensajes personalizados y contenido para cada lead",
   "The AI Assistant creates personalized outreach content for any lead in your list. It uses the lead's name, job title, company, and location — combined with your business profile — to generate messages that actually sound like they were written for that specific person.": "El asistente de AI crea contenido de extensión personalizado para cualquier lead en su lista. Utiliza el nombre, el título de trabajo, la empresa y la ubicación del lead —combinados con su perfil de negocio— para generar mensajes que realmente suenan como si estuvieran escritos para esa persona específica.",
   "AI actions use regular AI credits": "Las acciones de AI utilizan créditos regulares de AI",
-  "based on token usage, using the AI API keys configured in Settings.": "basado en el uso de tokens, utilizando las teclas AI API configuradas en Configuración.",
+  "based on the input and output tokens used by the model that answers. If DeepSeek V4.1 Flash 1214 is unavailable, Lead Finder can use the previous V4.1 Flash model at its own rate.": "según los tokens de entrada y salida del modelo que responde. Si DeepSeek V4.1 Flash 1214 no está disponible, Lead Finder puede usar la versión anterior de V4.1 Flash con su propia tarifa.",
   "How to use AI Assistant on a lead:": "Cómo usar AI Assistant en un contacto:",
   "Open your list": "Abra su lista",
   "Navigate to Saved Lists and click on the list containing the lead.": "Navegue a Listas guardadas y haga clic en la lista que contiene el contacto potencial.",
