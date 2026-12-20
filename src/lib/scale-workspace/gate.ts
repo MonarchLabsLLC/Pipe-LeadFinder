@@ -24,6 +24,7 @@ import {
   isWorkspaceExemptApiPath,
 } from "./contract"
 import { authorizeWorkspaceRequest, isScaleTeamWorkspacesEnabled } from "./hub"
+import { isVisitOfAnotherMember } from "./personal"
 import {
   WORKSPACE_COOKIE_NAME,
   unsealWorkspaceSession,
@@ -60,6 +61,10 @@ export async function enforceScaleWorkspaceGate(
       code: "WORKSPACE_SESSION_INVALID",
     })
   }
+
+  // Somebody else signed in on this browser. Their requests are personal; the
+  // route handlers scope them to their own account (resolveWorkspaceScope).
+  if (await isVisitOfAnotherMember(req, sealed)) return null
 
   if (isSensitiveWorkspacePath(path)) {
     return deny(403, {
