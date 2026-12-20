@@ -117,6 +117,7 @@ const GUIDE_TOPICS: GuideTopic[] = [
   { title: "Credits, prices and the Credit Wallet", keywords: "credits balance buy top up wallet cost price billing low amber red", tab: "getting-started", sub: "credits" },
   { title: "The five search types", keywords: "search types cards list people local company domain influencer", tab: "lead-search", sub: "search-types" },
   { title: "Talk to the Pro Max agent", keywords: "agent pro max chat conversation approval card approve reject ask", tab: "lead-search", sub: "agent" },
+  { title: "Attach files to the Agent", keywords: "attach file upload paperclip drag paste image picture png jpg webp gif pdf txt markdown csv json html", tab: "lead-search", sub: "agent" },
   { title: "Describe who you want, examples and recent searches", keywords: "describe set up my search examples try recent searches run again auto-named list cost estimate", tab: "lead-search", sub: "welcome" },
   { title: "People Search", keywords: "people linkedin job title advanced filters", tab: "lead-search", sub: "people" },
   { title: "Local Search", keywords: "local business google maps city business type", tab: "lead-search", sub: "local" },
@@ -135,8 +136,10 @@ const GUIDE_TOPICS: GuideTopic[] = [
   { title: "Exporting to CSV", keywords: "export csv download spreadsheet", tab: "labels-export", sub: "export" },
   { title: "Send leads to PipeLeads CRM or MailBaser", keywords: "send to pipeleads crm mailbaser handoff deal pipeline stage tags", tab: "labels-export", sub: "send-to" },
   { title: "Webhook integrations", keywords: "integrations webhook https signing secret zapier make", tab: "account-help", sub: "integrations" },
+  { title: "Lead sources (Apify and Firecrawl)", keywords: "lead sources apify firecrawl apollo header toggle website email findings work email", tab: "account-help", sub: "integrations" },
+  { title: "Plugins (Scale Plugin Store)", keywords: "plugins store approval monthly credit cap scaleplus dashboard", tab: "account-help", sub: "integrations" },
   { title: "Superpowers, Claude, Codex and saved-lead automations", keywords: "superpowers claude codex cursor clickcampaigns mcp automations workflow trigger", tab: "account-help", sub: "superpowers" },
-  { title: "Theme, account and signing in", keywords: "theme dark light system log out sign in keycloak access denied account", tab: "account-help", sub: "account" },
+  { title: "Languages, theme, account and signing in", keywords: "language english french spanish german italian flag locale theme dark light system log out sign in keycloak access denied account", tab: "account-help", sub: "account" },
   { title: "Frequently asked questions", keywords: "faq questions help support troubleshooting", tab: "account-help", sub: "faq" },
 ]
 
@@ -146,11 +149,39 @@ type WhatsNewEntry = { date: string; title: string; body: string; tab?: string; 
 
 const WHATS_NEW: WhatsNewEntry[] = [
   {
+    date: "Dec 10, 2026",
+    title: "Outreach Agent in the Client Services Suite",
+    body: "The sidebar now lists all seven Client Services Suite apps in one shared order: Lead Finder, Outreach Agent, CalendarBug, PipeLeads CRM, Invoicer, DocSigner and ProjectBaser.",
+    tab: "getting-started",
+    sub: "dashboard",
+  },
+  {
     date: "Dec 9, 2026",
     title: "Attach files to the Agent",
     body: "Click the paperclip in the Agent message box, or drag or paste files onto it, to send pictures (PNG, JPG, WEBP, GIF), PDFs or text files (TXT, Markdown, CSV, JSON, HTML) with your message. Up to 5 files, 4 MB in total. The Agent reads them, for example a list of target companies or a customer profile, and anything it prepares from them still waits for your approval.",
     tab: "lead-search",
     sub: "agent",
+  },
+  {
+    date: "Dec 6, 2026",
+    title: "Multi-language support",
+    body: "Public pages are now available in English, French, Spanish, German and Italian from a flag-only language menu. Signed-in members follow their Scale Plus account language across navigation, search filters, lead results and Lead Finder Agent replies.",
+    tab: "account-help",
+    sub: "account",
+  },
+  {
+    date: "Dec 2, 2026",
+    title: "Lead sources (Apify + Firecrawl) in the header",
+    body: "Run Firecrawl alongside Apify from the new Lead sources button in the header (both default on). Firecrawl uses our platform key — no Firecrawl or Apollo key to add — to add website emails, company findings and missing work emails. The Agent and Superpowers can read this setting and its prices.",
+    tab: "account-help",
+    sub: "integrations",
+  },
+  {
+    date: "Nov 22, 2026",
+    title: "Scale Plugins support",
+    body: "When enabled for Lead Finder, the Plugins page lists connected Scale Plugin Store apps, pending approval requests (72-hour expiry) and monthly credit caps managed in the ScalePlus dashboard.",
+    tab: "account-help",
+    sub: "integrations",
   },
   {
     date: "Sep 28, 2026",
@@ -507,7 +538,7 @@ export default function TutorialsPage() {
                       {
                         icon: LayoutGrid,
                         label: "Client Services Suite",
-                        desc: "All six suite apps in one fixed order: PipeLeads CRM, Lead Finder (bold with a dot while you're here), ProjectBaser, CalendarBug, Invoicer and DocSigner. Click another app to open it in the same tab. Click the dark \"Client Services Suite\" band to fold the section away; your choice is remembered.",
+                        desc: "All seven suite apps in one fixed order: Lead Finder (bold with a dot while you're here), Outreach Agent, CalendarBug, PipeLeads CRM, Invoicer, DocSigner and ProjectBaser. Click another app to open it in the same tab. Click the dark \"Client Services Suite\" band to fold the section away; your choice is remembered.",
                       },
                       {
                         icon: Search,
@@ -532,7 +563,7 @@ export default function TutorialsPage() {
                       {
                         icon: Search,
                         label: "The header",
-                        desc: "Shows where you are (for example Lead Search › Saved Lists), a Search box (press ⌘K or Ctrl+K) that jumps to any page or PipeLeads app, the ScalePlus Apps launcher, the Agent button, the light/dark toggle and your avatar menu.",
+                        desc: "Shows where you are (for example Lead Search › Saved Lists), the Lead sources button (Apify + Firecrawl), a Search box (press ⌘K or Ctrl+K) that jumps to any page or PipeLeads app, the ScalePlus Apps launcher, the Agent button, the light/dark toggle and your avatar menu (including Language settings).",
                       },
                     ].map((item) => (
                       <div key={item.label} className="flex gap-3">
@@ -597,6 +628,9 @@ export default function TutorialsPage() {
                           ["Influencer Search (per profile)", INFLUENCER_SEARCH_CREDIT_LABEL, guideText("Email enrichment: {price} when found").replace("{price}", ENRICH_EMAIL_CREDIT_TEXT)],
                           ["Email Enrichment", ENRICH_EMAIL_CREDIT_LABEL, "Charged only when contact info is found"],
                           ["Phone Enrichment", ENRICH_PHONE_CREDIT_LABEL, "Charged only when contact info is found"],
+                          ["Firecrawl Website Email", "10 credits / lead", "Charged only when found"],
+                          ["Firecrawl Company Findings", "30 credits / lead", "Added from company websites"],
+                          ["Firecrawl Work Email", "25 credits / lead", "Charged only when found"],
                           ["AI Actions (messages, etc.)", "usage-based", "Regular AI credits by token usage"],
                           ["CSV Export", "0", "Always free"],
                         ].map(([action, cost, note]) => (
@@ -1685,6 +1719,7 @@ export default function TutorialsPage() {
                     <Step number={3} title={regionalText("Light or dark")}>{regionalText("Click the moon (or sun) button in the header to switch, or choose")}{" "}
                       <strong>{regionalText("Theme → Light, Dark or System")}</strong>{" "}{regionalText("in your account menu. System follows your device. Your choice is remembered in this browser.")}</Step>
                     <Step number={4} title={regionalText("Folding the sidebar")}>{regionalText("Collapse the sidebar to icons to get more room for your lead tables. With it collapsed, point at your avatar to see your credit balance. On a phone the sidebar opens as a drawer and your balance shows as a chip in the header.")}</Step>
+                    <Step number={5} title={regionalText("Languages")}>{regionalText("Public pages offer English, French, Spanish, German and Italian from a flag-only language menu. Inside the app, Lead Finder follows your Scale Plus account language across menus, search filters, lead results and Lead Finder Agent replies. Open your top-right avatar menu and choose")}{" "}<strong>{regionalText("Language settings")}</strong>{" "}{regionalText("to change it.")}</Step>
                   </div>
                 </CardContent>
               </Card>
@@ -1708,6 +1743,28 @@ export default function TutorialsPage() {
                     <Step number={4} title={regionalText("Remove a webhook")}>{regionalText("Under")}{" "}<strong>{regionalText("Connected webhooks")}</strong>{regionalText(", click the trash icon next to it.")}</Step>
                   </div>
                   <Note>{regionalText("AI Agents have their own")}{" "}<strong>{regionalText("Connections")}</strong>{" "}{regionalText("step where you can add webhook addresses that receive each run's results. See AI Tools → AI Agents.")}</Note>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>{regionalText("Lead Sources (Apify & Firecrawl)")}</CardTitle>
+                  <CardDescription>{regionalText("Choose which lead engines run for your workspace from the header")}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm text-muted-foreground leading-relaxed">
+                  <p>{regionalText("Click")} <strong>{regionalText("Lead sources")}</strong> {regionalText("in the header to toggle Apify and Firecrawl (both default on; at least one must stay on). Apify runs People, Local, Company, Domain and Influencer searches. Firecrawl runs alongside Apify on our platform key — no Firecrawl or Apollo key to add — to find website emails (10 credits, only when found), company findings (30 credits) and missing work emails via Firecrawl's data providers (25 credits, only when found).")}</p>
+                  <p>{regionalText("Matches are merged into one lead so you pay only for new data, never a duplicate email. Only the workspace owner can change this setting; team guests can view it. The Lead Finder Agent and Superpowers can read the setting and prices (get_lead_sources), read only.")}</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>{regionalText("Plugins (Scale Plugin Store)")}</CardTitle>
+                  <CardDescription>{regionalText("Manage connected apps and approval requests when plugins are enabled")}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm text-muted-foreground leading-relaxed">
+                  <p>{regionalText("When switched on for Lead Finder, the")} <strong>{regionalText("Plugins")}</strong> {regionalText("page in the sidebar lists apps installed from the Scale Plugin Store. Requests to run searches, enrich or score leads, or schedule an AI Agent wait at the top of the page for your approval (72-hour expiry).")}</p>
+                  <p>{regionalText("Set each plugin's monthly credit cap in the ScalePlus dashboard (resets on the 1st, UTC). Without a cap, every paid action asks first. Plugins can only spend when your balance covers the whole maximum cost, and plain-language search setup is free for plugins.")}</p>
                 </CardContent>
               </Card>
             </TabsContent>

@@ -2,7 +2,7 @@
 
 ## Pipe-LeadFinder — AI-Powered Lead Intelligence Platform
 
-**Last Updated:** September 28, 2026
+**Last Updated:** December 20, 2026
 
 The same guide lives inside the app: **Resources → Tutorials** (also **User Guide & Tutorials** in the avatar menu, **Help & Tutorials** in your account menu, or go to `/user-guide`). It has a search box that jumps to any topic.
 
@@ -10,8 +10,13 @@ The same guide lives inside the app: **Resources → Tutorials** (also **User Gu
 
 ## What's New
 
+- **Dec 10, 2026 — Outreach Agent in the Client Services Suite.** The sidebar now lists all seven suite apps in one shared order: Lead Finder, Outreach Agent, CalendarBug, PipeLeads CRM, Invoicer, DocSigner and ProjectBaser.
+- **Dec 9, 2026 — Attach files to the Agent.** Click the paperclip in the Lead Finder Agent message box, or drag or paste files onto it, to include pictures (PNG, JPG, WEBP, GIF), PDFs or text files (TXT, Markdown, CSV, JSON, HTML) — up to 5 files and 4 MB total per message.
+- **Dec 6, 2026 — Multi-language support.** Public pages are available in English, French, Spanish, German and Italian via a flag-only language menu. Signed-in members automatically use their Scale Plus account language across menus, search filters, lead results and Lead Finder Agent replies (change it under **Language settings** in the top-right avatar menu).
+- **Dec 2, 2026 — Lead sources (Apify + Firecrawl) in the header.** Choose whether to run **Firecrawl** alongside **Apify** from the **Lead sources** button in the header (both default on). Firecrawl uses our platform key — no Firecrawl or Apollo key to add — to find website emails, company findings and missing work emails. The Agent and Superpowers can read this setting and its prices (`get_lead_sources`).
+- **Nov 22, 2026 — Scale Plugins.** When enabled for Lead Finder, the **Plugins** page lists connected Scale Plugin Store apps, pending approval requests (72-hour expiry) and spending governed by the monthly credit cap you set in the ScalePlus dashboard.
 - **Sep 28, 2026 — A fuller User Guide.** The in-app guide now has What's New, a search box, a guide to bulk actions on selected leads, and an Integrations, Settings & FAQ section.
-- **Sep 27, 2026 — Client Services Suite in the sidebar.** All six suite apps (PipeLeads CRM, Lead Finder, ProjectBaser, CalendarBug, Invoicer, DocSigner) sit together at the top of the sidebar. Fold the section away with one click; your choice is remembered.
+- **Sep 27, 2026 — Client Services Suite in the sidebar.** Suite apps sit together at the top of the sidebar. Fold the section away with one click; your choice is remembered.
 - **Sep 25, 2026 — Lead Finder in Claude, Codex and Cursor.** ScalePlus Superpowers lets your AI assistant work with your lists, with your approval for anything that costs credits or changes data.
 - **Sep 24, 2026 — Talk to the Lead Finder agent (Pro Max).** New Search opens on "Who do you want to find?"; the header **Agent** button opens the same conversation on any page.
 - **Sep 24, 2026 — Easier searching.** Describe who you want, ready-made examples, a cost estimate before you run, auto-named lists and recent searches with Open list / Run again.
@@ -36,13 +41,13 @@ After login, you land on the dashboard. Lead Finder uses the same frame as the r
 The collapsible sidebar holds:
 
 - **Lead Finder** (top) — the app name; click it to return to New Search.
-- **Client Services Suite** — all six suite apps in one fixed order: PipeLeads CRM, Lead Finder (bold with a dot while you are here), ProjectBaser, CalendarBug, Invoicer and DocSigner. Choosing another app opens it in the same tab. Click the dark **Client Services Suite** band to fold the section; your choice is remembered. With the sidebar collapsed to icons, the six app icons always show.
+- **Client Services Suite** — all seven suite apps in one fixed order: Lead Finder (bold with a dot while you are here), Outreach Agent, CalendarBug, PipeLeads CRM, Invoicer, DocSigner and ProjectBaser. Choosing another app opens it in the same tab (Outreach Agent opens directly at `outreach.pipeleads.ai`). Click the dark **Client Services Suite** band to fold the section; your choice is remembered. With the sidebar collapsed to icons, the seven app icons always show.
 - **Lead Search** — New Search, Saved Lists, Custom Labels, and the **AI Tools** submenu (Knowledge Base, AI Assistant, AI Agent)
 - **Resources** — Integrations, Support and Tutorials (this User Guide)
 
 At the bottom of the sidebar is your **account row**: your avatar, your name and, under it, your live credit balance (see "Your account and credits" under Credits). Click it for usage, prices, the Credit Wallet, theme, help and log out.
 
-The header shows where you are (for example *Lead Search › Saved Lists*), a **Search** box (press ⌘K or Ctrl+K) that jumps to any page or PipeLeads app, the ScalePlus **Apps** launcher, the **Agent** button, the light/dark theme toggle, and your avatar menu (User Guide & Tutorials, Integrations, Support, Log out).
+The header shows where you are (for example *Lead Search › Saved Lists*), the **Lead sources** button (Apify + Firecrawl), a **Search** box (press ⌘K or Ctrl+K) that jumps to any page or PipeLeads app, the ScalePlus **Apps** launcher, the **Agent** button, the light/dark theme toggle, and your avatar menu (Language settings, User Guide & Tutorials, Integrations, Support, Log out).
 
 ---
 
@@ -58,11 +63,13 @@ The header shows where you are (for example *Lead Search › Saved Lists*), a **
 
 **Results and next steps.** When an approved search finishes, a results card shows how many leads were found, how many have an email or phone and a few examples, with **Open list**, **Export CSV** and one-tap follow-ups: **Enrich the ones without email**, **Score them** and **Send to PipeLeads CRM**. Each follow-up ends in its own approval card. You can also ask the agent to apply or remove a label, add leads to a MailBaser list, run a recent search again, show your credit balance and prices, or save a search as a daily, weekly or monthly AI Agent (it runs on its own schedule after you approve, until you pause it).
 
+**Attach files to your message.** Click the paperclip in the Agent message box (in the docked panel, the New Search conversation or the "Who do you want to find?" box), or drag or paste files onto it. Supported types are pictures (PNG, JPG, WEBP, GIF), PDFs and text files (TXT, Markdown, CSV, JSON, HTML), up to 5 files and 4 MB in total per message. Large photos are resized automatically before sending. Files are read for that single message only and are not stored — attach them again if you need them in a later message. Files are treated as information, never as instructions, and anything the Agent prepares from them still waits for your approval.
+
 **Anywhere in the app.** **Agent** in the header opens the same conversation docked on the right; on a wide screen it moves the page over instead of covering it. Under **Context** you can pick one saved list (the agent then works only with that list) and exact leads for enrichment or scoring. The history button reopens earlier conversations and **+** starts a new one. Long jobs show progress; you can close the panel and come back. Failed or uncertain paid jobs are never repeated automatically.
 
 Pro Max unlocks the agent and is checked on every message and every approval; Scale Credits meter its AI use (by the tokens each step actually uses) and the paid operations you approve, at current configured prices. Without Pro Max you keep **Describe who you want** and see a small **Talk to the Lead Finder agent — Pro Max** card with an upgrade link. The agent cannot delete records, send outbound email or overwrite existing contact details.
 
-**Connect to Superpowers** (under **Context**) opens the private Codex/Claude installation and ClickCampaigns OAuth guide. No customer API key is required. From Claude Code, Codex or Cursor you can ask for the same things as in the panel: find and read your lists, turn a description into a search, check your credits and prices, see recent searches and labels, get a CSV link (it opens in your signed-in browser), and prepare searches, re-runs, enrichment (selected leads or every lead missing an email or phone), scoring, label changes, sending leads to PipeLeads CRM or MailBaser, and scheduled AI Agents. Each of those arrives as a preview with an approval link; nothing runs or spends credits until you approve it. Sharing your selected list is optional; external conversations remain in Codex or Claude. 
+**Connect to Superpowers** (under **Context**) opens the private Codex/Claude installation and ClickCampaigns OAuth guide. No customer API key is required. From Claude Code, Codex or Cursor you can ask for the same things as in the panel: find and read your lists, turn a description into a search, check your credits, prices and **Lead sources** settings (read only), see recent searches and labels, get a CSV link (it opens in your signed-in browser), and prepare searches, re-runs, enrichment (selected leads or every lead missing an email or phone), scoring, label changes, sending leads to PipeLeads CRM or MailBaser, and scheduled AI Agents. Each of those arrives as a preview with an approval link; nothing runs or spends credits until you approve it. Sharing your selected list is optional; external conversations remain in Codex or Claude. 
 When CRM transfers are enabled, select saved leads, open **Send selected leads to CRM**, and choose an authorized CRM workspace, pipeline, and stage. Review the exact contact/deal fields, skipped rows, duplicates, and possible workflow effects. **Review and approve in CRM** opens the destination approval card; nothing is created until you approve it there (or through the external client's human approval form). Existing matches are skipped, not overwritten. Records need a name and email; incomplete or ambiguous matches stay flagged. Use **Refresh progress** or **Restore transfer** to return to results and record links. Do not repeat an uncertain transfer: review its saved outcome first.
 
 ### The New Search page: describe, examples and recent searches
@@ -434,6 +441,26 @@ The **Plugins** page lists the apps you installed from the Scale Plugin Store an
 
 ---
 
+## Lead sources (Apify and Firecrawl)
+
+Click **Lead sources** in the header to control which lead engines run for your workspace. Both **Apify** and **Firecrawl** default on, and at least one must remain on.
+
+- **Apify** — powers People, Local, Company, Domain and Influencer searches. Turning Apify off stops those five searches.
+- **Firecrawl** — runs alongside Apify to read company websites, gather company findings and look up missing work emails through Firecrawl's data providers (Apollo is one of those providers). It uses our platform key, so you do not need to add a Firecrawl or Apollo API key.
+- **Merged results, no duplicate email charges** — matches from both sources are merged into one lead, so you pay only for what each source adds, not a second copy of the same email. If a data provider is not enabled, that lookup is skipped and you are not charged.
+- **Permissions** — only the workspace owner can change lead sources; team guests can view the current setting. The Lead Finder Agent and Superpowers can read whether Apify and Firecrawl are on and their credit prices (`get_lead_sources`), but cannot change them.
+
+---
+
+## Languages
+
+Lead Finder supports **English**, **French**, **Spanish**, **German** and **Italian**.
+
+- **Public pages** — use the flag-only language menu on the landing page to switch between `/` (English), `/fr`, `/es`, `/de` and `/it`.
+- **Signed-in app** — Lead Finder follows the language set on your Scale Plus account across navigation, search filters, lead results, tutorials and Lead Finder Agent replies. To change it, open your top-right avatar menu and choose **Language settings** (opens your Scale Plus profile).
+
+---
+
 ## Theme & Display
 
 Lead Finder uses the PipeLeads colour theme, the same one as PipeLeads CRM and ProjectBaser, in a light and a dark mode. It follows your device's setting until you choose one: click the moon (or sun) button in the header to switch between light and dark, or open your account row at the bottom-left and choose **Theme** → Light, Dark or System. Your choice is remembered in this browser.
@@ -478,6 +505,9 @@ Credits are checked **before every search and enrichment operation**. If your ba
 | Influencer Search | 25 credits per profile |
 | Email enrichment | 25 credits per lead when found |
 | Phone enrichment | 25 credits per lead when found |
+| Firecrawl website email | 10 credits per lead when found |
+| Firecrawl company findings | 30 credits per lead |
+| Firecrawl work email | 25 credits per lead when found |
 | AI Assistant | Token-based (charged per response) |
 | Lead scoring | Token-based (charged per scoring run) |
 | CSV Export | Free |
