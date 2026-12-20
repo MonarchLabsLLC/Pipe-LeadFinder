@@ -39,6 +39,8 @@ export async function GET() {
 
   const sealed = await unsealWorkspaceSession(raw)
   if (!sealed || sealed.actorUserId !== session.user.id) {
+    // Unreadable, or the visit of another member on this browser.
+    store.delete(WORKSPACE_COOKIE_NAME)
     return NextResponse.json(PERSONAL)
   }
 

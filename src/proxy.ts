@@ -2,6 +2,7 @@ import { isMarketingPath } from "@/lib/localization/message"
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { enforceScaleWorkspaceGate } from "@/lib/scale-workspace/gate"
+import { endVisitForPersonalLaunch } from "@/lib/scale-workspace/personal"
 import { pluginFrameCsp } from "@/lib/plugin-frame"
 
 /**
@@ -25,6 +26,9 @@ const isDevMode =
   process.env.DEV_AUTO_LOGIN === "true"
 
 export async function proxy(req: NextRequest) {
+  const ownWorkspace = endVisitForPersonalLaunch(req)
+  if (ownWorkspace) return ownWorkspace
+
   const isApiRoute = req.nextUrl.pathname.startsWith("/api")
   const isLandingPage = isMarketingPath(req.nextUrl.pathname)
   const isAuthPage = req.nextUrl.pathname.startsWith("/login")
