@@ -1,4 +1,5 @@
 import { apifyClient } from "@/lib/apify"
+import { countryCodeForLocation } from "@/lib/location-country"
 import { SearchType } from "@/generated/prisma/enums"
 import { extractEmailsFromText, extractPrimaryEmail } from "@/lib/contact-info"
 import {
@@ -730,7 +731,7 @@ function buildActorInput(
           searchTerms: keyword ? [keyword] : [],
           maxItems: getResultLimit(params.resultsLimit),
           language: "en",
-          country: "US",
+          country: countryCodeForLocation(params.location),
         }
       }
 
