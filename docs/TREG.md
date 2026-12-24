@@ -4,7 +4,9 @@ treg (https://treg.to) is a tool catalog. One team key calls people search,
 email find and phone find across many data providers. A routed call tries the
 providers in turn until one finds the answer.
 
-Status: branch `feature/treg`. Tested with a real team key; not merged or deployed.
+Status: merged to `main` (PR #69). Tested with a real team key on branch;
+production requires `TREG_API_KEY`, a funded treg balance, and running
+`prisma/migrations/add-treg-lead-source.sql`.
 
 ## What it does
 

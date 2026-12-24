@@ -2,7 +2,7 @@
 
 ## Pipe-LeadFinder — AI-Powered Lead Intelligence Platform
 
-**Last Updated:** September 28, 2026
+**Last Updated:** December 24, 2026
 
 The same guide lives inside the app: **Resources → Tutorials** (also **User Guide & Tutorials** in the avatar menu, **Help & Tutorials** in your account menu, or go to `/user-guide`). It has a search box that jumps to any topic.
 
@@ -10,6 +10,10 @@ The same guide lives inside the app: **Resources → Tutorials** (also **User Gu
 
 ## What's New
 
+- **Dec 23, 2026 — A simpler New Search page.** New Search now shows one thing at a time: the box, or a short form with one or two plain questions and extra filters under **More options**. You see the most it can cost above **Find my leads**, incomplete forms tell you what is missing, examples only appear after choosing a starting point and only fill the box without sending, and **Search again** opens the filled-in form instead of charging right away.
+- **Dec 23, 2026 — treg joins your lead sources.** A third lead source sits alongside Apify and Firecrawl in the header **Lead sources** menu. treg checks multiple email and phone providers in turn (in parallel via its Flash route) for contacts still missing after Apify and Firecrawl, and runs People and Domain searches when Apify is off. You pay only for kept results, and treg emails show as **Possible email** until verified.
+- **Dec 23, 2026 — Local Search works worldwide.** Local Search now restricts Google Maps results to the country named in your chosen location (for example Malaysia, Brunei or Indonesia), instead of always defaulting to the US.
+- **Dec 9, 2026 — Attach files to the Agent.** Click the paperclip in the Agent message box, or drag or paste files onto it, to send pictures (PNG, JPG, WEBP, GIF), PDFs or text files (TXT, Markdown, CSV, JSON, HTML) with your message (up to 5 files, 4 MB total).
 - **Sep 28, 2026 — A fuller User Guide.** The in-app guide now has What's New, a search box, a guide to bulk actions on selected leads, and an Integrations, Settings & FAQ section.
 - **Sep 27, 2026 — Client Services Suite in the sidebar.** All six suite apps (PipeLeads CRM, Lead Finder, ProjectBaser, CalendarBug, Invoicer, DocSigner) sit together at the top of the sidebar. Fold the section away with one click; your choice is remembered.
 - **Sep 25, 2026 — Lead Finder in Claude, Codex and Cursor.** ScalePlus Superpowers lets your AI assistant work with your lists, with your approval for anything that costs credits or changes data.
@@ -100,7 +104,7 @@ Fill in one or two extra options at most. Each one reduces the results.
 ### Local Search
 
 - **What kind of business?** For example "hair salon".
-- **Where?** A town or city.
+- **Where?** A town or city. Local Search searches the country named in your chosen location (for example Malaysia, Brunei or Indonesia). If no country is named (such as a US state or empty location), it defaults to the US.
 
 No credits are charged for a business without an email.
 
@@ -186,7 +190,7 @@ Click a list to open its results. The table shows all leads with these columns:
 | Badge | Meaning |
 |-------|---------|
 | **Email found** | Found — not yet verified |
-| **Possible email** | Potential — guessed from the company website |
+| **Possible email** | Potential — guessed from the company website or found by treg's email providers |
 | **No email** | Not found (use **Add Email** to look it up) |
 
 Lead Finder does not verify email addresses yet, so treat even a found address as unverified.
@@ -410,8 +414,8 @@ The **Plugins** page lists the apps you installed from the Scale Plugin Store an
 - **How do I add credits?** Click your name at the bottom-left and choose **Open Credit Wallet**.
 - **Am I charged if nothing is found?** No. Searches are charged per result found; email and phone lookups only when something is found.
 - **Why zero results?** Usually too many filters. Start broad, then narrow down.
-- **Are emails verified?** Not yet. Treat "Email found" and "Possible email" as unverified.
-- **Why don't I see the agent?** It is part of Pro Max. Without it you still have Describe who you want and every search form.
+- **Are emails verified?** Not yet. Email found means we found an address; Possible email means it was guessed from the company website or found by treg's email providers. Treat both as unverified.
+- **Why don't I see the agent?** It is part of Pro Max. Without it you still have **Say who you want** and the short search forms.
 - **Why are the PipeLeads / MailBaser buttons missing?** They appear only when your account is connected, and only for the workspace owner.
 - **A search says Running.** Give it a minute; open **History** to check its status.
 
@@ -461,11 +465,24 @@ Credits are checked **before every search and enrichment operation**. If your ba
 | Influencer Search | 25 credits per profile |
 | Email enrichment | 25 credits per lead when found |
 | Phone enrichment | 25 credits per lead when found |
+| treg: person, email or phone | varies | Depends on the provider, charged only when found |
 | AI Assistant | Token-based (charged per response) |
 | Lead scoring | Token-based (charged per scoring run) |
 | CSV Export | Free |
 
 The credit service can supply current per-hit pricing, so the amount shown in the app is the amount to rely on before you run an operation.
+
+### Lead Sources: Apify, Firecrawl and treg
+
+Click **Lead sources** in the header (the menu scrolls on short screens) to turn each source on or off. All three start on, and each one only fills what the others missed (search, then Firecrawl, then treg).
+
+- **Apify** runs your People, Local, Company, Domain and Influencer searches.
+- **Firecrawl** reads each company's website for an email and a few facts, and looks up a work email Apify missed.
+- **treg** checks many email and phone providers in turn (using treg's fast Flash route, running up to five lookups at a time) for contacts that are still missing. With Apify off, or when Apify returns nothing, People and Domain searches run on treg from your plain description.
+
+The treg price depends on the provider that finds the answer (capped per find in the **Lead sources** menu), and you pay only for a lead, email or phone it finds. Duplicate leads and misses are not charged. Approved Agent jobs never use treg: they run only the sources they were approved and priced with. Emails from treg show as **Possible email** until you verify them. treg is skipped when no server key is configured.
+
+**Before you send:** verify a treg email before you add it to a campaign. A found email is the provider's best match, not a confirmed one.
 
 ## Saved-lead automations
 
