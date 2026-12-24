@@ -2,7 +2,7 @@
 
 import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState } from "react"
-import { ArrowUpRight, Building2, MapPin, MessageSquareText, Star, Users, type LucideIcon } from "lucide-react"
+import { Building2, MapPin, MessageSquareText, PencilLine, Star, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { formatRelativeTime } from "@/lib/search-summary"
 import type { AgentThread } from "./agent-api"
@@ -73,7 +73,8 @@ const DEFAULT_PROMPTS = [
 
 /**
  * The Lead Finder front door for Pro Max: one big "Who do you want to find?"
- * box, category chips, suggested prompts and recent conversations.
+ * box, category chips, example prompts and recent conversations. An example
+ * only fills the box: sending costs credits, so the person always does that.
  */
 export function AgentWelcome({
   onSend,
@@ -104,6 +105,11 @@ export function AgentWelcome({
       setText("")
       if (files.length) attachments.clear()
     }
+  }
+
+  function fillExample(prompt: string) {
+    setText(prompt)
+    document.getElementById("agent-hero-input")?.focus()
   }
 
   return (
@@ -176,18 +182,19 @@ export function AgentWelcome({
           </p>
         ) : null}
 
-        <div className="mt-8 grid gap-2 sm:grid-cols-3">
+        <p className="mt-8 text-center text-xs text-muted-foreground">{regionalText("Tap an example to put it in the box, then change it to fit your business. Nothing is sent until you press send.")}</p>
+        <div className="mt-2 grid gap-2 sm:grid-cols-3">
           {prompts.map((prompt, index) => (
             <button
               key={prompt}
               type="button"
               disabled={busy}
-              onClick={() => void submit(prompt)}
+              onClick={() => fillExample(prompt)}
               style={{ animationDelay: `${200 + index * 60}ms` }}
               className="group flex min-h-16 items-start justify-between gap-2 rounded-xl border bg-card/80 p-3 text-left text-sm text-foreground shadow-xs backdrop-blur transition-colors animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-both hover:border-primary/40 hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-60"
             >
               <span>{prompt}</span>
-              <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" aria-hidden />
+              <PencilLine className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden />
             </button>
           ))}
         </div>

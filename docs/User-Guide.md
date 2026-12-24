@@ -50,7 +50,7 @@ The header shows where you are (for example *Lead Search › Saved Lists*), a **
 
 ### The Pro Max Agent
 
-**Talk to the agent.** With Pro Max, **Lead Search → New Search** opens on a big "Who do you want to find?" box. Type who you're after in your own words — "dentists in Tampa, I need their emails", "HR managers in Chicago, 10 results" — or tap **Find people**, **Find local businesses**, **Find companies** or **Find creators** first. Suggested prompts sit under the box and your recent conversations are listed below them. The five search cards and your recent searches stay further down under **Or choose a search yourself**.
+**Talk to the agent.** With Pro Max, **Lead Search → New Search** opens on a big "Who do you want to find?" box. Type who you're after in your own words — "dentists in Tampa, I need their emails", "HR managers in Chicago, 10 results" — or tap **Find people**, **Find local businesses**, **Find companies** or **Find creators** first. Examples sit under the box: tapping one only puts it in the box, so you can change it before you send it. Nothing is sent or charged until you press send. Your recent conversations are listed below them. The five search cards and your recent searches stay further down under **Or choose a search yourself**.
 
 **Quick questions.** When a detail is missing (the city, how many results, which list to save to, emails or phones) the agent asks one short question with tap-to-answer buttons. Tap an answer, or choose **Something else** and type your own. It asks at most a few questions and never asks about something you already said.
 
