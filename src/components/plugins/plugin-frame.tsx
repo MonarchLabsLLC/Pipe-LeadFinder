@@ -182,7 +182,7 @@ export function PluginFrame({ installId }: { installId: string }) {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
+    <div data-plugin-frame="" className="flex h-full min-h-0 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {back}
         <p className="text-sm text-muted-foreground">

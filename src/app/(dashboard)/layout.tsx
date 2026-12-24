@@ -35,9 +35,11 @@ function DashboardLayout({
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-h-0 min-w-0 flex-1 overflow-auto p-6 outline-none"
+          className="min-h-0 min-w-0 flex-1 overflow-auto p-3 outline-none sm:p-4 md:p-6"
         >
-          {children}
+          <div className="mx-auto w-full max-w-[1600px] has-data-[plugin-frame]:contents">
+            {children}
+          </div>
         </main>
       </SidebarInset>
     </SidebarProvider>

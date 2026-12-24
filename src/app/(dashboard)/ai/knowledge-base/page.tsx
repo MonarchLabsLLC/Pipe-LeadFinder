@@ -114,7 +114,7 @@ async function deleteSource(id: string) {
 export default function KnowledgeBasePage() {
   const regionalText = useFeatureCopy("ai");
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
       <PageHeader
         title={regionalText("Knowledge Base")}
         description={regionalText("Configure your business identity and connect data sources. This information powers all AI-generated outreach, summaries, and personalized messaging across the platform.")}

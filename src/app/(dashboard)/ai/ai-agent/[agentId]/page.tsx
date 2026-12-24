@@ -138,7 +138,7 @@ export default function AgentBuilderPage() {
 
   if (isLoading) {
     return (
-      <div className="flex w-full max-w-3xl flex-col gap-6" aria-busy="true" aria-label={regionalText("Loading agent")}>
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6" aria-busy="true" aria-label={regionalText("Loading agent")}>
         <Skeleton className="h-9 w-64" />
         <Skeleton className="h-48 w-full rounded-xl" />
         <Skeleton className="h-48 w-full rounded-xl" />
@@ -337,7 +337,7 @@ function AgentBuilderForm({ agent }: { agent: AgentSummary }) {
   }
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <div className="flex flex-col gap-3">
         <Button
           variant="ghost"
