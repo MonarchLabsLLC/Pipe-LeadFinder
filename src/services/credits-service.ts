@@ -494,7 +494,7 @@ export async function consumeCredits(
     : {
         provider: "pipeleads",
         model: "pipeleads.fixed-usage",
-        fixedCredits: displayAmount * CREDIT_DISPLAY_SCALE,
+        fixedCredits: Math.round(displayAmount * CREDIT_DISPLAY_SCALE),
         description: usage.description,
         metadata: {
           ...usage.metadata,

@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { denyUnapprovedOwnerUsage, resolveWorkspaceScope } from "@/lib/scale-workspace/guest"
 import { prisma } from "@/lib/prisma"
-import { enrichPhone } from "@/services/enrich-service"
-import { guardCredits, deductCredits } from "@/lib/credit-guard"
+import { enrichPhoneWithSource } from "@/services/enrich-service"
+import { chargeEnrichment } from "@/services/enrichment-billing"
+import { guardCredits } from "@/lib/credit-guard"
 import { publicLead } from "@/lib/public-lead"
 
 export async function POST(req: NextRequest) {
@@ -52,15 +53,17 @@ export async function POST(req: NextRequest) {
   if (blocked) return blocked
 
   try {
-    const updated = await enrichPhone(leadId)
+    const outcome = await enrichPhoneWithSource(leadId)
+    const updated = outcome.lead
 
     // Charge when this lookup produced a phone the lead did not already have
-    // (a stale number without FOUND status counts as missing).
+    // (a stale number without FOUND status counts as missing). treg finds are
+    // billed at treg's cost x TREG_PRICE_MULTIPLIER.
     if (updated.phone && updated.phoneStatus === "FOUND") {
-      await deductCredits(
+      await chargeEnrichment(
         scope.tenantUserId,
-        "enrich:phone",
-        1,
+        "phone",
+        outcome,
         { leadId },
         scope.tenantEmail
       )

@@ -1,5 +1,6 @@
 import type { Prisma } from "@/generated/prisma/client"
 import type { SearchType } from "@/generated/prisma/enums"
+import { savedEmailStatus } from "@/lib/email-status"
 import { normalizeLeadIdentities } from "@/lib/lead-identity"
 import { pickLeadFields } from "@/lib/pick-lead-fields"
 import { prisma } from "@/lib/prisma"
@@ -15,7 +16,7 @@ function missingLeadFields(
     if (value == null || value === "") continue
     if (existing[key] == null || existing[key] === "") update[key] = value
   }
-  if (typeof update.email === "string") update.emailStatus = "FOUND"
+  if (typeof update.email === "string") update.emailStatus = savedEmailStatus(update.email, incoming.rawData)
   if (typeof update.phone === "string") update.phoneStatus = "FOUND"
   return update
 }
@@ -164,8 +165,7 @@ export async function persistSearchResults({
               ...(fields as Prisma.LeadUncheckedCreateInput),
               userId,
               sourceType: searchType,
-              emailStatus:
-                typeof fields.email === "string" ? "FOUND" : "NOT_FOUND",
+              emailStatus: savedEmailStatus(fields.email, fields.rawData),
               identities: identities.length
                 ? {
                     create: identities.map((identity) => ({

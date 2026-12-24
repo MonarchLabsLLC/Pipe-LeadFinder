@@ -93,7 +93,6 @@
   "How do I find someone's email address?": "Comment trouver l'adresse e-mail de quelqu'un ?",
   "Open the list and click Add Email next to the lead, tick several leads and click Email in the bulk bar, or click Data Enrichment to look up every lead missing an email.": "Ouvrez la liste et cliquez sur « Ajouter une adresse e-mail » à côté du prospect. Vous pouvez aussi sélectionner plusieurs prospects et cliquer sur « E-mail » dans la barre d’actions, ou choisir « Enrichissement des données » pour rechercher toutes les adresses manquantes.",
   "Are the email addresses verified?": "Les adresses e-mail sont-elles vérifiées?",
-  "Not yet. Email found means we found an address; Possible email means it was guessed from the company website. Treat both as unverified.": "Pas encore. Email trouvé signifie que nous avons trouvé une adresse; e-mail possible signifie qu'il a été deviné à partir du site de l'entreprise. Traitez les deux comme non vérifié.",
   "Can I export my leads?": "Puis-je exporter mes prospects?",
   "Yes. Click Export CSV above any list for the whole list, or select leads and click ScaleMail CSV. Exports are free.": "Oui. Cliquez sur Exporter CSV au-dessus de toute liste pour toute la liste, ou sélectionnez leads et cliquez sur ScaleMail CSV. Les exportations sont gratuites.",
   "Why don't I see the Talk to the agent box?": "Pourquoi je ne vois pas le \"Parler à la boîte des agents\" ?",
@@ -295,5 +294,13 @@
   "{credits} credits / profile": "{credits} crédits par profil",
   "{credits} credits per profile": "{credits} crédits par profil",
   "{credits} credits / lead": "{credits} crédits par prospect",
-  "{credits} credits per lead": "{credits} crédits par prospect"
+  "{credits} credits per lead": "{credits} crédits par prospect",
+  "Lead sources: Apify, Firecrawl and treg": "Sources de prospects : Apify, Firecrawl et treg",
+  "lead sources apify firecrawl treg providers email finder phone finder data source switch": "sources de prospects apify firecrawl treg fournisseurs recherche e-mail téléphone source de données activer",
+  "treg joins your lead sources": "treg rejoint vos sources de prospects",
+  "treg checks many email and phone providers in turn, so more of your leads come back with contact details. It can also run People and Domain searches from a plain description when Apify is off. You pay only for what it finds.": "treg interroge tour à tour de nombreux fournisseurs d’e-mails et de téléphones, afin que davantage de prospects aient des coordonnées. Il peut aussi lancer des recherches de personnes et de domaine à partir d’une simple description lorsqu’Apify est désactivé. Vous ne payez que ce qu’il trouve.",
+  "Not yet. Email found means we found an address; Possible email means it was guessed from the company website or found by treg's email providers. Treat both as unverified.": "Pas encore. « Email trouvé » signifie que nous avons trouvé une adresse ; « E-mail possible » signifie qu’elle a été déduite du site de l’entreprise ou trouvée par les fournisseurs d’e-mails de treg. Considérez les deux comme non vérifiées.",
+  "treg: person, email or phone": "treg : personne, e-mail ou téléphone",
+  "varies": "variable",
+  "Depends on the provider, charged only when found": "Selon le fournisseur, facturé uniquement si trouvé"
 }

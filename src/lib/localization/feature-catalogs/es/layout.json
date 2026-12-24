@@ -47,5 +47,8 @@
   "Account and credits: {name}, {credits}": "Cuenta y créditos: {name}, {credits}",
   "Loading credits": "Cargando créditos",
   "Credits unavailable": "Créditos no disponibles",
-  "Credits": "Créditos"
+  "Credits": "Créditos",
+  "People from a plain description, plus missing emails and phones.": "Personas a partir de una descripción sencilla, además de correos y teléfonos que faltan.",
+  "Use treg": "Usar treg",
+  "Not connected yet. treg is skipped until the server has a treg key.": "Aún no está conectado. treg se omite hasta que el servidor tenga una clave de treg."
 }

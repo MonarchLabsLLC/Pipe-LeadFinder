@@ -230,6 +230,7 @@ model User {
   // Lead sources. Both default on. Migration: prisma/migrations/add-lead-sources.sql
   apifyLeadSource     Boolean @default(true)
   firecrawlLeadSource Boolean @default(true)
+  tregLeadSource      Boolean @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -394,6 +395,11 @@ model SearchHistory {
   /// Firecrawl display credits recorded with the saved results. A retry charges this
   /// with a stable idempotency key. Migration: prisma/migrations/add-lead-sources.sql
   firecrawlCredits Int?
+  /// What treg charged our team for this search's saved leads (micro-USD), and the
+  /// display credits charged for them (cost x TREG_PRICE_MULTIPLIER).
+  /// Migration: prisma/migrations/add-treg-lead-source.sql
+  tregCostMicro    Int?
+  tregCredits      Float?
   createdAt   DateTime     @default(now())
   job         JobRun?
 

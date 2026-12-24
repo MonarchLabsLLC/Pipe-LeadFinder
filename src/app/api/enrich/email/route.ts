@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { denyUnapprovedOwnerUsage, resolveWorkspaceScope } from "@/lib/scale-workspace/guest"
 import { prisma } from "@/lib/prisma"
-import { enrichEmail } from "@/services/enrich-service"
-import { guardCredits, deductCredits } from "@/lib/credit-guard"
+import { enrichEmailWithSource } from "@/services/enrich-service"
+import { chargeEnrichment } from "@/services/enrichment-billing"
+import { guardCredits } from "@/lib/credit-guard"
 import { publicLead } from "@/lib/public-lead"
 
 export async function POST(req: NextRequest) {
@@ -52,19 +53,20 @@ export async function POST(req: NextRequest) {
   if (blocked) return blocked
 
   try {
-    const updated = await enrichEmail(leadId)
+    const outcome = await enrichEmailWithSource(leadId)
+    const updated = outcome.lead
 
-    // Only charge if we actually found something
-    // Charge when this lookup produced an email the lead did not already have
-    // (a stale address with NOT_FOUND/UNKNOWN status counts as missing).
+    // Charge only when this lookup produced an email the lead did not already
+    // have (a stale address with NOT_FOUND/UNKNOWN status counts as missing).
+    // treg finds are billed at treg's cost x TREG_PRICE_MULTIPLIER.
     if (
       updated.email &&
       (updated.emailStatus === "FOUND" || updated.emailStatus === "POTENTIAL")
     ) {
-      await deductCredits(
+      await chargeEnrichment(
         scope.tenantUserId,
-        "enrich:email",
-        1,
+        "email",
+        outcome,
         { leadId },
         scope.tenantEmail
       )

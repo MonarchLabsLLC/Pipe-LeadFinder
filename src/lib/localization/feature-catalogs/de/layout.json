@@ -17,11 +17,11 @@
   "Support": "Unterstützung",
   "Log out": "Abmelden",
   "credits": "Kredite",
-  "Lead sources": "Bleiquellen",
-  "Apify": "Anwenden",
+  "Lead sources": "Lead-Quellen",
+  "Apify": "Apify",
   "Recommended. People, maps, and social profiles.": "Empfohlen. Menschen, Karten und soziale Profile.",
   "Use Apify": "Verwenden Sie",
-  "Firecrawl": "Feuerlöscher",
+  "Firecrawl": "Firecrawl",
   "Recommended with Apify. Websites and missing work emails.": "Empfohlen mit Apify. Websites und fehlende Arbeits-E-Mails.",
   "Use Firecrawl": "Firecrawl verwenden",
   "What things cost": "Was die Dinge kosten",
@@ -47,5 +47,8 @@
   "Account and credits: {name}, {credits}": "Konto und Guthaben: {name}, {credits}",
   "Loading credits": "Guthaben wird geladen",
   "Credits unavailable": "Guthaben nicht verfügbar",
-  "Credits": "Credits"
+  "Credits": "Credits",
+  "People from a plain description, plus missing emails and phones.": "Personen anhand einer einfachen Beschreibung sowie fehlende E-Mails und Telefonnummern.",
+  "Use treg": "treg verwenden",
+  "Not connected yet. treg is skipped until the server has a treg key.": "Noch nicht verbunden. treg wird übersprungen, bis der Server einen treg-Schlüssel hat."
 }

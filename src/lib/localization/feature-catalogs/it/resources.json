@@ -511,5 +511,14 @@
   "Quick answers to what people ask most": "Risposte rapide a ciò che la gente chiede di più",
   "Still stuck? Open": "Ancora bloccato?",
   "Resources → Support": "Risorse → Supporto",
-  "to reach the support team.": "per raggiungere il team di supporto."
+  "to reach the support team.": "per raggiungere il team di supporto.",
+  "Lead Sources: Apify, Firecrawl and treg": "Fonti dei lead: Apify, Firecrawl e treg",
+  "Choose which data sources find your leads and fill in missing contacts": "Scegli quali fonti di dati trovano i tuoi lead e completano i contatti mancanti",
+  "Click Lead sources in the header to turn each source on or off. All three start on, and each one only fills what the others missed.": "Fai clic sul pulsante delle fonti dei lead nell’intestazione per attivare o disattivare ogni fonte. All’inizio sono tutte e tre attive, e ognuna completa solo ciò che le altre non hanno trovato.",
+  "Apify runs your People, Local, Company, Domain and Influencer searches.": "Apify esegue le ricerche di persone, locali, di aziende, di dominio e di influencer.",
+  "Firecrawl reads each company's website for an email and a few facts, and looks up a work email Apify missed.": "Firecrawl legge il sito di ogni azienda per trovare un’email e alcune informazioni, e cerca l’email di lavoro che Apify non ha trovato.",
+  "treg checks many email and phone providers in turn for contacts that are still missing. With Apify off, People and Domain searches run on treg from your plain description.": "treg consulta uno dopo l’altro molti fornitori di email e telefoni per i contatti ancora mancanti. Con Apify disattivato, le ricerche di persone e di dominio vengono eseguite da treg in base alla tua descrizione.",
+  "The treg price depends on the provider that finds the answer. You pay only for a lead, email or phone it finds. An email from treg shows as Possible email until you verify it.": "Il prezzo di treg dipende dal fornitore che trova la risposta. Paghi solo per un lead, un’email o un telefono trovato. Un’email di treg appare come «E-mail possibile» finché non la verifichi.",
+  "Before you send:": "Prima di inviare:",
+  "verify a treg email before you add it to a campaign. A found email is the provider's best match, not a confirmed one.": "verifica un’email di treg prima di aggiungerla a una campagna. Un’email trovata è la migliore corrispondenza del fornitore, non un indirizzo confermato."
 }

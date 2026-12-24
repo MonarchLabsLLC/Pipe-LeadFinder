@@ -5,12 +5,12 @@ const db = vi.hoisted(() => ({
   leadListEntry: { findMany: vi.fn() },
   jobItem: { createMany: vi.fn(), findFirst: vi.fn(), updateMany: vi.fn() },
 }))
-const calls = vi.hoisted(() => ({ enrichEmail: vi.fn(), deduct: vi.fn(), check: vi.fn() }))
+const calls = vi.hoisted(() => ({ enrichEmail: vi.fn(), deduct: vi.fn(), deductTreg: vi.fn(), check: vi.fn() }))
 vi.mock("@/lib/prisma", () => ({ prisma: db }))
 vi.mock("@/lib/jobs/service", () => ({ createAndEnqueueJob: vi.fn(), updateJobProgress: vi.fn() }))
-vi.mock("@/services/enrich-service", () => ({ enrichEmail: calls.enrichEmail, enrichPhone: vi.fn() }))
+vi.mock("@/services/enrich-service", () => ({ enrichEmailWithSource: calls.enrichEmail, enrichPhoneWithSource: vi.fn() }))
 vi.mock("@/services/lead-scoring-service", () => ({ scoreLeadsForList: vi.fn() }))
-vi.mock("@/lib/credit-guard", () => ({ deductCredits: calls.deduct }))
+vi.mock("@/lib/credit-guard", () => ({ deductCredits: calls.deduct, deductTregCredits: calls.deductTreg }))
 vi.mock("@/server/focused-agent/job-guard", () => ({ requireApprovedJob: vi.fn(), chargeApprovedJob: vi.fn() }))
 vi.mock("@/services/credits-service", () => ({ consumeTokenCredits: vi.fn(), ensureCreditsAvailable: calls.check }))
 
@@ -23,7 +23,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   db.jobRun.findUnique.mockResolvedValue({ id: "job1", payload })
   calls.check.mockResolvedValue({ ok: true })
-  calls.enrichEmail.mockResolvedValue(found)
+  calls.enrichEmail.mockResolvedValue({ lead: found, source: "apify", tregCostMicro: 0 })
 })
 
 describe("bulk enrichment billing", () => {
@@ -33,6 +33,21 @@ describe("bulk enrichment billing", () => {
     await processBulkJob("job1")
     expect(calls.deduct).toHaveBeenCalledWith(
       "u1", "enrich:email", 1, expect.objectContaining({ leadId: "lead1", jobRunId: "job1" }), "me@x.co"
+    )
+  })
+
+  it("charges a treg find at treg's cost, not the flat enrich price", async () => {
+    calls.enrichEmail.mockResolvedValue({ lead: { ...found, emailStatus: "POTENTIAL" }, source: "treg", tregCostMicro: 1500 })
+    db.leadListEntry.findMany.mockResolvedValue([{ id: "e1", leadId: "lead1", lead: { email: null, emailStatus: "UNKNOWN" } }])
+    db.jobItem.findFirst.mockResolvedValue({ status: "QUEUED", result: null, billedAt: null })
+    await processBulkJob("job1")
+    expect(calls.deduct).not.toHaveBeenCalled()
+    expect(calls.deductTreg).toHaveBeenCalledWith(
+      "u1",
+      "email",
+      1500,
+      expect.objectContaining({ leadId: "lead1", jobRunId: "job1", idempotencyKey: "PipeLeads:job1:lead1:treg:email" }),
+      "me@x.co"
     )
   })
 
