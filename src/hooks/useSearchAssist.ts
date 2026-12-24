@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import type { SearchType } from "@/generated/prisma/enums"
 
 export type InterpretResponse =
@@ -64,23 +64,5 @@ export function useRecentSearches() {
       return res.json()
     },
     staleTime: 15_000,
-  })
-}
-
-/** Runs a saved search again into the same list (existing rerun route). */
-export function useRerunSearch() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async (searchId: string): Promise<{ jobId: string; listId: string }> => {
-      const res = await fetch(`/api/search/${searchId}/rerun`, {
-        method: "POST",
-        headers: { "Idempotency-Key": crypto.randomUUID() },
-      })
-      if (!res.ok) throw await readError(res, "Could not run that search again")
-      return res.json()
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["recent-searches"] })
-    },
   })
 }

@@ -156,7 +156,6 @@
   "Out of credits. Searches and enrichment pause until you top up.": "Ricerca e pausa di arricchimento fino a ricaricare.",
   "Search Types": "Tipi di ricerca",
   "Talk to the agent": "Parla con l'agente.",
-  "Describe & Examples": "Descrivi & esempi",
   "Company & Domain": "Società e dominio",
   "Influencer": "Influenzatore",
   "Find specific professionals on LinkedIn by role, industry, location, and 15+ advanced filters. Best when you know exactly who you're targeting (e.g., \"Marketing Directors at SaaS companies in Austin\").": "Trova professionisti specifici su LinkedIn per ruolo, industria, posizione e filtri avanzati 15+. Meglio quando sai esattamente a chi stai puntando (ad esempio, \"Marketing Directors at SaaS companies in Austin\").",
@@ -302,5 +301,8 @@
   "Not yet. Email found means we found an address; Possible email means it was guessed from the company website or found by treg's email providers. Treat both as unverified.": "Non ancora. «Email trovata» significa che abbiamo trovato un indirizzo; «E-mail possibile» significa che è stato dedotto dal sito dell’azienda o trovato dai fornitori di email di treg. Considera entrambi non verificati.",
   "treg: person, email or phone": "treg: persona, email o telefono",
   "varies": "variabile",
-  "Depends on the provider, charged only when found": "Dipende dal fornitore, addebitato solo se trovato"
+  "Depends on the provider, charged only when found": "Dipende dal fornitore, addebitato solo se trovato",
+  "A simpler New Search page": "Una pagina Nuova ricerca più semplice",
+  "New Search now shows one thing at a time. Say who you want in your own words, or fill in a short form with one or two plain questions. You see the most it can cost before you start, and \"Search again\" opens the filled-in form instead of running straight away.": "Nuova ricerca ora mostra una cosa alla volta. Di' chi cerchi con parole tue, oppure compila un breve modulo con una o due domande semplici. Vedi il costo massimo prima di iniziare e «Cerca di nuovo» apre il modulo compilato invece di partire subito.",
+  "Describe or fill in a form": "Descrivi o compila un modulo"
 }

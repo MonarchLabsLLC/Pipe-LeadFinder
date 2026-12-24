@@ -15,18 +15,18 @@ import { useAgentThread } from "./use-agent-thread"
 /**
  * The top of New search. Pro Max: the agent welcome, then the conversation
  * full-width once you send. Everyone else: "Describe who you want", plus a
- * small Pro Max invitation when the agent is switched on.
+ * small Pro Max invitation when the agent is switched on. `children` sit under
+ * the opening box and step aside once a conversation is open.
  */
 export function AgentFrontDoor({
   onSuggested,
   onEditSearch,
-  header,
+  children,
 }: {
   onSuggested: (suggestion: SearchSuggestion) => void
   /** Open the manual search form pre-filled from a proposal. */
   onEditSearch: (type: SearchSuggestion["searchType"], values: Record<string, unknown>) => void
-  /** The classic page heading, shown when the agent is not the front door. */
-  header: React.ReactNode
+  children: React.ReactNode
 }) {
   const regionalText = useFeatureCopy("agent");
   const access = useAgentAccess()
@@ -38,22 +38,28 @@ export function AgentFrontDoor({
       </div>
     )
   if (access.status === "ready")
-    return <ProMaxFrontDoor access={access.access} onEditSearch={onEditSearch} />
+    return (
+      <ProMaxFrontDoor access={access.access} onEditSearch={onEditSearch}>
+        {children}
+      </ProMaxFrontDoor>
+    )
   return (
-    <>
-      {header}
+    <div className="mx-auto w-full max-w-3xl space-y-10">
       <DescribeSearch onSuggested={onSuggested} />
+      {children}
       {access.status === "promax_required" ? <AgentUpsellCard /> : null}
-    </>
+    </div>
   )
 }
 
 function ProMaxFrontDoor({
   access,
   onEditSearch,
+  children,
 }: {
   access: AgentAccess
   onEditSearch: (type: SearchSuggestion["searchType"], values: Record<string, unknown>) => void
+  children: React.ReactNode
 }) {
   const regionalText = useFeatureCopy("agent");
   const agent = useAgentThread({ access, active: true, restore: false })
@@ -78,7 +84,9 @@ function ProMaxFrontDoor({
         threads={agent.state?.threads ?? []}
         onOpenThread={agent.selectThread}
         onSend={(message, files) => agent.send(message, { newThread: true, files })}
-      />
+      >
+        {children}
+      </AgentWelcome>
     )
 
   return (

@@ -48,7 +48,7 @@ export function HeaderSearch() {
       <Button
         variant="outline"
         size="sm"
-        className="hidden items-center gap-2 text-muted-foreground md:flex"
+        className="hidden items-center gap-2 text-muted-foreground lg:flex"
         onClick={() => setOpen(true)}
       >
         <Search aria-hidden="true" className="size-4" />
@@ -61,7 +61,7 @@ export function HeaderSearch() {
       <Button
         variant="ghost"
         size="icon"
-        className="md:hidden"
+        className="lg:hidden"
         aria-label={regionalText("Open the command palette")}
         onClick={() => setOpen(true)}
       >

@@ -50,7 +50,7 @@ The header shows where you are (for example *Lead Search › Saved Lists*), a **
 
 ### The Pro Max Agent
 
-**Talk to the agent.** With Pro Max, **Lead Search → New Search** opens on a big "Who do you want to find?" box. Type who you're after in your own words — "dentists in Tampa, I need their emails", "HR managers in Chicago, 10 results" — or tap **Find people**, **Find local businesses**, **Find companies** or **Find creators** first. Examples sit under the box: tapping one only puts it in the box, so you can change it before you send it. Nothing is sent or charged until you press send. Your recent conversations are listed below them. The five search cards and your recent searches stay further down under **Or choose a search yourself**.
+**Talk to the agent.** With Pro Max, **Lead Search → New Search** opens on a big "Who do you want to find?" box. Type who you're after in your own words — "dentists in Tampa, I need their emails", "HR managers in Chicago, 10 results" — or tap **Find people**, **Find local businesses**, **Find companies** or **Find creators** first. Tapping one of these also shows three examples: tapping an example only puts it in the box, so you can change it before you send it. Nothing is sent or charged until you press send. Below the box are a link to **Fill in a short form instead**, your last three searches, and **Go back to an earlier chat**. Once a conversation is open, nothing else is on the page.
 
 **Quick questions.** When a detail is missing (the city, how many results, which list to save to, emails or phones) the agent asks one short question with tap-to-answer buttons. Tap an answer, or choose **Something else** and type your own. It asks at most a few questions and never asks about something you already said.
 
@@ -65,78 +65,61 @@ Pro Max unlocks the agent and is checked on every message and every approval; Sc
 **Connect to Superpowers** (under **Context**) opens the private Codex/Claude installation and ClickCampaigns OAuth guide. No customer API key is required. From Claude Code, Codex or Cursor you can ask for the same things as in the panel: find and read your lists, turn a description into a search, check your credits and prices, see recent searches and labels, get a CSV link (it opens in your signed-in browser), and prepare searches, re-runs, enrichment (selected leads or every lead missing an email or phone), scoring, label changes, sending leads to PipeLeads CRM or MailBaser, and scheduled AI Agents. Each of those arrives as a preview with an approval link; nothing runs or spends credits until you approve it. Sharing your selected list is optional; external conversations remain in Codex or Claude. 
 When CRM transfers are enabled, select saved leads, open **Send selected leads to CRM**, and choose an authorized CRM workspace, pipeline, and stage. Review the exact contact/deal fields, skipped rows, duplicates, and possible workflow effects. **Review and approve in CRM** opens the destination approval card; nothing is created until you approve it there (or through the external client's human approval form). Existing matches are skipped, not overwritten. Records need a name and email; incomplete or ambiguous matches stay flagged. Use **Refresh progress** or **Restore transfer** to return to results and record links. Do not repeat an uncertain transfer: review its saved outcome first.
 
-### The New Search page: describe, examples and recent searches
+### The New Search page
 
-**Describe who you want.** At the top of **Lead Search → New Search**, type who you're looking for in your own words — "dentists in Tampa, FL", "marketing directors at SaaS companies in Texas", "fitness creators on Instagram with 10k–100k followers" or "people who work at acme.com" — and click **Set up my search**. PipeLeads picks the matching search, opens its form already filled in, and explains its choice in one line (for example "We picked **Local search** because you described businesses in a place"). Click **Not right? Choose another search** to pick a different one. Nothing runs until you review the form and click **Continue**, and only fields you actually described are filled in. Reading your description uses a small amount of AI credits, like the other AI tools; if the text can't be turned into a search you'll see a short message asking you to rephrase or pick a search below.
+New Search shows one thing at a time: the box, or a short form in its place.
 
-**Search cards with examples.** Each card shows what it finds, who it's best for, what you get back and the live price per result ("… credits per contact · charged only for results"). Click a **Try "…"** example to open that search pre-filled.
+**Say who you want.** Type who you're looking for in your own words ("dentists in Tampa, FL", "people who work at acme.com") and press **Next**. PipeLeads opens the matching short form already filled in. Press **Look for something else** if it picked the wrong kind of search. Nothing runs until you press **Find my leads**. Reading your description uses a small amount of AI credits. (With Pro Max the box is the Lead Finder agent, described above.)
 
-**Lists are made for you.** **Save results to** starts on **New list (auto-named)**: when you click Continue, PipeLeads creates a list named from your criteria and the date (for example "Dentist – Tampa, FL – Sep 24") and runs the search into it. You can still choose one of your existing lists (only lists of the same search type are offered) or **New list with my own name**. If the search can't start, the empty auto-named list is removed.
+**Fill in a short form instead.** Choose what you are looking for, then answer one or two questions:
 
-**Cost estimate.** Under each form's **Continue** button you'll see the most the search can cost — "Up to 25 results × 50 credits = 1,250 credits. You're only charged for results we find." It updates as you change **Results Limit**. If that worst case is more than your balance, a note links to your Credit Wallet.
+| Choice | What it finds | Credits |
+|--------|---------------|---------|
+| **Find local businesses** | Businesses by type and town | 25 per business; free when no email is returned |
+| **Find people by their job** | People by job and place | 50 per contact |
+| **Find companies** | Companies by type, industry or size | 25 per company |
+| **Find people at one company** | Contacts at a company you name | 25 per contact |
+| **Find social media creators** | Instagram, TikTok and YouTube creators | 25 per profile |
 
-**Pick up where you left off.** Below the cards are your last six searches, each with its type, a plain-English summary, the number of results and when it ran. **Open list** shows the leads; **Run again** repeats the same search into the same list and is charged like a new search. Team guests see the owner's recent searches but cannot use Run again. New users see "Your first search" until they run one.
+Then pick how many you would like. Everything else is under **More options** and can be skipped. The browser's Back button and the **Back** link both return to the previous screen, and an open conversation is still there.
 
-### Starting a New Search
+**Lists are made for you.** Leads go into a new list named from your answers and the date ("Dentist – Tampa, FL – Sep 24"). Press **Use a different list** to pick one of your lists of the same type or name a new one. If the search can't start, the empty list is removed.
 
-Navigate to **Lead Search → New Search**. Describe who you want (above), or use one of the five search type cards:
+**Cost before you search.** Above **Find my leads** you see the most the search can cost. You only pay for the leads we find. If that is more than your balance, a note links to your Credit Wallet.
 
-| Search Type | What It Finds | Credits |
-|-------------|--------------|---------|
-| **People Search** | Individuals by role, industry, location | 50 credits per contact |
-| **Local Search** | Local businesses by type and area | 25 credits per business; no charge when no email is returned |
-| **Company Search** | Companies by industry, size, technology | 25 credits per company |
-| **Domain Search** | All contacts at a specific company/domain | 25 credits per contact |
-| **Influencer Search** | Social media influencers by platform/niche | 25 credits per profile |
-
-**To run a search:**
-1. Click a search type card (selected card shows a checkmark)
-2. Fill in the search form that appears below
-3. Keep **New list (auto-named)**, or choose an existing list or **New list with my own name**
-4. Click **→ Continue**
+**Your recent searches.** The last three searches, with how many leads each found. **See leads** opens the list. **Search again** opens the form already filled in, with the same list, so you see the cost and press **Find my leads** yourself. It is charged like a new search. Team guests see the owner's recent searches without **Search again**.
 
 ### People Search
 
-The most detailed search type. Start with:
-- **Description** — what kind of person (e.g., "Web Designer")
-- **Location** — where to search (supports autocomplete — type 3+ characters to see suggestions)
-- **Results Limit** — how many results to return
+- **What is their job?** For example "office manager".
+- **Where?** Type 3 or more characters to see suggestions. Leave it empty to look everywhere.
+- **More options:** industry, company, exact job title, department, skills, school, company size, seniority, years of experience, recent job change.
 
-Click **Advanced filters** to access 15+ additional filters: Job Title, Department, Management Level, Skills, Years of Experience, Company, Industry, Education, and more.
-
-**Pro Tip:** Start broad. Over-filtering reduces results significantly.
+Fill in one or two extra options at most. Each one reduces the results.
 
 ### Local Search
 
-The simplest search. Just enter:
-- **Business Type** — e.g., "Hairdresser", "Restaurant", "Dentist"
-- **Location** — e.g., "Seattle", "Miami, FL" (supports autocomplete)
+- **What kind of business?** For example "hair salon".
+- **Where?** A town or city.
 
-No credits charged if no email is found for a business.
+No credits are charged for a business without an email.
 
 ### Company Search
 
-Search for companies with filters for:
-- Description, Location, Radius (location field supports autocomplete)
-- Industry, Company Name, Domain
-- Technologies used, Keywords
-- Employee Count, Revenue range
+- **What kind of company?** and **Where?**
+- **More options:** number of employees, industry, company name, website, software they use, a word that describes them.
 
 ### Domain Search
 
-Enter a **Company Name or Website** (e.g., "Amazon" or "amazon.com") to find all contacts with publicly available email addresses at that company.
-
-Example: If 7 staff have emails, 7 credits are consumed.
+- **Which company?** Its website or name. Returns contacts with publicly available email addresses.
 
 ### Influencer Search
 
-Search across **Instagram**, **TikTok**, or **YouTube** (select platform tab).
+- **Where do they post?** Instagram, TikTok or YouTube.
+- **What do they post about?** and **Which country or city?** A country gives the most results.
+- **More options:** follower range, category, hashtags, language, account type, minimum engagement, a word in their account name, verified accounts only.
 
-Filter by: Hashtags, Followers, Age, Engagement Rate, Language, Gender, Category, Account Type, Verified status, Sponsored Posts, and Audience demographics.
-
-**Getting more creators:** creators rarely list where they live, so the location is searched as a keyword next to your niche. Pick the country or city itself from the suggestions (each suggestion names its country), or leave Location empty for a wider search. **Verified accounts only** and a narrow follower range shrink results a lot, because few smaller creators are verified. Emails come from what creators publish in their bio; **Add Email** and **Get Phone** look people up from a LinkedIn profile, so they rarely find anything for creator-only leads.
-
-You can also **Search by Username** directly.
+Creators rarely list where they live, so the place is searched as a keyword next to your topic. **Verified accounts only** and a narrow follower range shrink results a lot. Emails come from what creators publish in their bio; **Add Email** and **Get Phone** look people up from a LinkedIn profile, so they rarely find anything for creator-only leads.
 
 ---
 

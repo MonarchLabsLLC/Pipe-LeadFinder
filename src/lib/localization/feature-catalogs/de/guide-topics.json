@@ -156,7 +156,6 @@
   "Out of credits. Searches and enrichment pause until you top up.": "Aus Krediten. Suchen und Anreicherung Pause, bis Sie oben.",
   "Search Types": "Suchtypen",
   "Talk to the agent": "Sprich mit dem Agenten.",
-  "Describe & Examples": "& Beispiele beschreiben",
   "Company & Domain": "Unternehmen & Domäne",
   "Influencer": "Beeinflusser",
   "Find specific professionals on LinkedIn by role, industry, location, and 15+ advanced filters. Best when you know exactly who you're targeting (e.g., \"Marketing Directors at SaaS companies in Austin\").": "Finden Sie spezifische Fachleute auf LinkedIn nach Rolle, Industrie, Standort und 15+ erweiterte Filter. Am besten, wenn Sie genau wissen, wen Sie zielen (z.B. \"Marketing Directors bei SaaS Unternehmen in Austin\").",
@@ -302,5 +301,8 @@
   "Not yet. Email found means we found an address; Possible email means it was guessed from the company website or found by treg's email providers. Treat both as unverified.": "Noch nicht. „E-Mail gefunden“ bedeutet, dass wir eine Adresse gefunden haben; „Mögliche Email“ bedeutet, dass sie von der Firmenwebsite abgeleitet oder von den E-Mail-Anbietern von treg gefunden wurde. Behandeln Sie beide als nicht verifiziert.",
   "treg: person, email or phone": "treg: Person, E-Mail oder Telefon",
   "varies": "variabel",
-  "Depends on the provider, charged only when found": "Je nach Anbieter, nur bei Treffern berechnet"
+  "Depends on the provider, charged only when found": "Je nach Anbieter, nur bei Treffern berechnet",
+  "A simpler New Search page": "Eine einfachere Seite für neue Suchen",
+  "New Search now shows one thing at a time. Say who you want in your own words, or fill in a short form with one or two plain questions. You see the most it can cost before you start, and \"Search again\" opens the filled-in form instead of running straight away.": "Die neue Suche zeigt jetzt immer nur eine Sache. Sagen Sie in Ihren Worten, wen Sie suchen, oder füllen Sie ein kurzes Formular mit ein oder zwei einfachen Fragen aus. Sie sehen die Höchstkosten vor dem Start, und „Erneut suchen“ öffnet das ausgefüllte Formular, statt sofort zu starten.",
+  "Describe or fill in a form": "Beschreiben oder Formular ausfüllen"
 }

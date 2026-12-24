@@ -148,6 +148,13 @@ type WhatsNewEntry = { date: string; title: string; body: string; tab?: string; 
 const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: "Dec 23, 2026",
+    title: "A simpler New Search page",
+    body: "New Search now shows one thing at a time. Say who you want in your own words, or fill in a short form with one or two plain questions. You see the most it can cost before you start, and \"Search again\" opens the filled-in form instead of running straight away.",
+    tab: "lead-search",
+    sub: "welcome",
+  },
+  {
+    date: "Dec 23, 2026",
     title: "treg joins your lead sources",
     body: "treg checks many email and phone providers in turn, so more of your leads come back with contact details. It can also run People and Domain searches from a plain description when Apify is off. You pay only for what it finds.",
     tab: "getting-started",
@@ -696,7 +703,7 @@ export default function TutorialsPage() {
               {[
                 { value: "search-types", label: "Search Types" },
                 { value: "agent", label: "Talk to the agent" },
-                { value: "welcome", label: "Describe & Examples" },
+                { value: "welcome", label: "Describe or fill in a form" },
                 { value: "people", label: "People Search" },
                 { value: "local", label: "Local Search" },
                 { value: "company-domain", label: "Company & Domain" },
@@ -754,13 +761,9 @@ export default function TutorialsPage() {
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div className="space-y-4">
-                    <Step number={1} title={regionalText("Type a sentence")}>{regionalText("At the top of")}{" "}<strong>{regionalText("Lead Search → New Search")}</strong>{regionalText(", type who you're looking for — for example \"dentists in Tampa, FL\", \"marketing directors at SaaS companies in Texas\" or \"people who work at acme.com\" — and click")}{" "}
-                      <strong>{regionalText("Set up my search")}</strong>.
-                    </Step>
-                    <Step number={2} title={regionalText("Check what we picked")}>{regionalText("We choose the matching search, open its form already filled in, and tell you why in one line (\"We picked Local search because you described businesses in a place\"). If it's not what you meant, click")}{" "}
-                      <strong>{regionalText("Not right? Choose another search")}</strong>.
-                    </Step>
-                    <Step number={3} title={regionalText("Review, then run")}>{regionalText("Nothing runs until you click")}{" "}<strong>{regionalText("Continue")}</strong>{controlText(". Change any field first — we only fill in what you actually said.")}</Step>
+                    <Step number={1} title={regionalText("Type a sentence")}>{regionalText("In the box on Lead Search → New Search, type who you're looking for, for example \"dentists in Tampa, FL\" or \"people who work at acme.com\". Then press \"Next\".")}</Step>
+                    <Step number={2} title={regionalText("Check what we picked")}>{regionalText("We open a short form that is already filled in. If it's not what you meant, press \"Look for something else\".")}</Step>
+                    <Step number={3} title={regionalText("Review, then run")}>{regionalText("Nothing runs until you press \"Find my leads\". Change any answer first.")}</Step>
                   </div>
                   <Note>{regionalText("Reading your description uses a small amount of AI credits, like the other AI tools. If we can't tell what you mean, we say so and you can rephrase or pick a search yourself — nothing else is charged.")}</Note>
                 </CardContent>
@@ -769,21 +772,14 @@ export default function TutorialsPage() {
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-primary" />{regionalText("Examples, lists and cost")}</CardTitle>
-                  <CardDescription>{regionalText("What the search cards and forms now show you before you spend anything")}</CardDescription>
+                    <Sparkles className="h-5 w-5 text-primary" />{regionalText("The short form")}</CardTitle>
+                  <CardDescription>{regionalText("Prefer not to type a sentence? Answer one or two questions instead")}</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4 text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
-                  <p>
-                    <strong>{regionalText("Search cards.")}</strong>{" "}{regionalText("Each card says what it finds, who it's best for, what you get back and its price per result. Click a")}{" "}<strong>{regionalText("Try \"…\"")}</strong>{" "}{regionalText("example to open that search already filled in.")}</p>
-                  <p>
-                    <strong>{regionalText("No list to make first.")}</strong>{" "}{regionalText("\"Save results to\" starts on")}{" "}
-                    <strong>{regionalText("New list (auto-named)")}</strong>{controlText(". When you run the search we create a list named from your criteria and the date, like \"Dentist – Tampa, FL – Sep 24\". You can still pick one of your existing lists of the same search type, or choose")}{" "}
-                    <strong>{regionalText("New list with my own name")}</strong>.
-                  </p>
-                  <p>
-                    <strong>{regionalText("Cost before you search.")}</strong>{" "}{regionalText("Under the Continue button you'll see the most a search can cost, for example \"Up to 25 results × 50 credits = 1,250 credits\". You're only charged for results we actually find. If that's more than your balance, a note links to your Credit Wallet.")}</p>
-                  <p>
-                    <strong>{regionalText("Pick up where you left off.")}</strong>{" "}{regionalText("Below the cards you'll find your last six searches with how many results each found. Click")}{" "}<strong>{regionalText("Open list")}</strong>{" "}{regionalText("to see the leads, or")}{" "}<strong>{regionalText("Run again")}</strong>{" "}{regionalText("to repeat the same search into the same list (it's charged like a new search).")}</p>
+                <CardContent className="space-y-4 text-sm leading-relaxed text-muted-foreground">
+                  <p>{regionalText("Under the box, press \"Fill in a short form instead\". Choose what you are looking for, then answer the questions. Everything else is under \"More options\", and you can skip it.")}</p>
+                  <p>{regionalText("Your leads go in a new list named after your search. Press \"Use a different list\" to pick one of your lists or to name a new one.")}</p>
+                  <p>{regionalText("Above the button you see the most the search can cost. You only pay for the leads we find. If you don't have enough credits, a link takes you to your Credit Wallet.")}</p>
+                  <p>{regionalText("Your last three searches are on the New Search page. \"See leads\" opens the list. \"Search again\" opens the form already filled in, so you see the cost before you run it. A repeat search is charged like a new one.")}</p>
                 </CardContent>
               </Card>
             </TabsContent>
@@ -796,9 +792,7 @@ export default function TutorialsPage() {
                   <CardDescription>{regionalText("PipeLeads has five ways to find leads — each one is designed for a different goal")}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
-                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("When you click")}{" "}<strong>{regionalText("Lead Search → New Search")}</strong>{regionalText(", you can describe who you want in your own words (see")}{" "}<strong>{regionalText("Describe & Examples")}</strong>{controlText(") or pick one of five search cards. Click a card to select it — you'll see a checkmark appear — then fill in the form that appears below and click")}{" "}
-                    <strong>{regionalText("→ Continue")}</strong>.
-                  </p>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("On Lead Search → New Search, say who you want in your own words. Or press \"Fill in a short form instead\" and choose one of these five:")}</p>
 
                   <div className="space-y-3">
                     {[
@@ -874,12 +868,12 @@ export default function TutorialsPage() {
                   <div className="space-y-3">
                     <p className="text-sm font-semibold">{regionalText("How to run a People Search:")}</p>
                     <div className="space-y-4">
-                      <Step number={1} title={controlText("Select People Search")}>{regionalText("On the New Search page, click the")}{" "}<strong>{regionalText("People Search")}</strong>{" "}{regionalText("card. You'll see a checkmark appear on it, and the search form will open below.")}</Step>
-                      <Step number={2} title={regionalText("Enter a Description")}>{regionalText("In the")}{" "}<strong>{regionalText("Description")}</strong>{" "}{regionalText("field, describe the type of person you're looking for. Examples: \"Web Designer\", \"HR Manager at tech companies\", \"Real Estate Agent\". Be descriptive but not too narrow.")}</Step>
-                      <Step number={3} title={regionalText("Set Location")}>{regionalText("Start typing a city or region in the")}{" "}<strong>{regionalText("Location")}</strong>{" "}{controlText("field. After you type 3 or more characters, a dropdown will appear with matching locations—select one from the list to make sure the spelling is exactly right. This matters: LinkedIn search is location-sensitive.")}</Step>
+                      <Step number={1} title={regionalText("Open the form")}>{regionalText("On the New Search page, press \"Fill in a short form instead\", then \"Find people by their job\".")}</Step>
+                      <Step number={2} title={regionalText("Say what their job is")}>{regionalText("In \"What is their job?\", type the job you are looking for, such as web designer, HR manager or real estate agent.")}</Step>
+                      <Step number={3} title={regionalText("Set Location")}>{regionalText("In \"Where?\", type a city or region and pick it from the suggestions. Leave it empty to look everywhere.")}</Step>
                       <Step number={4} title={regionalText("Set Results Limit")}>{regionalText("Choose how many contacts to return. Each contact costs")}{" "}{PEOPLE_SEARCH_CREDIT_TEXT}{regionalText(", so start with a small test search before committing to a larger one.")}</Step>
-                      <Step number={5} title={regionalText("Use Advanced Filters (optional)")}>{regionalText("Click")}{" "}<strong>{regionalText("Advanced filters")}</strong>{" "}{regionalText("to access 15+ extra fields: Job Title, Department, Management Level, Skills, Years of Experience, Company Name, Industry, Company Size, Education, and more. Only fill in what matters—leaving filters blank is fine.")}</Step>
-                      <Step number={6} title={regionalText("Pick a List and Search")}>{regionalText("Choose an existing list from the dropdown, or type a name and click")}<strong>{" "}{regionalText("Create new list")}</strong>{controlText(". Then click")}{" "}<strong>{regionalText("→ Continue")}</strong>{controlText(". When the search completes, open the list to review the results.")}</Step>
+                      <Step number={5} title={regionalText("Narrow it down (optional)")}>{regionalText("Open \"More options\" to narrow by industry, company, seniority, skills and more. Fill in one or two at most.")}</Step>
+                      <Step number={6} title={regionalText("Run the Search")}>{regionalText("Check the list name and the cost, then press \"Find my leads\". The list opens and fills with your results.")}</Step>
                     </div>
                   </div>
 
@@ -914,10 +908,10 @@ export default function TutorialsPage() {
                   <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Local Search finds brick-and-mortar businesses and local service providers using Google Maps data. It's the easiest search to start with—just two fields—and it costs")}{" "}{LOCAL_SEARCH_CREDIT_TEXT}{" "}{regionalText("(and free if no email is found).")}</p>
 
                   <div className="space-y-4">
-                    <Step number={1} title={controlText("Select Local Search")}>{regionalText("Click the")}{" "}<strong>{regionalText("Local Search")}</strong>{" "}{regionalText("card on the New Search page.")}</Step>
+                    <Step number={1} title={regionalText("Open the form")}>{regionalText("On the New Search page, press \"Fill in a short form instead\", then \"Find local businesses\".")}</Step>
                     <Step number={2} title={regionalText("Enter Business Type")}>{regionalText("Type what kind of business you want to find. Examples: \"Dentist\", \"Hair Salon\", \"Auto Repair Shop\", \"Yoga Studio\", \"Real Estate Agency\". You can also be specific: \"Italian Restaurant\" or \"Family Law Attorney\".")}</Step>
                     <Step number={3} title={regionalText("Enter Location")}>{regionalText("Type a city name (e.g., \"Miami, FL\" or \"Seattle, WA\"). After 3 characters, a dropdown appears with matching locations—pick one to ensure the correct format.")}</Step>
-                    <Step number={4} title={regionalText("Pick a List and Run")}>{controlText("Select or create a list, then click")}{" "}<strong>{regionalText("→ Continue")}</strong>{controlText(". When the search completes, open the list to review the results.")}</Step>
+                    <Step number={4} title={regionalText("Run the Search")}>{regionalText("Check the list name and the cost, then press \"Find my leads\". The list opens and fills with your results.")}</Step>
                   </div>
 
                   <Note>{regionalText("Local Search results can include business and contact details when they are available. Treat the results as a starting point: review each business before you begin outreach.")}</Note>
@@ -974,9 +968,9 @@ export default function TutorialsPage() {
                     <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Domain Search takes a single company name or website address and returns all publicly available email contacts at that company. If you already know exactly which company you want to target, this is the fastest way to get their team's contact details.")}</p>
 
                     <div className="space-y-3">
-                      <Step number={1} title={controlText("Select Domain Search")}>{regionalText("Click the")}{" "}<strong>{regionalText("Domain Search")}</strong>{" "}{regionalText("card.")}</Step>
+                      <Step number={1} title={regionalText("Open the form")}>{regionalText("On the New Search page, press \"Fill in a short form instead\", then \"Find people at one company\".")}</Step>
                       <Step number={2} title={regionalText("Enter Company Name or Website")}>{regionalText("Type either the company name (e.g., \"Amazon\") or their website (e.g., \"amazon.com\"). Either format works.")}</Step>
-                      <Step number={3} title={regionalText("Run the Search")}>{regionalText("Pick a list, click")}{" "}<strong>{regionalText("→ Continue")}</strong>{regionalText(", and wait. Credits are charged per contact found—so if 7 staff members have public emails, you'll use")}{" "}{DOMAIN_SEVEN_CONTACTS_CREDITS}{" "}{regionalText("credits.")}</Step>
+                      <Step number={3} title={regionalText("Run the Search")}>{regionalText("Check the list name and the cost, then press \"Find my leads\". The list opens and fills with your results.")}{" "}{regionalText("Credits are charged for each contact found. If 7 people have public emails, you'll use")}{" "}{DOMAIN_SEVEN_CONTACTS_CREDITS}{" "}{regionalText("credits.")}</Step>
                     </div>
 
                     <Note>{regionalText("Domain Search only finds contacts with")}{" "}<em>{regionalText("publicly available")}</em>{" "}{regionalText("email addresses. For companies with strict privacy settings, you may get fewer results than expected.")}</Note>
@@ -1006,10 +1000,8 @@ export default function TutorialsPage() {
                         <li><strong>{regionalText("Category")}</strong>{" "}{regionalText("— niche (Beauty, Tech, Lifestyle, etc.)")}</li>
                       </ul>
                     </Step>
-                    <Step number={3} title={regionalText("Optional: Search by Username")}>{regionalText("If you already know a specific influencer, click")}{" "}
-                      <strong>{regionalText("Search by Username")}</strong>{" "}{regionalText("to look up their profile directly.")}</Step>
-                    <Step number={4} title={regionalText("Location and verified accounts")}>{regionalText("Creators rarely list where they live, so the location is searched as a keyword next to your niche. Pick the country or city itself from the suggestions, or leave it empty for a wider search. Ticking")}{" "}
-                      <strong>{regionalText("Verified accounts only")}</strong>{" "}{regionalText("or using a narrow follower range shrinks results a lot.")}</Step>
+                    <Step number={3} title={regionalText("Optional: Search by Username")}>{regionalText("Open \"More options\" and fill in \"A word in their account name\".")}</Step>
+                    <Step number={4} title={regionalText("Location and verified accounts")}>{regionalText("Creators rarely list where they live, so the place is searched as a keyword next to your topic. A country finds more people than a city. Ticking \"Verified accounts only\" or using a narrow follower range shrinks results a lot.")}</Step>
                     <Step number={5} title={regionalText("Add Email Enrichment (optional)")}>{regionalText("Run the search first, then use")}{" "}<strong>{regionalText("Data Enrichment")}</strong>{" "}{regionalText("from the saved list if you want to look for missing email addresses. This costs")}{" "}
                       {ENRICH_EMAIL_CREDIT_TEXT}{" "}{regionalText("when contact information is found. Creator emails come from what they publish in their bio; lookups work from LinkedIn profiles, so they rarely find more for creator-only leads.")}</Step>
                   </div>
