@@ -3,6 +3,9 @@ import type { AppLocale, Messages } from "./message"
 export const marketingMessages: Record<AppLocale, Messages> = {
   "en": {},
   "fr": {
+    "Explore more apps": "Découvrir d’autres applis",
+    "Login": "Connexion",
+    "Dashboard": "Tableau de bord",
     "Features": "Caractéristiques",
     "How It Works": "Comment ça marche",
     "AI Tools": "Outils d’IA",
@@ -91,6 +94,9 @@ export const marketingMessages: Record<AppLocale, Messages> = {
     "Native Zapier integration connects PipeLeads to 5,000+ apps. Automatically sync leads, trigger workflows, and push data to your CRM, email tools, or spreadsheets.": "L’intégration Zapier connecte PipeLeads à plus de 5 000 applications. Synchronisez les prospects, lancez des automatisations et envoyez les données vers votre CRM, vos outils d’e-mail ou vos feuilles de calcul."
   },
   "es": {
+    "Explore more apps": "Explorar más apps",
+    "Login": "Iniciar sesión",
+    "Dashboard": "Panel",
     "Features": "Características",
     "How It Works": "Cómo funciona",
     "AI Tools": "Herramientas de IA",
@@ -179,6 +185,9 @@ export const marketingMessages: Record<AppLocale, Messages> = {
     "Native Zapier integration connects PipeLeads to 5,000+ apps. Automatically sync leads, trigger workflows, and push data to your CRM, email tools, or spreadsheets.": "La integración de Zapier conecta PipeLeads con más de 5.000 aplicaciones. Sincroniza clientes potenciales, activa flujos de trabajo y envía datos al CRM, a herramientas de correo o a hojas de cálculo."
   },
   "de": {
+    "Explore more apps": "Weitere Apps entdecken",
+    "Login": "Anmelden",
+    "Dashboard": "Dashboard",
     "Features": "Merkmale",
     "How It Works": "Wie es funktioniert",
     "AI Tools": "KI-Werkzeuge",
@@ -267,6 +276,9 @@ export const marketingMessages: Record<AppLocale, Messages> = {
     "Native Zapier integration connects PipeLeads to 5,000+ apps. Automatically sync leads, trigger workflows, and push data to your CRM, email tools, or spreadsheets.": "Die Zapier-Integration verbindet PipeLeads mit mehr als 5.000 Apps. Synchronisiere Leads, starte Workflows und sende Daten an dein CRM, deine E-Mail-Tools oder Tabellen."
   },
   "it": {
+    "Explore more apps": "Esplora altre app",
+    "Login": "Accedi",
+    "Dashboard": "Dashboard",
     "Features": "Caratteristiche",
     "How It Works": "Come funziona",
     "AI Tools": "Strumenti di IA",

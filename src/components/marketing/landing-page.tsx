@@ -1,3 +1,4 @@
+import { auth } from "@/auth"
 import { publicPath, publicUrl, regions } from "@/lib/localization/public-regions"
 import { MarketingLanguageLinks } from "@/components/marketing/language-links"
 import { translate, type Messages, type AppLocale } from "@/lib/localization/message"
@@ -24,13 +25,14 @@ import {
   Zap,
   Send,
   BookOpenCheck,
-  ChevronRight,
   Star,
 } from "lucide-react"
 import Link from "next/link"
 import { CREDIT_COSTS, formatDisplayCredits, getScaledDisplayCredits } from "@/lib/pipeleads-credit-pricing"
 
-export function LandingPage({ locale = "en", messages = {} }: { locale?: AppLocale; messages?: Messages } = {}) {
+export async function LandingPage({ locale = "en", messages = {} }: { locale?: AppLocale; messages?: Messages } = {}) {
+  const session = await auth().catch(() => null)
+  const signedIn = Boolean(session?.user?.id)
   const t = (text: string) => translate(messages, text)
   const creditCopy = (message: string, cost: number) =>
     t(message).replace("{credits}", formatDisplayCredits(getScaledDisplayCredits(cost), regions[locale].tag))
@@ -42,7 +44,7 @@ export function LandingPage({ locale = "en", messages = {} }: { locale?: AppLoca
       })}} />
       {/* Navigation */}
       <nav className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-1 px-4 py-2 sm:px-6 sm:py-4">
           <Link href={publicPath(locale)} className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
               <Search className="h-4 w-4 text-primary-foreground" />
@@ -50,7 +52,7 @@ export function LandingPage({ locale = "en", messages = {} }: { locale?: AppLoca
             <span className="text-xl font-bold tracking-tight">PipeLeads</span>
           </Link>
 
-          <div className="hidden items-center gap-8 md:flex">
+          <div className="hidden items-center gap-6 lg:flex">
             <a
               href="#features"
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -71,21 +73,23 @@ export function LandingPage({ locale = "en", messages = {} }: { locale?: AppLoca
             </a>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3 max-sm:contents">
             <MarketingLanguageLinks locale={locale} />
-            <Link
-              href="/lead-search/new-search"
-              className="hidden rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-accent sm:inline-flex"
-            >
-              {t("Sign In")}
-            </Link>
-            <Link
-              href="/lead-search/new-search"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-            >
-              {t("Get Started")}
-              <ChevronRight className="h-3.5 w-3.5" />
-            </Link>
+            <div className="flex items-center justify-end gap-3 max-sm:w-full">
+              <a
+                href="https://scale.gg/"
+                className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+              >
+                {t("Explore more apps")} <span aria-hidden="true">↗</span>
+              </a>
+              <Link
+                href={signedIn ? "/dashboard" : "/lead-search/new-search"}
+                prefetch={false}
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-black px-4 text-sm font-medium text-white hover:bg-neutral-800"
+              >
+                {signedIn ? t("Dashboard") : t("Login")}
+              </Link>
+            </div>
           </div>
         </div>
       </nav>
