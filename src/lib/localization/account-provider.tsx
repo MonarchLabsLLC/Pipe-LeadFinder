@@ -15,6 +15,8 @@ export function AccountLocaleProvider({ children }: { children: React.ReactNode 
   const { data } = useSession()
   const userId = data?.user?.id
   const [signInLocale, setSignInLocale] = useState<AppLocale>("en")
+  // Keep the server and first client render identical. Read the browser language only after hydration.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setSignInLocale(signInLanguage()), [])
   const verified = data?.authProvider === "keycloak"
   const [central, setCentral] = useState<{id:string; locale:AppLocale}>()

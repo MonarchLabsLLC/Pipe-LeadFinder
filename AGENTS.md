@@ -228,3 +228,8 @@ For source changes, add one or more lines to the PR body. Replace the example wi
     Agent-native: updated | feature ID, affected actions for both agents and contract or test evidence
 
 Use one decision per line. Valid decisions are covered, updated, removed, human-only (explain why), no-impact (explain why), or missing (include an issue or PR number). Cover removals and stale references. Test authorized and denied use with fixtures. Distinguish local checks from production verification. Never mark an action live based on a merge alone.
+
+
+## Scale SaaS Editorial
+
+For application styling, read the [shared design standard](https://github.com/MonarchLabsLLC/ScalePlus-gg-app-Nextjs/blob/main/docs/scale-saas/SCALE-SAAS-DESIGN.md) and its icon register. Editorial supersedes earlier dashboard skin guidance. Preserve navigation, layout, actions, status meanings, artwork and customer content. Keep visual changes scoped to the application. Update shared tokens at the source first and refresh pinned copies together.

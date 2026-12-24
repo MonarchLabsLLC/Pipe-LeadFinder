@@ -1,3 +1,4 @@
+@import "./scale-saas-tokens.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -374,4 +375,81 @@
   html.lf-agent-dock-open [data-slot="sidebar-inset"] {
     margin-right: var(--lf-agent-dock-width);
   }
+}
+
+/* Scale SaaS Editorial. Limit the palette to the signed-in shell. */
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) {
+  --background: var(--ss-bg);
+  --foreground: var(--ss-ink);
+  --card: var(--ss-card);
+  --card-foreground: var(--ss-ink);
+  --border: var(--ss-line);
+  --muted-foreground: var(--ss-muted);
+  --ring: var(--ss-purple);
+  --sidebar: var(--ss-navy);
+  --sidebar-background: var(--ss-navy);
+  --sidebar-foreground: #fff;
+  --sidebar-accent: rgb(255 255 255 / .10);
+  --sidebar-accent-foreground: #fff;
+  --sidebar-border: rgb(255 255 255 / .12);
+  background-color: var(--ss-bg);
+  color: var(--ss-ink);
+  font-family: var(--ss-font);
+}
+
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) :where([data-slot="card"].bg-card, .bg-card.border):not(.react-flow *, .ProseMirror *, [contenteditable="true"] *) {
+  border-color: var(--ss-line);
+  border-radius: var(--ss-radius);
+  box-shadow: var(--ss-shadow);
+}
+
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) :where(h1, [data-slot="card-title"]):not(.react-flow *, .ProseMirror *, [contenteditable="true"] *) {
+  letter-spacing: -.032em;
+  font-weight: 650;
+}
+
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) :where(button, a).bg-primary:not(.react-flow *, .ProseMirror *, [contenteditable="true"] *) {
+  background-color: var(--ss-ink);
+  color: var(--ss-card);
+  border-radius: var(--ss-pill);
+}
+
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) :where(button, a).bg-primary:not(:disabled):hover:not(.react-flow *, .ProseMirror *, [contenteditable="true"] *) {
+  background-color: #292929;
+}
+
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) :where([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]).border:not(.react-flow *, .ProseMirror *, [contenteditable="true"] *) {
+  border-radius: var(--ss-radius-control);
+}
+
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) :where(th, td):not(.react-flow *, .ProseMirror *, [contenteditable="true"] *) {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) :where(button, a, input, textarea, select):focus-visible:not(.react-flow *, .ProseMirror *, [contenteditable="true"] *) {
+  outline: 2px solid var(--ss-purple);
+  outline-offset: 2px;
+}
+
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) [data-sidebar="sidebar"] {
+  --sidebar-muted-foreground: #c7c9de;
+  --muted-foreground: var(--sidebar-muted-foreground);
+}
+
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) [data-slot="sidebar-inset"] > header {
+  background-color: var(--ss-card);
+  border-color: var(--ss-line);
+}
+
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) [data-slot="table-head"] {
+  font-weight: 600;
+  color: var(--ss-muted);
+}
+
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/geist-sans-variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
 }

@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- The standalone CommonJS PR checker uses Node built-ins. */
 const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 function verify(paths, body) {
   const files = paths.filter(p => /(?:^|\/)SKILL\.md$/i.test(p) || !/^(?:\.github\/|(?:.*\/)?(?:AGENTS(?:\.override)?|CLAUDE)\.md$)|\.(?:md|mdx|png|jpg|svg|lock)$|(?:^|\/)(?:tests?|__tests__)\/|\.(?:spec|test)\.[^/]+$/i.test(p));
