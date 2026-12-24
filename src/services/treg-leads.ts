@@ -267,6 +267,7 @@ export async function findTregEmail(
   const result = await call("treg.people.email.find", identity, {
     customer: options.customer,
     feature: "email-find",
+    flash: true,
     idempotencyKey: options.idempotencyKey,
   })
   if (!result.ok || result.empty || isPending(result)) {
@@ -288,6 +289,7 @@ export async function findTregPhone(
   const result = await call("treg.people.phone.find", identity, {
     customer: options.customer,
     feature: "phone-find",
+    flash: true,
     idempotencyKey: options.idempotencyKey,
   })
   if (!result.ok || result.empty || isPending(result)) {
@@ -303,6 +305,8 @@ export async function findTregPhone(
   return { value: phone, costMicro: result.costMicro, servedBy: result.servedBy }
 }
 
+const EMAIL_LOOKUP_CONCURRENCY = 5
+
 /**
  * Fill missing work emails on search results, up to tregMaxEmailLookups().
  * A found email is kept on the lead with its cost on rawData.tregCharges.email.
@@ -312,26 +316,28 @@ export async function applyTregEmailFind(
   options: { customer?: string | null; keyPrefix?: string; call?: TregCaller; max?: number } = {}
 ): Promise<LeadRecord[]> {
   const max = options.max ?? tregMaxEmailLookups()
-  let looked = 0
-  const next: LeadRecord[] = []
-  for (const lead of leads) {
-    if (asText(lead.email) || looked >= max || !tregIdentity(lead)) {
-      next.push(lead)
-      continue
+  const next = [...leads]
+  const targets = leads
+    .map((lead, index) => ({ lead, index }))
+    .filter(({ lead }) => !asText(lead.email) && tregIdentity(lead))
+    .slice(0, max)
+
+  // One lookup can take several seconds, so a few run side by side.
+  let cursor = 0
+  async function worker() {
+    while (cursor < targets.length) {
+      const { lead, index } = targets[cursor++]
+      const key = options.keyPrefix
+        ? `${options.keyPrefix}:email:${asText(lead.linkedinUrl) ?? asText(lead.fullName) ?? index}`
+        : undefined
+      const found = await findTregEmail(lead, { customer: options.customer, idempotencyKey: key, call: options.call })
+      if (!found.value) continue
+      const raw = rawRecord(lead)
+      raw.workEmailSource = { via: "treg", email: found.value, servedBy: found.servedBy }
+      addCharge(raw, "email", found.costMicro)
+      next[index] = { ...lead, email: found.value, rawData: raw }
     }
-    looked += 1
-    const key = options.keyPrefix
-      ? `${options.keyPrefix}:email:${asText(lead.linkedinUrl) ?? asText(lead.fullName) ?? looked}`
-      : undefined
-    const found = await findTregEmail(lead, { customer: options.customer, idempotencyKey: key, call: options.call })
-    if (!found.value) {
-      next.push(lead)
-      continue
-    }
-    const raw = rawRecord(lead)
-    raw.workEmailSource = { via: "treg", email: found.value, servedBy: found.servedBy }
-    addCharge(raw, "email", found.costMicro)
-    next.push({ ...lead, email: found.value, rawData: raw })
   }
+  await Promise.all(Array.from({ length: Math.min(EMAIL_LOOKUP_CONCURRENCY, targets.length) }, worker))
   return next
 }

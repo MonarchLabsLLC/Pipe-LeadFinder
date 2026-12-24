@@ -26,7 +26,7 @@ function payload(settings: LeadSourceSettings, canEdit: boolean) {
     tregConfigured: isTregConfigured(),
     recommendation: "Use all three. Apify is best at people, local businesses, and social profiles. Firecrawl is best at company websites, news-style facts, and a work email Apify missed. treg checks many email and phone providers in turn for the contacts that are still missing. Matches are merged into one lead. You pay for each source that adds something new, not a second copy of the same email.",
     apifyNeeds: "Local, company, and influencer search use Apify. With Apify off, people and domain search run on treg.",
-    tregNote: `treg uses our key. It searches people from a plain description, then looks up missing work emails and phones across many data providers. The price depends on the provider, up to ${tregMaxCredits} credits per find, and you pay only for leads, emails, and phones it finds. Emails from treg are marked Potential until you verify them.`,
+    tregNote: `treg uses our key. It searches people from a plain description, then looks up missing work emails and phones across many data providers. The price depends on the provider, up to ${tregMaxCredits} credits per find, and you pay only for leads, emails, and phones it finds. Emails from treg show as Possible email until you verify them.`,
     firecrawlNote: "Firecrawl uses our key. You do not add a Firecrawl key or an Apollo key. A missing work email can be looked up through Firecrawl's data providers, and Apollo is one of those providers. If that provider is not enabled on our Firecrawl team, the lookup is skipped and you are not charged.",
     prices: {
       apify: [

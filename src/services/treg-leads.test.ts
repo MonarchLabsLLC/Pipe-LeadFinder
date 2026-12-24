@@ -158,6 +158,25 @@ describe("treg email and phone find", () => {
     expect(leads[3].email).toBeUndefined()
   })
 
+  it("runs lookups side by side on the Flash route and keeps the lead order", async () => {
+    let active = 0
+    let peak = 0
+    const call = vi.fn<TregCaller>().mockImplementation(async (_tool, payload) => {
+      active += 1
+      peak = Math.max(peak, active)
+      await new Promise((resolve) => setTimeout(resolve, payload.full_name === "P0" ? 20 : 2))
+      active -= 1
+      return result({ output: { email: `${payload.full_name}@acme.io` } }, { costMicro: 1_000 })
+    })
+    const leads = await applyTregEmailFind(
+      Array.from({ length: 12 }, (_, i) => ({ fullName: `P${i}`, companyWebsite: "acme.io" })),
+      { call, max: 12 }
+    )
+    expect(leads.map((lead) => lead.email)).toEqual(Array.from({ length: 12 }, (_, i) => `P${i}@acme.io`))
+    expect(peak).toBe(5)
+    expect(call.mock.calls.every(([, , options]) => options.flash === true)).toBe(true)
+  })
+
   it("treats an empty or pending answer as a miss", async () => {
     const empty = vi.fn<TregCaller>().mockResolvedValue(result({ output: { phone: null } }, { empty: true, costMicro: 0 }))
     expect((await findTregPhone({ linkedinUrl: "https://linkedin.com/in/a" }, { call: empty })).value).toBeNull()
@@ -186,6 +205,7 @@ describe("treg client", () => {
       customer: "user 1",
       feature: "email-find",
       idempotencyKey: "k1",
+      flash: true,
       fetchImpl,
     })
     expect(answer).toMatchObject({ ok: true, costMicro: 950, servedBy: "icypeas", empty: false })
@@ -196,6 +216,7 @@ describe("treg client", () => {
     expect(headers["X-Treg-Meta"]).toBe("customer=user_1, feature=email-find, app=pipeleads-leadfinder")
     expect(headers["X-Treg-Route-Max-Cost"]).toBe("0.1")
     expect(headers["Idempotency-Key"]).toBe("k1")
+    expect(headers["X-Treg-Route"]).toBe("flash")
   })
 
   it("bills a replayed answer at its first charge", async () => {

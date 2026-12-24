@@ -40,3 +40,12 @@ export function describeEmailStatus(
   if (status === "POTENTIAL") return DISPLAY.potential
   return DISPLAY.missing
 }
+
+/** Status for an email saved by a search. treg emails are a provider's unverified best match. */
+export function savedEmailStatus(email: unknown, rawData: unknown): "FOUND" | "NOT_FOUND" | "POTENTIAL" {
+  if (typeof email !== "string") return "NOT_FOUND"
+  const source = rawData && typeof rawData === "object"
+    ? (rawData as { workEmailSource?: { via?: unknown } }).workEmailSource
+    : undefined
+  return source?.via === "treg" ? "POTENTIAL" : "FOUND"
+}

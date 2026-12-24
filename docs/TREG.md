@@ -4,8 +4,7 @@ treg (https://treg.to) is a tool catalog. One team key calls people search,
 email find and phone find across many data providers. A routed call tries the
 providers in turn until one finds the answer.
 
-Status: local branch `feature/treg` only. Not merged, not deployed. It needs a
-treg team API key and a funded treg balance before it can run.
+Status: branch `feature/treg`. Tested with a real team key; not merged or deployed.
 
 ## What it does
 
@@ -23,6 +22,12 @@ run exactly the sources they were approved and priced with.
 
 treg is skipped, with no error, while `TREG_API_KEY` is unset.
 
+Email and phone finds use treg's Flash route (`X-Treg-Route: flash`), five
+lookups at a time. The default Pro route adds its own verification pass: in
+live tests it took over a minute per lead and could cost over $0.10 without
+returning an address. Flash answered in 1 to 11 seconds at about $0.001 to
+$0.005 per find. Its emails are unverified, so they are saved as Possible.
+
 ## Billing
 
 - treg returns its charge in `X-Treg-Cost-Micro` (micro-USD).
@@ -39,7 +44,9 @@ treg is skipped, with no error, while `TREG_API_KEY` is unset.
 - Leads from a treg search are not also charged the Apify per-contact price.
 - Every call is tagged `X-Treg-Meta: customer=<user id>, feature=<...>` so the
   treg ledger (`/orgs/<org_id>/usage/by-tag?key=customer`) reconciles per
-  customer, and capped by `X-Treg-Route-Max-Cost`.
+  customer, and capped by `X-Treg-Route-Max-Cost` ($0.10 by default,
+  so one find costs the customer at most 40 credits). The app shows customers
+  that cap, not the multiplier.
 - Search jobs send an `Idempotency-Key`, so a retried job gets treg's stored
   answer at no new cost; the replay's original cost is billed once.
 

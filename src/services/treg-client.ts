@@ -12,7 +12,7 @@
 
 const DEFAULT_BASE_URL = "https://treg.to"
 const DEFAULT_TIMEOUT_MS = 75_000
-const DEFAULT_MAX_COST_USD = 0.25
+const DEFAULT_MAX_COST_USD = 0.1
 
 export type TregCallOptions = {
   /** Lead Finder user (tenant) the call is for. Sent as the customer tag. */
@@ -24,6 +24,8 @@ export type TregCallOptions = {
   /** Same key on a retry returns treg's stored answer at no charge. */
   idempotencyKey?: string
   timeoutMs?: number
+  /** treg's Flash route: the same lookup tuned for price and speed, without the extra verification pass. */
+  flash?: boolean
   fetchImpl?: typeof fetch
 }
 
@@ -103,6 +105,7 @@ export async function callTreg(
     "X-Treg-Meta": tags.join(", "),
     "X-Treg-Route-Max-Cost": String(options.maxCostUsd ?? tregMaxCostUsd()),
   }
+  if (options.flash) headers["X-Treg-Route"] = "flash"
   if (options.idempotencyKey) headers["Idempotency-Key"] = options.idempotencyKey.slice(0, 200)
 
   const doFetch = options.fetchImpl ?? fetch

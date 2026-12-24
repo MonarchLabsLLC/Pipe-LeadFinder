@@ -102,7 +102,7 @@ export async function deductTregCredits(
 
   return consumeCredits(userId, {
     amount: credits,
-    description: `treg ${kind} (cost x ${multiplier})`,
+    description: `treg ${kind}`,
     metadata: {
       ...meta,
       action: `treg:${kind}`,

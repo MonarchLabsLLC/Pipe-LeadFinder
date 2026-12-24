@@ -129,7 +129,10 @@ export function LeadSourcesButton() {
           <span className="text-muted-foreground">{data.label}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-96">
+      <PopoverContent
+        align="end"
+        className="max-h-(--radix-popover-content-available-height) w-96 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain"
+      >
         <div className="space-y-3">
           <div>
             <h2 className="text-sm font-medium">{regionalText("Lead sources")}</h2>
