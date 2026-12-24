@@ -389,7 +389,7 @@
   --sidebar: var(--ss-navy);
   --sidebar-background: var(--ss-navy);
   --sidebar-foreground: #fff;
-  --sidebar-accent: rgb(255 255 255 / .10);
+  --sidebar-accent: rgb(255 255 255 / 8%);
   --sidebar-accent-foreground: #fff;
   --sidebar-border: rgb(255 255 255 / .12);
   background-color: var(--ss-bg);
@@ -428,7 +428,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-[data-slot="sidebar-wrapper"]:not(.dark, .dark *) :where(button, a, input, textarea, select):focus-visible:not(.react-flow *, .ProseMirror *, [contenteditable="true"] *) {
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) :where(button, a, input, textarea, select):focus-visible:not(.react-flow *, .ProseMirror *, [contenteditable="true"] *, [data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]) {
   outline: 2px solid var(--ss-purple);
   outline-offset: 2px;
 }
@@ -454,6 +454,57 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
+}
+
+/* Desktop and portaled mobile rails share the same row state. */
+[data-sidebar="sidebar"] {
+  background-color: var(--ss-navy);
+  --sidebar-accent: rgb(255 255 255 / 8%);
+  --sidebar-accent-foreground: var(--ss-card);
+}
+
+[data-sidebar="sidebar"] :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"])[data-active="true"]:not(.bg-suite-nav-panel *) {
+  color: var(--ss-card);
+  background-color: rgb(255 255 255 / 8%);
+  box-shadow: inset 2px 0 0 0 var(--ss-pink);
+}
+
+[data-sidebar="sidebar"] :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]):focus-visible:not(.bg-suite-nav-panel *) {
+  outline: 2px solid var(--ss-card);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  [data-sidebar="sidebar"] [data-active="true"]:not(.bg-suite-nav-panel *) {
+    border-inline-start: 2px solid Highlight;
+  }
+}
+
+/* Only default actions and filled segments. Keep line tabs, alerts and
+   rendered documents independent from the controls surrounding them. */
+body:has([data-slot="sidebar-wrapper"]) :is([data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"])
+  [data-slot="button"][data-variant="default"].bg-primary:not(.dark *, .ProseMirror *, [contenteditable="true"] *, [data-editor] *, [data-preview] *, .react-flow *) {
+  background-color: var(--ss-ink);
+  color: var(--ss-card);
+  border-radius: var(--ss-pill);
+  --ring: var(--ss-purple);
+}
+
+body:has([data-slot="sidebar-wrapper"]) :is([data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="popover-content"])
+  [data-slot="button"][data-variant="default"].bg-primary:not(.dark *, .ProseMirror *, [contenteditable="true"] *, [data-editor] *, [data-preview] *, .react-flow *):not(:disabled):hover {
+  background-color: #292929;
+}
+
+body:has([data-slot="sidebar-wrapper"]) [data-slot="tabs-list"][data-variant="default"]:not(.bg-transparent)
+  > [data-slot="tabs-trigger"][data-state="active"]:not(.dark *, .ProseMirror *, [contenteditable="true"] *, [data-editor] *, [data-preview] *, .react-flow *) {
+  color: var(--ss-card);
+  background: var(--ss-ink);
+  border-radius: var(--ss-pill);
+}
+
+body:has([data-slot="sidebar-wrapper"]) :is([data-slot="checkbox"], [data-slot="switch"])[data-state="checked"]:not(.dark *, .ProseMirror *, [contenteditable="true"] *, [data-editor] *, [data-preview] *, .react-flow *) {
+  --primary: var(--ss-ink);
+  --primary-foreground: var(--ss-card);
 }
 
 /* Only loading placeholders receive the neutral shimmer. Keep live status dots intact. */

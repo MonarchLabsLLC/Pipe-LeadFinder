@@ -444,7 +444,7 @@ function SearchHistorySheet({
       case "FAILED":
         return <XCircle className="size-4 text-destructive" />
       case "RUNNING":
-        return <Loader2 className="size-4 animate-spin text-primary" />
+        return <Loader2 className="size-4 animate-spin text-muted-foreground" />
       default:
         return <AlertCircle className="size-4 text-muted-foreground" />
     }

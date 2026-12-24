@@ -44,7 +44,7 @@ export function JobProgressBanner({
     <div className="rounded-xl border bg-card p-4 shadow-sm" aria-live="polite">
       <div className="flex items-center gap-2">
         {active ? (
-          <Loader2 className="size-4 animate-spin text-primary" />
+          <Loader2 className="size-4 animate-spin text-muted-foreground" />
         ) : job.status === "COMPLETED" ? (
           <CheckCircle2 className="size-4 text-success" />
         ) : (

@@ -163,7 +163,7 @@ function NavSubmenu({
         <CollapsibleTrigger asChild>
           <SidebarMenuButton
             tooltip={t(title)}
-            isActive={containsActive && state === "collapsed"}
+            isActive={containsActive}
             onClick={(event) => {
               // On the icon rail the submenu has nowhere to show: open the
               // sidebar with this submenu expanded instead.
