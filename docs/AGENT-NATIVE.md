@@ -62,6 +62,7 @@ questions per request and says to ask only what `interpret_request`
 | `list_labels` | read | Custom labels |
 | `get_export_link` | read | CSV link for an owned list |
 | `get_credits` | read | Balance and per-result prices |
+| `get_lead_sources` | read | Whether Apify and Firecrawl are on for the workspace, with credits per Firecrawl step (read only; the user changes it under Lead sources) |
 | `get_handoff_options` | read | PipeLeads pipelines/stages or MailBaser lists/tags (suite-link options) |
 | `get_run` | read | Approved job progress |
 | `get_crm_destinations`, `get_crm_transfer_status` | read | GodMode CRM bridge (existing) |
@@ -77,7 +78,7 @@ questions per request and says to ask only what `interpret_request`
 
 The signed ClickCampaigns Superpowers (MCP) service exposes every tool above
 except `ask_user` (`SERVICE_ACTIONS`; the MCP host asks its user itself):
-`interpret_request`, `get_credits`, `list_recent_searches`, `list_labels`,
+`interpret_request`, `get_credits`, `get_lead_sources`, `list_recent_searches`, `list_labels`,
 `get_export_link`, `get_handoff_options`, `prepare_rerun_search`,
 `prepare_bulk_enrichment`, `prepare_label_change`, `prepare_handoff` and
 `prepare_scheduled_agent`, alongside the original nine. They use the same

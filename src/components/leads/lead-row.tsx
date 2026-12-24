@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { useState, useRef } from "react"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -17,7 +18,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { formatRelativeTime, getInitials } from "@/lib/format"
+import { formatRelativeTime } from "@/lib/search-summary"
+import { getInitials } from "@/lib/format"
 import {
   ExternalLink,
   Flame,
@@ -111,6 +113,7 @@ const EMAIL_BADGE_TONE: Record<EmailStatusKind, string> = {
 
 /** The email status in plain words, explained on hover or keyboard focus. */
 function EmailStatusBadge({ status, email }: { status: LeadData["emailStatus"]; email: string | null }) {
+  const regionalText = useFeatureCopy("leads")
   const display = describeEmailStatus(status, email)
   return (
     <Tooltip>
@@ -118,13 +121,13 @@ function EmailStatusBadge({ status, email }: { status: LeadData["emailStatus"]; 
         <Badge
           variant="secondary"
           tabIndex={0}
-          aria-label={`Email status: ${display.description}`}
+          aria-label={`${regionalText("Email status")}: ${regionalText(display.description)}`}
           className={cn("cursor-help", EMAIL_BADGE_TONE[display.kind])}
         >
-          {display.label}
+          {regionalText(display.label)}
         </Badge>
       </TooltipTrigger>
-      <TooltipContent side="top">{display.description}</TooltipContent>
+      <TooltipContent side="top">{regionalText(display.description)}</TooltipContent>
     </Tooltip>
   )
 }
@@ -159,13 +162,12 @@ function scoreTone(score: number) {
 }
 
 function LeadScoreCell({ score }: { score: LeadScoreSummary | null }) {
+  const regionalText = useFeatureCopy("leads");
   if (!score) {
     return (
       <div className="space-y-1">
-        <Badge variant="outline" className="text-muted-foreground">
-          Not scored
-        </Badge>
-        <p className="text-xs text-muted-foreground">Run Score Leads</p>
+        <Badge variant="outline" className="text-muted-foreground">{regionalText("Not scored")}</Badge>
+        <p className="text-xs text-muted-foreground">{regionalText("Run Score Leads")}</p>
       </div>
     )
   }
@@ -203,9 +205,9 @@ function LeadScoreCell({ score }: { score: LeadScoreSummary | null }) {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-semibold">Lead fit score</p>
+              <p className="text-sm font-semibold">{regionalText("Lead fit score")}</p>
               <p className="text-xs text-muted-foreground">
-                {score.model ? `Scored with ${score.model}` : "AI-ranked lead"}
+                {regionalText("AI-ranked lead")}
               </p>
             </div>
             <Badge variant="secondary" className={cn("tabular-nums", tone.labelClass)}>{score.score}/100</Badge>
@@ -213,9 +215,7 @@ function LeadScoreCell({ score }: { score: LeadScoreSummary | null }) {
 
           {score.why.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-muted-foreground">
-                Why this lead
-              </p>
+              <p className="text-xs font-medium text-muted-foreground">{regionalText("Why this lead")}</p>
               <ul className="space-y-1 text-sm text-foreground">
                 {score.why.map((reason, index) => (
                   <li key={`${reason}-${index}`} className="flex gap-2">
@@ -230,9 +230,7 @@ function LeadScoreCell({ score }: { score: LeadScoreSummary | null }) {
           {score.suggestedOpener && (
             <div className="rounded-md border bg-muted/30 p-3">
               <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <MessageSquareText className="size-3.5" />
-                Suggested opener
-              </div>
+                <MessageSquareText className="size-3.5" />{regionalText("Suggested opener")}</div>
               <p className="text-sm text-foreground">{score.suggestedOpener}</p>
             </div>
           )}
@@ -250,6 +248,8 @@ function LeadScoreCell({ score }: { score: LeadScoreSummary | null }) {
 }
 
 export function LeadRow({ lead, selected, onSelectChange, showHandoff = false }: LeadRowProps) {
+  const locale = useFormattingLocale()
+  const regionalText = useFeatureCopy("leads");
   const name = displayName(lead)
   const loc = locationText(lead)
 
@@ -361,7 +361,7 @@ export function LeadRow({ lead, selected, onSelectChange, showHandoff = false }:
               type="button"
               onClick={() => setDetailOpen(true)}
               className="block max-w-[220px] truncate text-left text-sm font-medium text-foreground hover:text-primary hover:underline focus-visible:underline focus-visible:outline-none"
-              title="Open lead details"
+              title={regionalText("Open lead details")}
             >
               {name}
             </button>
@@ -379,8 +379,7 @@ export function LeadRow({ lead, selected, onSelectChange, showHandoff = false }:
             {followers && (
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Users className="size-3 shrink-0" />
-                {followers} followers
-              </p>
+                {followers}{" "}{regionalText("followers")}</p>
             )}
             {profileLinks.length > 0 && (
               <div className="flex items-center gap-1 mt-0.5">
@@ -458,7 +457,7 @@ export function LeadRow({ lead, selected, onSelectChange, showHandoff = false }:
                 ) : (
                   <Mail className="size-3" />
                 )}
-                {enrichEmail.isPending ? "Finding..." : "Add Email"}
+                {enrichEmail.isPending ? regionalText("Finding...") : regionalText("Add Email")}
               </Button>
               <EmailStatusBadge status={lead.emailStatus} email={lead.email} />
             </div>
@@ -472,7 +471,7 @@ export function LeadRow({ lead, selected, onSelectChange, showHandoff = false }:
               <Input
                 ref={phoneInputRef}
                 type="tel"
-                placeholder="Enter phone..."
+                placeholder={regionalText("Enter phone...")}
                 className="h-7 w-32 text-xs"
                 value={phoneValue}
                 onChange={(e) => setPhoneValue(e.target.value)}
@@ -502,7 +501,7 @@ export function LeadRow({ lead, selected, onSelectChange, showHandoff = false }:
                 ) : (
                   <Phone className="size-3" />
                 )}
-                {enrichPhone.isPending ? "Finding..." : "Get Phone"}
+                {enrichPhone.isPending ? regionalText("Finding...") : regionalText("Get Phone")}
               </Button>
               <Button
                 variant="outline"
@@ -511,9 +510,7 @@ export function LeadRow({ lead, selected, onSelectChange, showHandoff = false }:
                   setShowPhoneInput(true)
                 }}
               >
-                <PhoneCall className="size-3" />
-                Add Phone
-              </Button>
+                <PhoneCall className="size-3" />{regionalText("Add Phone")}</Button>
             </div>
           )}
         </div>
@@ -563,7 +560,7 @@ export function LeadRow({ lead, selected, onSelectChange, showHandoff = false }:
       {/* Created At */}
       <TableCell>
         <span className="text-sm text-muted-foreground">
-          {formatRelativeTime(lead.createdAt)}
+          {formatRelativeTime(lead.createdAt, new Date(), locale)}
         </span>
       </TableCell>
       <LeadDetailSheet

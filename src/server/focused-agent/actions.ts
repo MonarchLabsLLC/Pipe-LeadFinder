@@ -9,6 +9,8 @@ import type { AgentActor } from "./access"
 import { recoverApprovedJob } from "./job-recovery"
 import { crmDestinations, prepareCrmTransfer, crmTransferStatus, handoffDestinationSchema, handoffPrepareSchema } from "./handoff"
 import { labelChangeSchema, suiteHandoffSchema, scheduledAgentSchema } from "./plans-extra"
+import { getLeadSources } from "@/services/lead-source-service"
+import { LEAD_SOURCE_CREDITS, leadSourceLabel } from "@/lib/lead-sources"
 import { loadHandoffOptions } from "./suite-handoff"
 import { askUserSchema, bulkEnrichRequestSchema, interpretRequest, rerunSchema, recentSearches, creditsOverview, bulkEnrichSelection, rerunSearchInput } from "./tools"
 
@@ -38,6 +40,12 @@ export const actions = {
   get_credits: {
     tier: "read",
     description: "Read the user's Scale Credits balance and the current per-result prices.",
+    schema: z.object({}).strict(),
+  },
+  get_lead_sources: {
+    tier: "read",
+    description:
+      "Read which lead engines (Apify, Firecrawl) the user's workspace has turned on and the credits each one charges. Read only; changing the setting is done by the user in Lead Finder under Lead sources.",
     schema: z.object({}).strict(),
   },
   list_recent_searches: {
@@ -161,6 +169,7 @@ export const SERVICE_ACTIONS = [
   "get_run",
   "interpret_request",
   "get_credits",
+  "get_lead_sources",
   "list_recent_searches",
   "list_labels",
   "get_export_link",
@@ -260,6 +269,10 @@ export async function dispatch(
       return interpretRequest(a, String(input.text), context.key)
     case "get_credits":
       return creditsOverview(a)
+    case "get_lead_sources": {
+      const sources = await getLeadSources(a.userId)
+      return { ...sources, label: leadSourceLabel(sources), prices: LEAD_SOURCE_CREDITS }
+    }
     case "list_recent_searches":
       return recentSearches(a, (input.limit as number | undefined) ?? 6)
     case "list_labels":

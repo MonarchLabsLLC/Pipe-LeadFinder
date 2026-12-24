@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { GraduationCap, HelpCircle, LogOut, Webhook } from "lucide-react"
@@ -17,6 +18,7 @@ import { UserAvatar, useLogout } from "@/components/layout/user-identity"
 
 /** The avatar and account menu, drawn like PipeLeads Suite's. */
 export function HeaderUserMenu() {
+  const regionalText = useFeatureCopy("layout");
   const { data: session } = useSession()
   const logout = useLogout()
 
@@ -29,7 +31,7 @@ export function HeaderUserMenu() {
         <Button
           variant="ghost"
           className="relative size-8 rounded-full p-0"
-          aria-label="Account menu"
+          aria-label={regionalText("Account menu")}
         >
           <UserAvatar name={session?.user?.name} email={email} />
         </Button>
@@ -44,22 +46,23 @@ export function HeaderUserMenu() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem asChild><a href="https://app.scaleplus.gg/profile">{regionalText("Language settings")}</a></DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/resources/tutorials" className="flex items-center">
             <GraduationCap aria-hidden="true" className="mr-2 size-4" />
-            <span>User Guide &amp; Tutorials</span>
+            <span>{regionalText("User Guide & Tutorials")}</span>
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/resources/integrations" className="flex items-center">
             <Webhook aria-hidden="true" className="mr-2 size-4" />
-            <span>Integrations</span>
+            <span>{regionalText("Integrations")}</span>
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/resources/support" className="flex items-center">
             <HelpCircle aria-hidden="true" className="mr-2 size-4" />
-            <span>Support</span>
+            <span>{regionalText("Support")}</span>
           </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -68,7 +71,7 @@ export function HeaderUserMenu() {
           className="text-destructive focus:text-destructive"
         >
           <LogOut aria-hidden="true" className="mr-2 size-4" />
-          <span>Log out</span>
+          <span>{regionalText("Log out")}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -52,8 +52,8 @@ export function getScaledDisplayCredits(credits: number) {
   return credits
 }
 
-export function formatDisplayCredits(credits: number) {
-  return credits.toLocaleString(undefined, {
+export function formatDisplayCredits(credits: number, locale?: string) {
+  return credits.toLocaleString(locale, {
     maximumFractionDigits: Number.isInteger(credits) ? 0 : 2,
   })
 }

@@ -1,5 +1,7 @@
 "use client"
 
+import { formatRelativeTime, TYPE_LABELS } from "@/lib/search-summary"
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
 import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -35,32 +37,6 @@ const typeIcons: Record<SearchType, LucideIcon> = {
   INFLUENCER: Star,
 }
 
-const typeLabels: Record<SearchType, string> = {
-  PEOPLE: "People",
-  LOCAL: "Local",
-  COMPANY: "Company",
-  DOMAIN: "Domain",
-  INFLUENCER: "Influencer",
-}
-
-function relativeTime(date: string | Date): string {
-  const now = Date.now()
-  const then = new Date(date).getTime()
-  const seconds = Math.floor((now - then) / 1000)
-
-  if (seconds < 60) return "just now"
-  const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return `${minutes}m ago`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h ago`
-  const days = Math.floor(hours / 24)
-  if (days < 30) return `${days}d ago`
-  const months = Math.floor(days / 30)
-  if (months < 12) return `${months} month${months > 1 ? "s" : ""} ago`
-  const years = Math.floor(months / 12)
-  return `${years} year${years > 1 ? "s" : ""} ago`
-}
-
 interface ListCardProps {
   id: string
   name: string
@@ -86,6 +62,8 @@ export function ListCard({
   onDelete,
   archived = false,
 }: ListCardProps) {
+  const regionalText = useFeatureCopy("lists");
+  const locale = useFormattingLocale()
   const router = useRouter()
   const Icon = typeIcons[type]
 
@@ -102,7 +80,7 @@ export function ListCard({
           <div className="min-w-0 flex-1">
             <h3 className="line-clamp-2 text-base font-semibold">{name}</h3>
             <Badge variant="secondary" className="mt-1">
-              {typeLabels[type]}
+              {regionalText(TYPE_LABELS[type])}
             </Badge>
           </div>
 
@@ -120,25 +98,21 @@ export function ListCard({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
               <DropdownMenuItem onClick={() => onRename(id)}>
-                <Pencil className="mr-2 size-4" />
-                Rename
-              </DropdownMenuItem>
+                <Pencil className="mr-2 size-4" />{regionalText("Rename")}</DropdownMenuItem>
               <DropdownMenuItem onClick={() => onArchive(id)}>
                 {archived ? (
                   <ArchiveRestore className="mr-2 size-4" />
                 ) : (
                   <Archive className="mr-2 size-4" />
                 )}
-                {archived ? "Restore" : "Archive"}
+                {archived ? regionalText("Restore") : regionalText("Archive")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => onDelete(id)}
                 className="text-destructive focus:text-destructive"
               >
-                <Trash2 className="mr-2 size-4" />
-                Delete
-              </DropdownMenuItem>
+                <Trash2 className="mr-2 size-4" />{regionalText("Delete")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -146,13 +120,12 @@ export function ListCard({
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4 text-xs text-muted-foreground">
           <span className="flex items-center gap-1 tabular-nums">
             <Users className="size-3.5" aria-hidden />
-            {leadCount} {leadCount === 1 ? "lead" : "leads"}
+            {leadCount} {leadCount === 1 ? regionalText("lead") : regionalText("leads")}
           </span>
           <span className="flex items-center gap-1 tabular-nums">
             <Mail className="size-3.5" aria-hidden />
-            {emailFoundCount} with email
-          </span>
-          <span className="ml-auto">{relativeTime(createdAt)}</span>
+            {emailFoundCount}{" "}{regionalText("with email")}</span>
+          <span className="ml-auto">{formatRelativeTime(createdAt, new Date(), locale)}</span>
         </div>
       </CardContent>
     </Card>

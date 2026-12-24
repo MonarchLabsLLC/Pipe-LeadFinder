@@ -1,5 +1,10 @@
 "use client"
 
+import { useFormattingLocale } from "@/lib/localization/account-provider"
+
+import { usePathname } from "next/navigation"
+import { isMarketingPath } from "@/lib/localization/message"
+
 /**
  * Credits Context Provider
  *
@@ -26,6 +31,7 @@ const POLL_ACTIVE_MS = 5_000
 const CreditsContext = createContext<CreditsContextValue | null>(null)
 
 export function CreditsProvider({ children }: { children: React.ReactNode }) {
+  const isLanding = isMarketingPath(usePathname())
   const [balance, setBalance] = useState<CreditBalance | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
@@ -33,10 +39,11 @@ export function CreditsProvider({ children }: { children: React.ReactNode }) {
   const isActiveRef = useRef(false)
   const balanceRef = useRef<CreditBalance | null>(null)
 
+  const locale = useFormattingLocale()
   const formatCredits = useCallback(
     (credits: number) =>
-      credits.toLocaleString(undefined, { maximumFractionDigits: 0 }),
-    []
+      credits.toLocaleString(locale, { maximumFractionDigits: 0 }),
+    [locale]
   )
 
   const fetchBalance = useCallback(async (showLoading = false) => {
@@ -87,13 +94,14 @@ export function CreditsProvider({ children }: { children: React.ReactNode }) {
   }, [fetchBalance])
 
   useEffect(() => {
+    if (isLanding) return
     const initialFetch = setTimeout(() => fetchBalance(true), 0)
     startPolling()
     return () => {
       clearTimeout(initialFetch)
       if (pollRef.current) clearInterval(pollRef.current)
     }
-  }, [fetchBalance, startPolling])
+  }, [fetchBalance, isLanding, startPolling])
 
   const setActivePolling = useCallback(
     (active: boolean) => {

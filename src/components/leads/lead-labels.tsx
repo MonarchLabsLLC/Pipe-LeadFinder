@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useLabels } from "@/hooks/useLabels"
@@ -26,6 +27,7 @@ interface LeadLabelsProps {
 }
 
 export function LeadLabels({ entryId, leadId, appliedLabels }: LeadLabelsProps) {
+  const regionalText = useFeatureCopy("leads");
   const [open, setOpen] = useState(false)
   const queryClient = useQueryClient()
   const { data: allLabels } = useLabels()
@@ -100,20 +102,16 @@ export function LeadLabels({ entryId, leadId, appliedLabels }: LeadLabelsProps) 
             variant="ghost"
             size="sm"
             className="h-6 w-6 p-0"
-            aria-label="Add label"
+            aria-label={regionalText("Add label")}
           >
             <Plus className="h-3.5 w-3.5" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-48 p-2" align="start">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground px-2 py-1">
-              Apply Label
-            </p>
+            <p className="text-xs font-medium text-muted-foreground px-2 py-1">{regionalText("Apply Label")}</p>
             {!availableLabels || availableLabels.length === 0 ? (
-              <p className="text-xs text-muted-foreground px-2 py-1">
-                No labels available
-              </p>
+              <p className="text-xs text-muted-foreground px-2 py-1">{regionalText("No labels available")}</p>
             ) : (
               availableLabels.map((label) => (
                 <button

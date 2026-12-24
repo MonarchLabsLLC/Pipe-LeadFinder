@@ -56,6 +56,7 @@ describe("tool registry", () => {
         "get_run",
         "interpret_request",
         "get_credits",
+        "get_lead_sources",
         "list_recent_searches",
         "list_labels",
         "get_export_link",

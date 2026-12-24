@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import * as React from "react"
 import { Database } from "lucide-react"
 import { toast } from "sonner"
@@ -19,7 +20,6 @@ type LeadSourceResponse = LeadSourceSettings & {
   firecrawlNote: string
   tregNote: string
   tregConfigured: boolean
-  tregPriceMultiplier: number
   prices: {
     apify: PriceRow[]
     firecrawl: PriceRow[]
@@ -34,9 +34,8 @@ const fallback: LeadSourceResponse = {
   canEdit: true,
   label: leadSourceLabel({ apify: true, firecrawl: true, treg: true }),
   tregConfigured: false,
-  tregPriceMultiplier: 2,
   tregNote:
-    "treg uses our key. It searches people from a plain description, then looks up missing work emails and phones across many data providers. You pay 2x what treg charges us, and only for what it finds.",
+    "treg uses our key. It searches people from a plain description, then looks up missing work emails and phones across many data providers. The price depends on the provider, and you pay only for what it finds.",
   recommendation:
     "Use both. Apify is best at people, local businesses, and social profiles. Firecrawl is best at company websites and a work email Apify missed. Matches are merged into one lead. You pay for each source that adds something new, not a second copy of the same email.",
   apifyNeeds: "People, local, company, domain, and influencer search use Apify.",
@@ -53,18 +52,19 @@ const fallback: LeadSourceResponse = {
       { label: "Company findings", credits: LEAD_SOURCE_CREDITS.firecrawlFindings },
       { label: "Work email, only when found", credits: LEAD_SOURCE_CREDITS.firecrawlWorkEmail },
     ],
-    treg: [{ label: "Person, email, or phone found", credits: null, note: "2x treg's cost per find" }],
+    treg: [{ label: "Person, email, or phone found", credits: null, note: "Varies, only when found" }],
   },
 }
 
 function PriceList({ rows }: { rows: PriceRow[] }) {
+  const regionalText = useFeatureCopy("layout");
   return (
     <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
       {rows.map((row) => (
         <li key={row.label} className="flex justify-between gap-3">
           <span>{row.label}</span>
           <span className="shrink-0 tabular-nums">
-            {row.credits === null ? row.note : `${row.credits} credits`}
+            {row.credits === null ? row.note : <>{row.credits}{" "}{regionalText("credits")}</>}
           </span>
         </li>
       ))}
@@ -77,6 +77,7 @@ function PriceList({ rows }: { rows: PriceRow[] }) {
  * preference is what a search charges against.
  */
 export function LeadSourcesButton() {
+  const regionalText = useFeatureCopy("layout");
   const [open, setOpen] = React.useState(false)
   const [data, setData] = React.useState<LeadSourceResponse>(fallback)
   const [saving, setSaving] = React.useState(false)
@@ -124,26 +125,26 @@ export function LeadSourcesButton() {
           aria-label={`Lead sources: ${data.label}`}
         >
           <Database aria-hidden className="size-3.5" />
-          <span className="hidden md:inline">Lead sources</span>
+          <span className="hidden md:inline">{regionalText("Lead sources")}</span>
           <span className="text-muted-foreground">{data.label}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-96">
         <div className="space-y-3">
           <div>
-            <h2 className="text-sm font-medium">Lead sources</h2>
+            <h2 className="text-sm font-medium">{regionalText("Lead sources")}</h2>
             <p className="mt-1 text-xs text-muted-foreground">{data.recommendation}</p>
           </div>
           <div className="space-y-3 rounded-md border p-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-sm font-medium">Apify</p>
-                <p className="text-xs text-muted-foreground">Recommended. People, maps, and social profiles.</p>
+                <p className="text-sm font-medium">{regionalText("Apify")}</p>
+                <p className="text-xs text-muted-foreground">{regionalText("Recommended. People, maps, and social profiles.")}</p>
               </div>
               <Switch
                 checked={data.apify}
                 disabled={saving || !data.canEdit}
-                aria-label="Use Apify"
+                aria-label={regionalText("Use Apify")}
                 onCheckedChange={(checked) => void update({ apify: checked })}
               />
             </div>
@@ -153,13 +154,13 @@ export function LeadSourcesButton() {
           <div className="space-y-3 rounded-md border p-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-sm font-medium">Firecrawl</p>
-                <p className="text-xs text-muted-foreground">Recommended with Apify. Websites and missing work emails.</p>
+                <p className="text-sm font-medium">{regionalText("Firecrawl")}</p>
+                <p className="text-xs text-muted-foreground">{regionalText("Recommended with Apify. Websites and missing work emails.")}</p>
               </div>
               <Switch
                 checked={data.firecrawl}
                 disabled={saving || !data.canEdit}
-                aria-label="Use Firecrawl"
+                aria-label={regionalText("Use Firecrawl")}
                 onCheckedChange={(checked) => void update({ firecrawl: checked })}
               />
             </div>
@@ -170,23 +171,19 @@ export function LeadSourcesButton() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-sm font-medium">treg</p>
-                <p className="text-xs text-muted-foreground">
-                  People from a plain description, plus missing emails and phones.
-                </p>
+                <p className="text-xs text-muted-foreground">{regionalText("People from a plain description, plus missing emails and phones.")}</p>
               </div>
               <Switch
                 checked={data.treg}
                 disabled={saving || !data.canEdit}
-                aria-label="Use treg"
+                aria-label={regionalText("Use treg")}
                 onCheckedChange={(checked) => void update({ treg: checked })}
               />
             </div>
             <PriceList rows={data.prices.treg ?? fallback.prices.treg} />
             <p className="text-xs text-muted-foreground">{data.tregNote}</p>
             {!data.tregConfigured ? (
-              <p className="text-xs text-muted-foreground">
-                Not connected yet. treg is skipped until the server has a treg key.
-              </p>
+              <p className="text-xs text-muted-foreground">{regionalText("Not connected yet. treg is skipped until the server has a treg key.")}</p>
             ) : null}
           </div>
         </div>

@@ -178,7 +178,7 @@ describe("interpretSearch — unusable input and billing", () => {
       "user_1",
       expect.objectContaining({
         provider: "openrouter",
-        model: "deepseek/deepseek-v4.1-flash",
+        model: "deepseek/deepseek-v4.1-flash-1214",
         inputTokens: 120,
         outputTokens: 40,
         idempotencyKey: expect.stringMatching(/^PipeLeads:interpret:/),
@@ -225,14 +225,14 @@ describe("interpretSearch — OpenRouter billing and JSON repair", () => {
         ],
       },
       usage: { inputTokens: 300, outputTokens: 60 },
-      modelId: "deepseek/deepseek-v4-flash-0731",
+      modelId: "deepseek/deepseek-v4.1-flash",
     }))
     await interpretSearch(input, { generate, bill } as unknown as InterpretDeps)
     expect(bill).toHaveBeenCalledWith(
       "user_1",
       expect.objectContaining({
         provider: "openrouter",
-        model: "deepseek/deepseek-v4-flash-0731",
+        model: "deepseek/deepseek-v4.1-flash",
         inputTokens: 300,
         outputTokens: 60,
         description: "Lead Finder AI search interpretation",

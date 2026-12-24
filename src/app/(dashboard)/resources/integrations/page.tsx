@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { FormEvent, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { PageHeader } from "@/components/layout/page-header"
@@ -19,6 +20,7 @@ interface Integration {
 }
 
 export default function IntegrationsPage() {
+  const regionalText = useFeatureCopy("resources");
   const queryClient = useQueryClient()
   const [name, setName] = useState("")
   const [url, setUrl] = useState("")
@@ -67,47 +69,44 @@ export default function IntegrationsPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <PageHeader
-        title="Integrations"
-        description="Send selected leads to a signed HTTPS webhook."
+        title={regionalText("Integrations")}
+        description={regionalText("Send selected leads to a signed HTTPS webhook.")}
       />
 
       <Card>
         <CardHeader>
-          <CardTitle>Connect webhook</CardTitle>
-          <CardDescription>
-            Requests include an HMAC SHA-256 signature in X-PipeLeads-Signature.
-          </CardDescription>
+          <CardTitle>{regionalText("Connect webhook")}</CardTitle>
+          <CardDescription>{regionalText("Requests include an HMAC SHA-256 signature in X-PipeLeads-Signature.")}</CardDescription>
         </CardHeader>
         <CardContent>
           <form className="space-y-6" onSubmit={submit}>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="integration-name">Name</Label>
-                <Input id="integration-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="CRM webhook" required />
-                <p className="text-sm text-muted-foreground">Shown in lead bulk actions.</p>
+                <Label htmlFor="integration-name">{regionalText("Name")}</Label>
+                <Input id="integration-name" value={name} onChange={(event) => setName(event.target.value)} placeholder={regionalText("CRM webhook")} required />
+                <p className="text-sm text-muted-foreground">{regionalText("Shown in lead bulk actions.")}</p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="integration-url">HTTPS URL</Label>
                 <Input id="integration-url" type="url" value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://example.com/webhooks/leads" required />
-                <p className="text-sm text-muted-foreground">Where selected leads are posted.</p>
+                <p className="text-sm text-muted-foreground">{regionalText("Where selected leads are posted.")}</p>
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="integration-secret">Signing secret</Label>
+                <Label htmlFor="integration-secret">{regionalText("Signing secret")}</Label>
                 <Input id="integration-secret" type="password" minLength={16} value={secret} onChange={(event) => setSecret(event.target.value)} required />
-                <p className="text-sm text-muted-foreground">At least 16 characters. Used to sign every request.</p>
+                <p className="text-sm text-muted-foreground">{regionalText("At least 16 characters. Used to sign every request.")}</p>
               </div>
             </div>
             <div className="flex items-center justify-end gap-3 border-t pt-6">
               <Button disabled={create.isPending}>
-                {create.isPending && <Loader2 aria-hidden="true" className="size-4 animate-spin" />} Connect
-              </Button>
+                {create.isPending && <Loader2 aria-hidden="true" className="size-4 animate-spin" />}{" "}{regionalText("Connect")}</Button>
             </div>
           </form>
         </CardContent>
       </Card>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium">Connected webhooks</h2>
+        <h2 className="text-sm font-medium">{regionalText("Connected webhooks")}</h2>
         {integrations.isLoading && (
           <div className="grid gap-3" aria-busy="true">
             <Skeleton className="h-[74px] rounded-lg" />
@@ -141,8 +140,8 @@ export default function IntegrationsPage() {
               </div>
             </div>
             <div className="mt-2 max-w-sm space-y-1">
-              <h3 className="text-base font-semibold tracking-tight">No webhooks connected yet</h3>
-              <p className="text-sm text-muted-foreground">Connect one above to send leads from bulk actions.</p>
+              <h3 className="text-base font-semibold tracking-tight">{regionalText("No webhooks connected yet")}</h3>
+              <p className="text-sm text-muted-foreground">{regionalText("Connect one above to send leads from bulk actions.")}</p>
             </div>
           </div>
         )}

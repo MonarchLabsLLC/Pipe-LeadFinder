@@ -172,6 +172,7 @@ describe("MCP service surface", () => {
     for (const name of [
       "interpret_request",
       "get_credits",
+      "get_lead_sources",
       "list_recent_searches",
       "list_labels",
       "get_export_link",

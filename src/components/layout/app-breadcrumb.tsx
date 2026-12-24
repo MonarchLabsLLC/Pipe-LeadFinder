@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy, useShellCopy } from "@/lib/localization/account-provider";
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -32,6 +33,8 @@ export function buildCrumbs(pathname: string): Crumb[] {
 
 /** The trail in the header, drawn like PipeLeads Suite's breadcrumb. */
 export function AppBreadcrumb() {
+  const regionalText = useFeatureCopy("layout");
+  const shellText = useShellCopy()
   const pathname = usePathname()
   const crumbs = React.useMemo(() => buildCrumbs(pathname), [pathname])
   const lastIndex = crumbs.length - 1
@@ -39,7 +42,7 @@ export function AppBreadcrumb() {
   if (crumbs.length === 0) return null
 
   return (
-    <nav aria-label="Breadcrumb" className="min-w-0">
+    <nav aria-label={regionalText("Breadcrumb")} className="min-w-0">
       <ol className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
         <li className="hidden lg:flex">
           <Link
@@ -47,7 +50,7 @@ export function AppBreadcrumb() {
             className="flex items-center transition-colors hover:text-foreground"
           >
             <Home aria-hidden="true" className="size-4" />
-            <span className="sr-only">Home</span>
+            <span className="sr-only">{regionalText("Home")}</span>
           </Link>
         </li>
 
@@ -61,17 +64,17 @@ export function AppBreadcrumb() {
               <li className={cn("min-w-0", !isLast && "hidden lg:block")}>
                 {isLast ? (
                   <span aria-current="page" className="block truncate font-medium text-foreground">
-                    {crumb.label}
+                    {shellText(crumb.label)}
                   </span>
                 ) : crumb.href ? (
                   <Link
                     href={crumb.href}
                     className="block truncate transition-colors hover:text-foreground"
                   >
-                    {crumb.label}
+                    {shellText(crumb.label)}
                   </Link>
                 ) : (
-                  <span className="block truncate">{crumb.label}</span>
+                  <span className="block truncate">{shellText(crumb.label)}</span>
                 )}
               </li>
             </React.Fragment>

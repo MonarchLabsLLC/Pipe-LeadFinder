@@ -1,10 +1,12 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useEffect, useRef, useState } from "react"
 import { Check, Copy, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { AgentApproval, AgentMessage } from "./agent-api"
 import { AgentComposer } from "./agent-composer"
+import { SentAttachments, useAgentAttachments } from "./agent-attachments"
 import { AgentMarkdown } from "./agent-markdown"
 import { ChoiceQuestion } from "./choice-question"
 import { LeadResultsCard } from "./lead-results-card"
@@ -27,7 +29,9 @@ export function AgentConversation({
   variant?: "page" | "dock"
   emptyHint?: React.ReactNode
 }) {
+  const regionalText = useFeatureCopy("agent");
   const [draft, setDraft] = useState("")
+  const attachments = useAgentAttachments()
   const end = useRef<HTMLDivElement>(null)
   const { timeline, runBusy, busy } = agent
   const lastKey = timeline.length
@@ -93,7 +97,7 @@ export function AgentConversation({
             role="status"
             className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-foreground"
           >
-            {run.status === "needs_review" ? "Needs review: " : ""}
+            {run.status === "needs_review" ? regionalText("Needs review:") : ""}
             {run.error}
           </p>
         ))}
@@ -117,15 +121,18 @@ export function AgentConversation({
         <AgentComposer
           value={draft}
           onChange={setDraft}
+          attachments={attachments}
           onSubmit={async () => {
             const text = draft
+            const files = attachments.files.map((f) => f.file)
             setDraft("")
-            if (!(await agent.send(text))) setDraft(text)
+            if (await agent.send(text, { files })) attachments.clear()
+            else setDraft(text)
           }}
           disabled={busy || runBusy}
           pending={busy}
           placeholder={
-            openQuestionId ? "Tap an answer above, or type your own…" : "Ask a follow-up, like “enrich the ones without email”"
+            openQuestionId ? regionalText("Tap an answer above, or type your own…") : regionalText("Ask a follow-up, like “enrich the ones without email”")
           }
           footer="Nothing paid runs until you approve it."
         />
@@ -145,7 +152,8 @@ function MessageBubble({
 }) {
   if (message.role === "user")
     return (
-      <div className="flex justify-end animate-in fade-in-0 slide-in-from-bottom-1">
+      <div className="flex flex-col items-end gap-1.5 animate-in fade-in-0 slide-in-from-bottom-1">
+        <SentAttachments files={message.metadata?.attachments ?? []} className="max-w-[85%] justify-end" />
         <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm break-words whitespace-pre-wrap text-primary-foreground shadow-sm">
           {message.content}
         </p>
@@ -189,10 +197,11 @@ export function AgentAvatar({ className }: { className?: string }) {
 }
 
 function Thinking() {
+  const regionalText = useFeatureCopy("agent");
   return (
     <div role="status" className="flex items-center gap-3">
       <AgentAvatar />
-      <span className="flex items-center gap-1 rounded-full bg-muted px-3 py-2" aria-label="The agent is working">
+      <span className="flex items-center gap-1 rounded-full bg-muted px-3 py-2" aria-label={regionalText("The agent is working")}>
         {[0, 1, 2].map((i) => (
           <span
             key={i}
@@ -201,12 +210,13 @@ function Thinking() {
           />
         ))}
       </span>
-      <span className="text-xs text-muted-foreground">Working… you can leave this page and come back.</span>
+      <span className="text-xs text-muted-foreground">{regionalText("Working… you can leave this page and come back.")}</span>
     </div>
   )
 }
 
 function CopyMessage({ text }: { text: string }) {
+  const regionalText = useFeatureCopy("agent");
   const [copied, setCopied] = useState(false)
   return (
     <button
@@ -221,7 +231,7 @@ function CopyMessage({ text }: { text: string }) {
       }}
     >
       {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
-      {copied ? "Copied" : "Copy"}
+      {copied ? regionalText("Copied") : regionalText("Copy")}
     </button>
   )
 }

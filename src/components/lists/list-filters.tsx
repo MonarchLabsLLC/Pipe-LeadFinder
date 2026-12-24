@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { cn } from "@/lib/utils"
 import type { SearchType } from "@/generated/prisma/enums"
 
@@ -30,13 +31,14 @@ export function ListFilters({
   activeFilter,
   onFilterChange,
 }: ListFiltersProps) {
+  const regionalText = useFeatureCopy("lists");
   // Pressed-state buttons in the Suite's segmented control, not tabs: the
   // lists below are not a tab panel.
   return (
     <div className="max-w-full overflow-x-auto">
       <div
         role="group"
-        aria-label="Filter lists by type"
+        aria-label={regionalText("Filter lists by type")}
         className="inline-flex h-9 shrink-0 items-center rounded-lg bg-muted p-[3px]"
       >
         {filterTabs.map((tab) => {
@@ -54,7 +56,7 @@ export function ListFilters({
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
-              {tab.label}
+              {regionalText(tab.label)}
               <span className="text-xs tabular-nums text-muted-foreground">
                 {counts[tab.value] ?? 0}
               </span>

@@ -7,8 +7,8 @@ vi.mock("@/lib/prisma", () => ({ prisma: {} }))
 vi.mock("@/services/ai-service", () => ({ getBusinessContext: vi.fn(async () => "context") }))
 vi.mock("@/services/ai-runtime", () => ({
   getAiLanguageModel: vi.fn(() => ({})),
-  getAiRuntimeConfig: vi.fn(() => ({ provider: "openrouter", model: "deepseek/deepseek-v4.1-flash" })),
-  resolveBilledModel: vi.fn(() => "deepseek/deepseek-v4.1-flash"),
+  getAiRuntimeConfig: vi.fn(() => ({ provider: "openrouter", model: "deepseek/deepseek-v4.1-flash-1214" })),
+  resolveBilledModel: vi.fn(() => "deepseek/deepseek-v4.1-flash-1214"),
 }))
 vi.mock("@/services/credits-service", () => ({
   consumeTokenCredits: (...args: unknown[]) => consumeTokenCredits(...(args as [])),

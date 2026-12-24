@@ -251,7 +251,7 @@ One-click enrichment of existing leads to fill in missing contact data.
 
 ### 5.5 AI Assistant and Prompt Templates
 
-Inline AI-powered actions available per lead in the results table. Uses Vercel AI SDK with OpenRouter `deepseek/deepseek-v4.1-flash`.
+Inline AI-powered actions available per lead in the results table. Uses Vercel AI SDK with OpenRouter `deepseek/deepseek-v4.1-flash-1214`.
 
 **Built-in Actions:**
 - **Similar People** — find leads similar to this person
@@ -353,7 +353,7 @@ User → Search Form → Next.js API Route → Apify Actor → Raw Results
                                                            ↓
                                               Enrichment → Apify Enrichment Actor
                                                            ↓
-                                              AI Assistant → Vercel AI SDK → OpenRouter deepseek-v4.1-flash
+                                              AI Assistant → Vercel AI SDK → OpenRouter deepseek-v4.1-flash-1214
 ```
 
 ### Search Flow:
@@ -374,7 +374,7 @@ User → Search Form → Next.js API Route → Apify Actor → Raw Results
 ### AI Assistant Flow:
 1. User clicks AI action button (e.g., "Direct Message") on a lead
 2. Frontend calls AI API route with lead data + business profile context
-3. API uses Vercel AI SDK to stream a response from OpenRouter `deepseek/deepseek-v4.1-flash`
+3. API uses Vercel AI SDK to stream a response from OpenRouter `deepseek/deepseek-v4.1-flash-1214`
 4. Generated content displayed inline or in modal
 
 ---
@@ -407,7 +407,7 @@ Each search type maps to one or more Apify actors. Specific actor IDs will be co
 ## 9. Integration Points
 
 - **Apify** — all lead data sourcing and enrichment
-- **OpenRouter `deepseek/deepseek-v4.1-flash`** (fallback `deepseek/deepseek-v4-flash-0731`) — all AI features via Vercel AI SDK
+- **OpenRouter `deepseek/deepseek-v4.1-flash-1214`** (fallback `deepseek/deepseek-v4.1-flash`) — all AI features via Vercel AI SDK
 - **Firecrawl** — Knowledge Base website crawling
 - **Webhooks** — AI Agents can POST completed-run lead payloads to configured URLs
 - **CSV Export** — download list data

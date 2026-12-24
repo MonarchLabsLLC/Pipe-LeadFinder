@@ -21,6 +21,11 @@ import {
   validateResources,
 } from "./runtime"
 import { FocusedAgentError, verifyFocusedRequest } from "./security"
+import { ATTACHMENT_MESSAGES, prepareAttachments } from "./attachments"
+import {
+  AGENT_ATTACHMENT_MAX_PER_MESSAGE,
+  AGENT_ATTACHMENT_MAX_TOTAL_BYTES,
+} from "@/lib/agent-attachments"
 import { devBypass } from "./dev-bypass"
 import { exportTransfer, crmDestinations, prepareCrmTransfer, crmTransferStatus, handoffEnabled } from "./handoff"
 
@@ -83,6 +88,26 @@ async function body(request: Request) {
     )
   return JSON.parse(text)
 }
+/**
+ * A chat message with files: multipart form data with the JSON message in
+ * "payload" and up to five files in "files". Sizes are checked before the
+ * body is read.
+ */
+async function chatWithFiles(request: Request) {
+  const length = Number(request.headers.get("content-length") ?? 0)
+  if (length > AGENT_ATTACHMENT_MAX_TOTAL_BYTES + 128 * 1024)
+    throw new FocusedAgentError("FILE_TOO_LARGE", ATTACHMENT_MESSAGES.totalTooBig, 413)
+  const form = await request.formData().catch(() => {
+    throw new FocusedAgentError("INVALID_INPUT", ATTACHMENT_MESSAGES.unreadable, 400)
+  })
+  const payload = form.get("payload")
+  if (typeof payload !== "string" || Buffer.byteLength(payload) > 64000)
+    throw new FocusedAgentError("INVALID_INPUT", "Check the request fields.", 400)
+  const files = form.getAll("files").filter((f): f is File => f instanceof File)
+  if (files.length > AGENT_ATTACHMENT_MAX_PER_MESSAGE)
+    throw new FocusedAgentError("TOO_MANY_ATTACHMENTS", ATTACHMENT_MESSAGES.tooMany, 400)
+  return { input: JSON.parse(payload) as unknown, files }
+}
 type Schedule = (id: string) => void
 export async function handleNative(
   request: Request,
@@ -138,6 +163,16 @@ export async function handleNative(
         if (run.status === "queued" && run.kind === "chat") schedule(run.runId)
         return ok(run)
       }
+    } else if (
+      request.method === "POST" &&
+      path.length === 1 &&
+      path[0] === "chat" &&
+      (request.headers.get("content-type") ?? "").startsWith("multipart/form-data")
+    ) {
+      const { input, files } = await chatWithFiles(request)
+      const run = await enqueueChat(a, input, await prepareAttachments(files))
+      if (run.status === "queued") schedule(run.runId)
+      return ok(run, 202)
     } else if (request.method === "POST") {
       const input = await body(request)
       if (path.length === 2 && path[0] === "handoff") {

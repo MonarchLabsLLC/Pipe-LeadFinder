@@ -1,4 +1,5 @@
 import { generateText } from "ai"
+import { tokenMeter } from "@/services/ai-usage"
 import { prisma } from "@/lib/prisma"
 import {
   assertSearchConfigured,
@@ -177,7 +178,8 @@ async function saveAiResult(
   const systemPrompt = buildSystemPrompt(actionType, businessContext)
   const userPrompt = buildUserPrompt(actionType, leadContext)
 
-  const { text, usage, response } = await generateText({
+  const { text, usage, response, providerMetadata } = await generateText({
+    maxRetries: 0,
     model: getAiLanguageModel(AGENT_AI_CONFIG),
     system: systemPrompt,
     prompt: userPrompt,
@@ -193,6 +195,7 @@ async function saveAiResult(
       {
         provider: AGENT_AI_CONFIG.provider,
         model: billedModel,
+        ...tokenMeter(usage, providerMetadata),
         inputTokens: usage.inputTokens ?? 0,
         outputTokens: usage.outputTokens ?? 0,
         description: `Lead Finder AI agent (${actionType})`,

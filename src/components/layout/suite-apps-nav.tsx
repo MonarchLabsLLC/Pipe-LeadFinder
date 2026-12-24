@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import * as React from "react"
 import Link from "next/link"
 import { ChevronDown } from "lucide-react"
@@ -62,16 +63,17 @@ function useStoredOpen() {
 }
 
 /**
- * The suite's shared "Client Services Suite" section: all six apps in one
+ * The suite's shared "Client Services Suite" section: all seven apps in one
  * fixed order, expanded by default, the viewer's choice remembered. It reads
  * as one block: a dark title band over a lifted panel. Lead Finder is the
  * current app: bold with a dot, no fill (the fill marks the current page).
  */
 export function SuiteAppsNav() {
+  const regionalText = useFeatureCopy("layout");
   const { state, isMobile } = useSidebar()
   const open = useStoredOpen()
 
-  // On the icon rail the header is hidden, so the six icons always show.
+  // On the icon rail the header is hidden, so the seven icons always show.
   const iconRail = state === "collapsed" && !isMobile
 
   return (
@@ -87,9 +89,7 @@ export function SuiteAppsNav() {
           <SidebarGroupLabel asChild>
             <CollapsibleTrigger
               className="h-9 w-full cursor-pointer rounded-none bg-suite-nav-header px-3 text-sidebar-muted-foreground transition-[margin,opacity,color] hover:text-sidebar-foreground focus-visible:ring-inset"
-            >
-              Client Services Suite
-              <ChevronDown
+            >{regionalText("Client Services Suite")}<ChevronDown
                 aria-hidden
                 className="ml-auto size-3.5! transition-transform duration-200 group-data-[state=closed]/apps:-rotate-90 motion-reduce:transition-none"
               />
@@ -99,7 +99,7 @@ export function SuiteAppsNav() {
             <SidebarGroupContent className="p-1 group-data-[collapsible=icon]:p-0">
               <SidebarMenu>
                 {appItems.map((app) => (
-                  <SidebarMenuItem key={app.title}>
+                  <SidebarMenuItem key={app.key}>
                     <SidebarMenuButton
                       asChild
                       tooltip={app.title}

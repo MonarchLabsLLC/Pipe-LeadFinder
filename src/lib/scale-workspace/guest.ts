@@ -128,14 +128,9 @@ export async function resolveWorkspaceScope(
     )
   }
 
-  // The sealed cookie must belong to THIS signed-in member.
-  if (sealed.actorUserId !== userId) {
-    return denied(
-      403,
-      "Workspace session does not match the signed-in user.",
-      "WORKSPACE_ACTOR_MISMATCH"
-    )
-  }
+  // The visit of another member on this browser grants this member nothing.
+  // They keep their own account, and never the owner's.
+  if (sealed.actorUserId !== userId) return personal
 
   // Re-verify the persisted binding: one owner per workspace, bind-in-place.
   let ownerUserId: string | null = null

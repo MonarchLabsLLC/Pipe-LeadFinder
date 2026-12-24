@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import * as React from "react"
 import { useRouter } from "next/navigation"
 import { Command, CornerDownLeft, Search } from "lucide-react"
@@ -28,6 +29,7 @@ type Destination = NavItem & { group: string; external: boolean }
  * the other PipeLeads apps.
  */
 export function HeaderSearch() {
+  const regionalText = useFeatureCopy("layout");
   const [open, setOpen] = React.useState(false)
 
   React.useEffect(() => {
@@ -50,7 +52,7 @@ export function HeaderSearch() {
         onClick={() => setOpen(true)}
       >
         <Search aria-hidden="true" className="size-4" />
-        <span className="text-sm">Search...</span>
+        <span className="text-sm">{regionalText("Search...")}</span>
         <kbd className="pointer-events-none ml-2 hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium sm:flex">
           <Command aria-hidden="true" className="size-3" />K
         </kbd>
@@ -60,7 +62,7 @@ export function HeaderSearch() {
         variant="ghost"
         size="icon"
         className="md:hidden"
-        aria-label="Open the command palette"
+        aria-label={regionalText("Open the command palette")}
         onClick={() => setOpen(true)}
       >
         <Search aria-hidden="true" className="size-4" />
@@ -93,6 +95,7 @@ function JumpPalette({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const regionalText = useFeatureCopy("layout");
   const router = useRouter()
   const destinations = useDestinations()
   const [query, setQuery] = React.useState("")
@@ -125,10 +128,8 @@ function JumpPalette({
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent showCloseButton={false} className="gap-0 overflow-hidden p-0 sm:max-w-lg">
-        <DialogTitle className="sr-only">Search Lead Finder</DialogTitle>
-        <DialogDescription className="sr-only">
-          Jump to a page in Lead Finder or another PipeLeads app.
-        </DialogDescription>
+        <DialogTitle className="sr-only">{regionalText("Search Lead Finder")}</DialogTitle>
+        <DialogDescription className="sr-only">{regionalText("Jump to a page in Lead Finder or another PipeLeads app.")}</DialogDescription>
         <div className="flex items-center gap-2 border-b px-3">
           <Search aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
           <input
@@ -150,14 +151,14 @@ function JumpPalette({
                 go(results[cursor])
               }
             }}
-            placeholder="Type a page or app name…"
-            aria-label="Search pages"
+            placeholder={regionalText("Type a page or app name…")}
+            aria-label={regionalText("Search pages")}
             className="h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
         </div>
-        <ul role="listbox" aria-label="Pages" className="max-h-80 overflow-y-auto p-1">
+        <ul role="listbox" aria-label={regionalText("Pages")} className="max-h-80 overflow-y-auto p-1">
           {results.length === 0 ? (
-            <li className="px-3 py-6 text-center text-sm text-muted-foreground">No results.</li>
+            <li className="px-3 py-6 text-center text-sm text-muted-foreground">{regionalText("No results.")}</li>
           ) : (
             results.map((item, index) => (
               <li

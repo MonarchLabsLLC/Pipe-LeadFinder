@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import { CornerDownLeft, PencilLine } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -23,6 +24,7 @@ export function ChoiceQuestion({
   interactive: boolean
   onAnswer: (answer: string) => void
 }) {
+  const regionalText = useFeatureCopy("agent");
   const [other, setOther] = useState(false)
   const [text, setText] = useState("")
   return (
@@ -57,9 +59,7 @@ export function ChoiceQuestion({
             onClick={() => setOther(true)}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-dashed px-4 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            <PencilLine className="size-3.5" aria-hidden />
-            Something else
-          </button>
+            <PencilLine className="size-3.5" aria-hidden />{regionalText("Something else")}</button>
         ) : null}
       </div>
       {other && interactive ? (
@@ -75,14 +75,12 @@ export function ChoiceQuestion({
             value={text}
             maxLength={500}
             onChange={(event) => setText(event.target.value)}
-            placeholder="Type your answer"
-            aria-label="Your answer"
+            placeholder={regionalText("Type your answer")}
+            aria-label={regionalText("Your answer")}
             className="h-10"
           />
           <Button type="submit" size="sm" className="h-10" disabled={!text.trim()}>
-            <CornerDownLeft className="size-4" aria-hidden />
-            Answer
-          </Button>
+            <CornerDownLeft className="size-4" aria-hidden />{regionalText("Answer")}</Button>
         </form>
       ) : null}
     </div>

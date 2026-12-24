@@ -1,5 +1,7 @@
 "use client"
 
+import { useFeatureCopy as useControlLocale } from "@/lib/localization/account-provider";
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState, useCallback } from "react"
 import {
   Table,
@@ -22,6 +24,8 @@ interface ResultsTableProps {
 }
 
 export function ResultsTable({ leads, listId, listType, onJobQueued }: ResultsTableProps) {
+  const controlText = useControlLocale("interface-controls");
+  const regionalText = useFeatureCopy("lists");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const handoff = useHandoffStatus()
   const showHandoff = handoff.pipeleads || handoff.mailbaser
@@ -71,17 +75,17 @@ export function ResultsTable({ leads, listId, listType, onJobQueued }: ResultsTa
               <Checkbox
                 checked={allSelected ? true : someSelected ? "indeterminate" : false}
                 onCheckedChange={toggleAll}
-                aria-label="Select all"
+                aria-label={controlText("Select all")}
               />
             </TableHead>
-            <TableHead className="min-w-[220px]">Name</TableHead>
-            <TableHead className="min-w-[190px]">Lead Score</TableHead>
-            <TableHead className="min-w-[160px]">AI Assistant</TableHead>
-            {showHandoff && <TableHead className="min-w-[140px]">Send to</TableHead>}
-            <TableHead className="min-w-[200px]">Contact Info</TableHead>
-            <TableHead className="min-w-[160px]">Company</TableHead>
-            <TableHead className="min-w-[140px]">Custom Labels</TableHead>
-            <TableHead className="min-w-[100px]">Created At</TableHead>
+            <TableHead className="min-w-[220px]">{regionalText("Name")}</TableHead>
+            <TableHead className="min-w-[190px]">{regionalText("Lead Score")}</TableHead>
+            <TableHead className="min-w-[160px]">{regionalText("AI Assistant")}</TableHead>
+            {showHandoff && <TableHead className="min-w-[140px]">{regionalText("Send to")}</TableHead>}
+            <TableHead className="min-w-[200px]">{regionalText("Contact Info")}</TableHead>
+            <TableHead className="min-w-[160px]">{regionalText("Company")}</TableHead>
+            <TableHead className="min-w-[140px]">{regionalText("Custom Labels")}</TableHead>
+            <TableHead className="min-w-[100px]">{regionalText("Created At")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

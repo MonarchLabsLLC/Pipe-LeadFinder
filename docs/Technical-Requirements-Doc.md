@@ -40,7 +40,7 @@
 
 ### AI Services
 - **Vercel AI SDK** (v6) — `ai` package for streaming AI responses
-- **@openrouter/ai-sdk-provider** — OpenRouter provider using `deepseek/deepseek-v4.1-flash` (fallback `deepseek/deepseek-v4-flash-0731`)
+- **@openrouter/ai-sdk-provider** — OpenRouter provider using `deepseek/deepseek-v4.1-flash-1214` (fallback `deepseek/deepseek-v4.1-flash`)
 
 ### Data Sourcing
 - **apify-client** — Apify actor execution for all 5 search types + enrichment
@@ -316,7 +316,7 @@ model AiResult {
   actionType AiActionType
   prompt    String?
   result    String   @db.Text
-  model     String?  // "deepseek/deepseek-v4.1-flash"
+  model     String?  // "deepseek/deepseek-v4.1-flash-1214"
   createdAt DateTime @default(now())
 }
 

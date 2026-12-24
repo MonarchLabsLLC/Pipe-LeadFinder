@@ -3,8 +3,8 @@ import { z } from "zod"
 import { auth } from "@/auth"
 import { ensureUser } from "@/lib/ensure-user"
 import { LeadSourceError, LEAD_SOURCE_CREDITS, leadSourceLabel, type LeadSourceSettings } from "@/lib/lead-sources"
-import { tregMultiplier } from "@/lib/treg-pricing"
-import { isTregConfigured } from "@/services/treg-client"
+import { tregDisplayCredits, tregMultiplier } from "@/lib/treg-pricing"
+import { isTregConfigured, tregMaxCostUsd } from "@/services/treg-client"
 import { denyUnapprovedOwnerUsage, resolveWorkspaceScope } from "@/lib/scale-workspace/guest"
 import { getLeadSources, setLeadSources } from "@/services/lead-source-service"
 
@@ -17,16 +17,16 @@ const updateSchema = z.object({
 })
 
 function payload(settings: LeadSourceSettings, canEdit: boolean) {
-  const multiplier = tregMultiplier()
+  // The most one treg call can cost the customer. The markup itself stays internal.
+  const tregMaxCredits = Math.ceil(tregDisplayCredits(tregMaxCostUsd() * 1_000_000, tregMultiplier()))
   return {
     ...settings,
     canEdit,
     label: leadSourceLabel(settings),
     tregConfigured: isTregConfigured(),
-    tregPriceMultiplier: multiplier,
     recommendation: "Use all three. Apify is best at people, local businesses, and social profiles. Firecrawl is best at company websites, news-style facts, and a work email Apify missed. treg checks many email and phone providers in turn for the contacts that are still missing. Matches are merged into one lead. You pay for each source that adds something new, not a second copy of the same email.",
     apifyNeeds: "Local, company, and influencer search use Apify. With Apify off, people and domain search run on treg.",
-    tregNote: `treg uses our key. It searches people from a plain description, then looks up missing work emails and phones across many data providers. You pay ${multiplier}x what treg charges us, and only for leads, emails, and phones it finds. Emails from treg are marked Potential until you verify them.`,
+    tregNote: `treg uses our key. It searches people from a plain description, then looks up missing work emails and phones across many data providers. The price depends on the provider, up to ${tregMaxCredits} credits per find, and you pay only for leads, emails, and phones it finds. Emails from treg are marked Potential until you verify them.`,
     firecrawlNote: "Firecrawl uses our key. You do not add a Firecrawl key or an Apollo key. A missing work email can be looked up through Firecrawl's data providers, and Apollo is one of those providers. If that provider is not enabled on our Firecrawl team, the lookup is skipped and you are not charged.",
     prices: {
       apify: [
@@ -40,7 +40,7 @@ function payload(settings: LeadSourceSettings, canEdit: boolean) {
         { label: "Work email, only when found", credits: LEAD_SOURCE_CREDITS.firecrawlWorkEmail },
       ],
       treg: [
-        { label: "Person, email, or phone found", credits: null, note: `${multiplier}x treg's cost per find` },
+        { label: "Person, email, or phone found", credits: null, note: `up to ${tregMaxCredits} credits` },
       ],
     },
   }

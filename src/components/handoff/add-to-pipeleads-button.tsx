@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Loader2, UserPlus } from "lucide-react"
@@ -53,6 +54,7 @@ export function AddToPipeLeadsButton({
   size?: "xs" | "sm"
   onSent?: () => void
 }) {
+  const regionalText = useFeatureCopy("handoff");
   const userId = useHandoffUserId()
   const key = prefsKey("pipeleads", userId)
   const [open, setOpen] = useState(false)
@@ -116,7 +118,7 @@ export function AddToPipeLeadsButton({
   const count = leadIds.length
   return (
     <HandoffSplitButton
-      label="PipeLeads"
+      label={regionalText("PipeLeads")}
       icon={<UserPlus />}
       title={`Add ${count === 1 ? "this lead" : `${count} leads`} to PipeLeads CRM`}
       size={size}
@@ -130,23 +132,18 @@ export function AddToPipeLeadsButton({
         description={
           options.data?.workspaceName
             ? `Each lead becomes a contact, with its company, in ${options.data.workspaceName}.`
-            : "Each lead becomes a contact, with its company, in your CRM."
+            : regionalText("Each lead becomes a contact, with its company, in your CRM.")
         }
         footer={
           <>
-            <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="button" size="sm" onClick={sendWithDraft} disabled={count === 0}>
-              Add {count === 1 ? "lead" : `${count} leads`}
+            <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>{regionalText("Cancel")}</Button>
+            <Button type="button" size="sm" onClick={sendWithDraft} disabled={count === 0}>{regionalText("Add")}{" "}{count === 1 ? regionalText("lead") : `${count} leads`}
             </Button>
           </>
         }
       >
         <div className="flex items-center justify-between gap-3">
-          <Label htmlFor="handoff-create-deal" className="font-normal">
-            Also create a deal
-          </Label>
+          <Label htmlFor="handoff-create-deal" className="font-normal">{regionalText("Also create a deal")}</Label>
           <Switch
             id="handoff-create-deal"
             checked={draft.createDeals}
@@ -158,11 +155,10 @@ export function AddToPipeLeadsButton({
           <div className="space-y-2">
             {options.isLoading ? (
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Loader2 className="size-3 animate-spin" /> Loading pipelines...
-              </p>
+                <Loader2 className="size-3 animate-spin" />{" "}{regionalText("Loading pipelines...")}</p>
             ) : options.isError ? (
               <p className="text-xs text-destructive">
-                {options.error instanceof Error ? options.error.message : "Pipelines could not be loaded."}
+                {options.error instanceof Error ? options.error.message : regionalText("Pipelines could not be loaded.")}
               </p>
             ) : (
               <>
@@ -172,8 +168,8 @@ export function AddToPipeLeadsButton({
                     setDraft((prev) => ({ ...prev, pipelineId, stageId: undefined }))
                   }
                 >
-                  <SelectTrigger size="sm" className="w-full" aria-label="Pipeline">
-                    <SelectValue placeholder="Default pipeline" />
+                  <SelectTrigger size="sm" className="w-full" aria-label={regionalText("Pipeline")}>
+                    <SelectValue placeholder={regionalText("Default pipeline")} />
                   </SelectTrigger>
                   <SelectContent>
                     {pipelines.map((pipeline) => (
@@ -188,8 +184,8 @@ export function AddToPipeLeadsButton({
                   onValueChange={(stageId) => setDraft((prev) => ({ ...prev, stageId }))}
                   disabled={!draft.pipelineId}
                 >
-                  <SelectTrigger size="sm" className="w-full" aria-label="Stage">
-                    <SelectValue placeholder="First stage" />
+                  <SelectTrigger size="sm" className="w-full" aria-label={regionalText("Stage")}>
+                    <SelectValue placeholder={regionalText("First stage")} />
                   </SelectTrigger>
                   <SelectContent>
                     {stages.map((stage) => (
@@ -205,21 +201,17 @@ export function AddToPipeLeadsButton({
         )}
 
         <div className="space-y-1.5">
-          <Label htmlFor="handoff-pipeleads-tags" className="font-normal">
-            Tags
-          </Label>
+          <Label htmlFor="handoff-pipeleads-tags" className="font-normal">{regionalText("Tags")}</Label>
           <Input
             id="handoff-pipeleads-tags"
             className="h-8 text-sm"
-            placeholder="e.g. webinar, q4-outreach"
+            placeholder={regionalText("e.g. webinar, q4-outreach")}
             value={tagText}
             onChange={(event) => setTagText(event.target.value)}
           />
-          <p className="text-xs text-muted-foreground">Separate tags with commas.</p>
+          <p className="text-xs text-muted-foreground">{regionalText("Separate tags with commas.")}</p>
         </div>
-        <p className="text-xs text-muted-foreground">
-          These choices are remembered, so the PipeLeads button reuses them next time.
-        </p>
+        <p className="text-xs text-muted-foreground">{regionalText("These choices are remembered, so the PipeLeads button reuses them next time.")}</p>
       </HandoffPanel>
     </HandoffSplitButton>
   )

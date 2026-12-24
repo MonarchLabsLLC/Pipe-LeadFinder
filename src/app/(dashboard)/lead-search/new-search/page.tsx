@@ -1,5 +1,8 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
+import { useShellCopy } from "@/lib/localization/account-provider"
+
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { SearchType } from "@/generated/prisma/enums"
@@ -41,6 +44,8 @@ function scrollToTop(el: HTMLElement | null) {
 }
 
 export default function NewSearchPage() {
+  const regionalText = useFeatureCopy("lead-search");
+  const t = useShellCopy()
   const [selectedType, setSelectedType] = useState<SearchType | null>(null)
   const [initialValues, setInitialValues] = useState<FormValues | undefined>(undefined)
   const [suggestion, setSuggestion] = useState<SearchSuggestion | null>(null)
@@ -161,8 +166,8 @@ export default function NewSearchPage() {
         onEditSearch={(type, values) => open(type, values)}
         header={
           <PageHeader
-            title="New search"
-            description="Describe who you want, or pick a search. You review everything before it runs, and results save to a list."
+            title={t("New search")}
+            description={regionalText("Describe who you want, or pick a search. You review everything before it runs, and results save to a list.")}
           />
         }
       />
@@ -170,10 +175,10 @@ export default function NewSearchPage() {
       <section ref={pickerRef} aria-labelledby="choose-search-title" className="space-y-3">
         <div>
           <h2 id="choose-search-title" className="text-base font-semibold">
-            Or choose a search yourself
+            {t("Or choose a search yourself")}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Not sure which? Tap an example to see it filled in.
+            {t("Not sure which? Tap an example to see it filled in.")}
           </p>
         </div>
         <SearchTypePicker
@@ -202,7 +207,7 @@ export default function NewSearchPage() {
                     <div className="flex flex-col items-center gap-3">
                       <Loader2 className="size-8 animate-spin text-primary" />
                       <p className="text-sm font-medium text-muted-foreground">
-                        {createList.isPending ? "Creating your list..." : "Running search..."}
+                        {createList.isPending ? regionalText("Creating your list...") : regionalText("Running search...")}
                       </p>
                     </div>
                   </div>

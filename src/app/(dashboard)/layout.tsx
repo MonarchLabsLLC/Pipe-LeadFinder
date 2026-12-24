@@ -1,10 +1,18 @@
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/layout/sidebar"
 import { Topbar } from "@/components/layout/topbar"
+import { SkipToContent } from "@/components/layout/skip-to-content"
 import { ScaleWorkspaceBridge } from "@/components/providers/scale-workspace-bridge"
 import { PluginFramePolicyGuard } from "@/components/plugins/policy-guard"
+import type { Metadata } from "next"
+import { Document } from "@/components/layout/document"
+import { SessionProvider } from "@/components/providers/session-provider"
+import { QueryProvider } from "@/components/providers/query-provider"
+import { ThemeProvider } from "@/components/providers/theme-provider"
+import { CreditsProvider } from "@/contexts/credits-context"
+import { Toaster } from "@/components/ui/sonner"
 
-export default function DashboardLayout({
+function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
@@ -17,12 +25,7 @@ export default function DashboardLayout({
       <PluginFramePolicyGuard />
       {/* The first tab stop on every page: past the sidebar and the header,
           straight to the screen's own content. */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:ring-2 focus:ring-ring focus:outline-none"
-      >
-        Skip to content
-      </a>
+      <SkipToContent />
       <AppSidebar />
       {/* Same shell as PipeLeads Suite: the inset stays viewport-sized and the
           page scrolls inside <main>. The credit balance lives in the sidebar's
@@ -38,5 +41,42 @@ export default function DashboardLayout({
         </main>
       </SidebarInset>
     </SidebarProvider>
+  )
+}
+
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  title: "PipeLeads - LeadFinder AI",
+  description: "AI-Powered Lead Intelligence Platform",
+}
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
+  const useDevAuth =
+    process.env.NODE_ENV === "development" &&
+    process.env.DEV_AUTO_LOGIN === "true"
+
+  return (
+    <Document>
+        {/* Same theme wiring as PipeLeads Suite, so light/dark behaves the
+            same in every PipeLeads app. */}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <QueryProvider>
+            <SessionProvider useDevAuth={useDevAuth}>
+              <CreditsProvider><DashboardLayout>{children}</DashboardLayout></CreditsProvider>
+            </SessionProvider>
+          </QueryProvider>
+          <Toaster />
+        </ThemeProvider>
+    </Document>
   )
 }

@@ -17,6 +17,12 @@ import {
 
 export const WORKSPACE_COOKIE_NAME = "scale-workspace-session"
 
+/**
+ * ScalePlus adds this to a launch of the member's OWN workspace. It means "end
+ * any guest visit first". It only removes guest access and grants nothing.
+ */
+export const WORKSPACE_PERSONAL_PARAM = "scale_workspace_personal"
+
 /** Hard cap; the real gate is the per-request central authorize call. */
 export const WORKSPACE_SESSION_MAX_AGE_SECONDS = 12 * 60 * 60
 

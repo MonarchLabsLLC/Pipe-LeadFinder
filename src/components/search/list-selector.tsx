@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import { Plus, Sparkles } from "lucide-react"
 import { SearchType } from "@/generated/prisma/enums"
@@ -41,6 +42,7 @@ const SEARCH_TYPE_LABELS: Record<SearchType, string> = {
  * the server rejects a mismatch) are one click away.
  */
 export function ListSelector({ value, onChange, searchType, autoName }: ListSelectorProps) {
+  const regionalText = useFeatureCopy("search");
   const [isCreating, setIsCreating] = useState(false)
   const [newListName, setNewListName] = useState("")
   const { data: lists, isLoading: listsLoading } = useLists(searchType)
@@ -76,31 +78,27 @@ export function ListSelector({ value, onChange, searchType, autoName }: ListSele
 
   return (
     <div className="space-y-2">
-      <Label className="text-sm font-medium text-foreground">Save results to</Label>
+      <Label className="text-sm font-medium text-foreground">{regionalText("Save results to")}</Label>
       <Select
         value={isCreating ? CREATE_NEW_VALUE : value || ""}
         onValueChange={handleSelectChange}
       >
         <SelectTrigger className="w-full">
-          <SelectValue placeholder={listsLoading ? "Loading lists..." : "Select a list"} />
+          <SelectValue placeholder={listsLoading ? regionalText("Loading lists...") : "Select a list"} />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={AUTO_LIST_ID}>
             <span className="flex items-center gap-1.5">
-              <Sparkles className="size-3.5 text-primary" />
-              New list (auto-named)
-            </span>
+              <Sparkles className="size-3.5 text-primary" />{regionalText("New list (auto-named)")}</span>
           </SelectItem>
           {lists?.map((list) => (
             <SelectItem key={list.id} value={list.id}>
-              {list.name} ({list.leadCount} leads) - {SEARCH_TYPE_LABELS[list.type]}
+              {list.name} ({list.leadCount}{" "}{regionalText("leads) -")}{" "}{SEARCH_TYPE_LABELS[list.type]}
             </SelectItem>
           ))}
           <SelectItem value={CREATE_NEW_VALUE}>
             <span className="flex items-center gap-1.5">
-              <Plus className="size-3.5" />
-              New list with my own name
-            </span>
+              <Plus className="size-3.5" />{regionalText("New list with my own name")}</span>
           </SelectItem>
         </SelectContent>
       </Select>
@@ -108,7 +106,7 @@ export function ListSelector({ value, onChange, searchType, autoName }: ListSele
       {isCreating && (
         <div className="flex items-center gap-2 pt-1">
           <Input
-            placeholder="New list name"
+            placeholder={regionalText("New list name")}
             value={newListName}
             onChange={(e) => setNewListName(e.target.value)}
             onKeyDown={(e) => {
@@ -126,24 +124,21 @@ export function ListSelector({ value, onChange, searchType, autoName }: ListSele
             onClick={handleCreateList}
             disabled={!newListName.trim() || createList.isPending}
           >
-            {createList.isPending ? "Creating..." : "Create"}
+            {createList.isPending ? regionalText("Creating...") : regionalText("Create")}
           </Button>
           <Button
             type="button"
             size="sm"
             variant="ghost"
             onClick={() => setIsCreating(false)}
-          >
-            Cancel
-          </Button>
+          >{regionalText("Cancel")}</Button>
         </div>
       )}
 
       {!isCreating && value === AUTO_LIST_ID && (
         <p className="text-xs text-muted-foreground">
           {autoName ? (
-            <>
-              Results go to a new list called{" "}
+            <>{regionalText("Results go to a new list called")}{" "}
               <span className="font-medium text-foreground">{autoName}</span>.
             </>
           ) : (

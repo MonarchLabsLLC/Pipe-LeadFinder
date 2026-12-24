@@ -1,0 +1,6 @@
+{
+  "defaultLocale": "en",
+  "locales": ["fr", "es", "de", "it"],
+  "src": ["src/lib/localization/marketing-metadata.ts"],
+  "files": { "gt": { "output": "src/_gt/[locale].json" } }
+}

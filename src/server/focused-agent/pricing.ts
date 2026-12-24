@@ -1,3 +1,4 @@
+import type { TokenMeter } from "@/types/credits"
 import { prisma } from "@/lib/prisma"
 import {
   getBalance,
@@ -5,7 +6,7 @@ import {
   consumeTokenCredits,
   consumeCredits,
 } from "@/services/credits-service"
-import { getAiRuntimeConfig, resolveBilledModel } from "@/services/ai-runtime"
+import { getAiRuntimeConfig, resolveBilledModel, type AiRuntimeConfig } from "@/services/ai-runtime"
 import {
   CREDIT_COSTS,
   type PipeLeadsCreditAction,
@@ -23,6 +24,7 @@ export const DEV_BALANCE = 1_000_000
  * testable without the network.
  */
 export function tokenBillingPayload(input: {
+  meter?: TokenMeter
   provider: ReturnType<typeof getAiRuntimeConfig>["provider"]
   model: string
   runId: string
@@ -31,6 +33,7 @@ export function tokenBillingPayload(input: {
   outputTokens: number
 }) {
   return {
+    ...input.meter,
     provider: input.provider,
     model: input.model,
     inputTokens: input.inputTokens,
@@ -140,7 +143,10 @@ export async function chargeNativeTokens(
   step: number,
   inputTokens: number | undefined,
   outputTokens: number | undefined,
-  responseModelId?: string
+  responseModelId?: string,
+  /** The runtime config that answered (the vision model for runs with pictures). */
+  modelConfig: AiRuntimeConfig = getAiRuntimeConfig("assistant"),
+  meter?: TokenMeter
 ) {
   if (
     typeof inputTokens !== "number" ||
@@ -156,7 +162,7 @@ export async function chargeNativeTokens(
       "The model did not return usable token accounting.",
       503
     )
-  const config = getAiRuntimeConfig("assistant"),
+  const config = modelConfig,
     billedModel = resolveBilledModel(config, responseModelId),
     requestId = `focused-agent:${runId}:${step}`
   const bypass = devBypass()
@@ -198,6 +204,7 @@ export async function chargeNativeTokens(
   const result = await consumeTokenCredits(
     a.userId,
     tokenBillingPayload({
+      meter,
       provider: config.provider,
       model: usage.model || billedModel,
       runId,

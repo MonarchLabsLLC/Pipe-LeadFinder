@@ -14,7 +14,7 @@ const {
 const USER_UUID = "3f2a1c4e-1b2d-4c3e-8f9a-0b1c2d3e4f5a"
 const tokens = {
   provider: "openrouter" as const,
-  model: "deepseek/deepseek-v4.1-flash",
+  model: "deepseek/deepseek-v4.1-flash-1214",
   inputTokens: 100,
   outputTokens: 50,
 }

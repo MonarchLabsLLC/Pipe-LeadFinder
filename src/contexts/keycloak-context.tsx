@@ -10,6 +10,7 @@
  * Skipped entirely in development mode (DEV_AUTO_LOGIN handles auth).
  */
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import {
   createContext,
   useCallback,
@@ -50,6 +51,7 @@ export function useKeycloak() {
 }
 
 export function KeycloakProvider({ children }: { children: React.ReactNode }) {
+  const regionalText = useFeatureCopy("contexts");
   const [isKeycloakReady, setIsKeycloakReady] = useState(false)
   const [isKeycloakAuthenticated, setIsKeycloakAuthenticated] = useState(false)
   const [keycloakUser, setKeycloakUser] = useState<Record<string, unknown> | null>(null)
@@ -68,6 +70,7 @@ export function KeycloakProvider({ children }: { children: React.ReactNode }) {
 
           setKeycloakUser(tokenParsed ?? null)
           setIsKeycloakAuthenticated(true)
+          window.dispatchEvent(new Event("pipeleads-auth-ready"))
           setHasRequiredRole(true) // initKeycloak returns false if role missing
 
           // Bridge to NextAuth: create a session from the Keycloak token
@@ -136,7 +139,7 @@ export function KeycloakProvider({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-muted border-t-primary" />
-          <p className="text-sm text-muted-foreground">Authenticating...</p>
+          <p className="text-sm text-muted-foreground">{regionalText("Authenticating...")}</p>
         </div>
       </div>
     )
@@ -147,20 +150,13 @@ export function KeycloakProvider({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="mx-auto max-w-md rounded-lg border bg-card p-8 text-center shadow-sm">
-          <h1 className="mb-2 text-xl font-semibold text-foreground">Access Denied</h1>
-          <p className="mb-4 text-sm text-muted-foreground">
-            Your account does not have the <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{REQUIRED_ROLE}</code> role
-            required to access PipeLeads.
-          </p>
-          <p className="mb-6 text-sm text-muted-foreground">
-            Contact your administrator to request access.
-          </p>
+          <h1 className="mb-2 text-xl font-semibold text-foreground">{regionalText("Access Denied")}</h1>
+          <p className="mb-4 text-sm text-muted-foreground">{regionalText("Your account does not have the")}{" "}<code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{REQUIRED_ROLE}</code>{" "}{regionalText("role required to access PipeLeads.")}</p>
+          <p className="mb-6 text-sm text-muted-foreground">{regionalText("Contact your administrator to request access.")}</p>
           <button
             onClick={logout}
             className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-          >
-            Sign out
-          </button>
+          >{regionalText("Sign out")}</button>
         </div>
       </div>
     )

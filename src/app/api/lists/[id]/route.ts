@@ -126,7 +126,8 @@ export async function GET(req: NextRequest, context: RouteContext) {
           ? {
               ...leadScore,
               scoredAt: latestScore.createdAt,
-              model: latestScore.model,
+              // The model is kept for billing only; members never see it.
+              model: undefined,
             }
           : null,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

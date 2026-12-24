@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState, useEffect, useRef } from "react"
 import { useLabels, useCreateLabel, useDeleteLabel } from "@/hooks/useLabels"
 import { Input } from "@/components/ui/input"
@@ -14,6 +15,7 @@ import { PageHeader } from "@/components/layout/page-header"
 const DEFAULT_LABELS = ["Called", "Messaged", "Emailed", "Exported to CSV"]
 
 export default function CustomLabelsPage() {
+  const regionalText = useFeatureCopy("lead-search");
   const [newLabel, setNewLabel] = useState("")
   const { data: labels, isLoading, isError, refetch } = useLabels()
   const createLabel = useCreateLabel()
@@ -56,31 +58,29 @@ export default function CustomLabelsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Custom labels"
-        description="Labels you can put on any lead to track outreach and organize lists."
+        title={regionalText("Custom labels")}
+        description={regionalText("Labels you can put on any lead to track outreach and organize lists.")}
       />
 
       <div className="flex max-w-2xl flex-col gap-6">
       {/* Add Label Section */}
       <Card>
         <CardHeader>
-          <CardTitle>Add a label</CardTitle>
-          <CardDescription>
-            Create labels to categorize and organize your leads.
-          </CardDescription>
+          <CardTitle>{regionalText("Add a label")}</CardTitle>
+          <CardDescription>{regionalText("Create labels to categorize and organize your leads.")}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-3">
             <div className="relative flex-1">
               <Tag className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
               <Input
-                placeholder="Enter label name..."
+                placeholder={regionalText("Enter label name...")}
                 value={newLabel}
                 onChange={(e) => setNewLabel(e.target.value)}
                 onKeyDown={handleKeyDown}
                 disabled={createLabel.isPending}
                 className="pl-8"
-                aria-label="Label name"
+                aria-label={regionalText("Label name")}
               />
             </div>
             <Button
@@ -92,9 +92,7 @@ export default function CustomLabelsPage() {
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
                 <Plus className="mr-2 h-4 w-4" />
-              )}
-              Add
-            </Button>
+              )}{regionalText("Add")}</Button>
           </div>
           {createLabel.isError && (
             <p className="mt-2 text-sm text-destructive">
@@ -107,10 +105,8 @@ export default function CustomLabelsPage() {
       {/* Available Labels Section */}
       <Card>
         <CardHeader>
-          <CardTitle>Your labels</CardTitle>
-          <CardDescription>
-            Remove a label with its X. Leads keep their other labels.
-          </CardDescription>
+          <CardTitle>{regionalText("Your labels")}</CardTitle>
+          <CardDescription>{regionalText("Remove a label with its X. Leads keep their other labels.")}</CardDescription>
         </CardHeader>
         <CardContent>
           {isError ? (
@@ -119,7 +115,7 @@ export default function CustomLabelsPage() {
               onRetry={() => refetch()}
             />
           ) : isLoading ? (
-            <div className="flex flex-wrap gap-2" aria-busy aria-label="Loading labels">
+            <div className="flex flex-wrap gap-2" aria-busy aria-label={regionalText("Loading labels")}>
               {[0, 1, 2, 3].map((key) => (
                 <div key={key} className="h-7 w-24 animate-pulse rounded-full bg-muted" />
               ))}
@@ -128,8 +124,8 @@ export default function CustomLabelsPage() {
             <EmptyState
               size="inline"
               icon={Tag}
-              title="No custom labels yet"
-              description="Add your first label above to start organizing your leads."
+              title={regionalText("No custom labels yet")}
+              description={regionalText("Add your first label above to start organizing your leads.")}
             />
           ) : (
             <div className="flex flex-wrap gap-2">

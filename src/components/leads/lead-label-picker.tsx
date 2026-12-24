@@ -1,5 +1,6 @@
 "use client"
 
+import { useFeatureCopy } from "@/lib/localization/account-provider";
 import { useState } from "react"
 import Link from "next/link"
 import { Loader2, Plus, Settings2, X } from "lucide-react"
@@ -32,6 +33,7 @@ interface LeadLabelPickerProps {
  * or creates a new one on the spot and applies it.
  */
 export function LeadLabelPicker({ entryId, labels, removable = false }: LeadLabelPickerProps) {
+  const regionalText = useFeatureCopy("leads");
   const [open, setOpen] = useState(false)
   const [newName, setNewName] = useState("")
   const { data: availableLabels = [], isLoading } = useLabels()
@@ -65,7 +67,7 @@ export function LeadLabelPicker({ entryId, labels, removable = false }: LeadLabe
     if (existing) {
       setNewName("")
       if (appliedIds.has(existing.id)) {
-        appToast.info("Already applied", `“${existing.name}” is already on this lead.`)
+        appToast.info("Already applied", {message: "“{value0}” is already on this lead.", values: [existing.name]})
         return
       }
       apply(existing.id)
@@ -113,23 +115,20 @@ export function LeadLabelPicker({ entryId, labels, removable = false }: LeadLabe
       ))}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <Button variant="outline" size="xs" disabled={busy} aria-label="Add a label">
-            {busy ? <Loader2 className="size-3 animate-spin" /> : <Plus className="size-3" />}
-            Add
-          </Button>
+          <Button variant="outline" size="xs" disabled={busy} aria-label={regionalText("Add a label")}>
+            {busy ? <Loader2 className="size-3 animate-spin" /> : <Plus className="size-3" />}{regionalText("Add")}</Button>
         </PopoverTrigger>
         <PopoverContent className="w-60 p-2" align="start">
           <div className="space-y-1">
-            <p className="px-2 py-1 text-xs font-medium text-muted-foreground">Apply a label</p>
+            <p className="px-2 py-1 text-xs font-medium text-muted-foreground">{regionalText("Apply a label")}</p>
             {isLoading ? (
               <p className="flex items-center gap-1.5 px-2 py-1 text-xs text-muted-foreground">
-                <Loader2 className="size-3 animate-spin" /> Loading labels…
-              </p>
+                <Loader2 className="size-3 animate-spin" />{" "}{regionalText("Loading labels…")}</p>
             ) : unapplied.length === 0 ? (
               <p className="px-2 py-1 text-xs text-muted-foreground">
                 {availableLabels.length === 0
-                  ? "No labels yet. Create your first one below."
-                  : "Every label is already on this lead."}
+                  ? regionalText("No labels yet. Create your first one below.")
+                  : regionalText("Every label is already on this lead.")}
               </p>
             ) : (
               <div className="max-h-48 overflow-y-auto">
@@ -156,21 +155,18 @@ export function LeadLabelPicker({ entryId, labels, removable = false }: LeadLabe
               <Input
                 value={newName}
                 onChange={(event) => setNewName(event.target.value)}
-                placeholder="New label name"
+                placeholder={regionalText("New label name")}
                 maxLength={50}
                 className="h-7 text-xs"
-                aria-label="New label name"
+                aria-label={regionalText("New label name")}
               />
-              <Button type="submit" size="xs" disabled={!newName.trim() || busy}>
-                Create
-              </Button>
+              <Button type="submit" size="xs" disabled={!newName.trim() || busy}>{regionalText("Create")}</Button>
             </form>
             <Link
               href="/lead-search/custom-labels"
               className="flex items-center gap-1.5 px-2 pt-1 text-xs text-muted-foreground hover:text-foreground"
             >
-              <Settings2 className="size-3" /> Manage labels
-            </Link>
+              <Settings2 className="size-3" />{" "}{regionalText("Manage labels")}</Link>
           </div>
         </PopoverContent>
       </Popover>
