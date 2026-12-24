@@ -916,6 +916,8 @@ export default function TutorialsPage() {
 
                   <Note>{regionalText("Local Search results can include business and contact details when they are available. Treat the results as a starting point: review each business before you begin outreach.")}</Note>
 
+                  <p className="text-sm text-muted-foreground leading-relaxed">{regionalText("Local Search searches the country named in your chosen location (for example Malaysia, Brunei or Indonesia). If no country is named, it defaults to the US.")}</p>
+
                   <Tip>
                     <strong>{regionalText("Local Search is great for testing:")}</strong>{" "}{regionalText("Before spending")}{" "}{PEOPLE_SEARCH_CREDIT_TEXT}{regionalText("on People Search contacts, use Local Search to validate whether a particular type of business in a city actually exists in large enough numbers for your campaign.")}</Tip>
                 </CardContent>
