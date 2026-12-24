@@ -1,8 +1,8 @@
 "use client"
 
-import { useFeatureCopy } from "@/lib/localization/account-provider";
-import { useState } from "react"
-import { Building2, MapPin, MessageSquareText, PencilLine, Star, Users, type LucideIcon } from "lucide-react"
+import { useFeatureCopy, useFormattingLocale } from "@/lib/localization/account-provider";
+import { useState, type ReactNode } from "react"
+import { Building2, ChevronDown, MapPin, PencilLine, Star, Users, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { formatRelativeTime } from "@/lib/search-summary"
 import type { AgentThread } from "./agent-api"
@@ -65,16 +65,11 @@ export const AGENT_CATEGORIES: Category[] = [
   },
 ]
 
-const DEFAULT_PROMPTS = [
-  "Dentists in Tampa, FL — I need emails",
-  "Marketing directors at SaaS companies in Texas",
-  "Fitness creators on Instagram with 10k–100k followers",
-]
-
 /**
  * The Lead Finder front door for Pro Max: one big "Who do you want to find?"
- * box, category chips, example prompts and recent conversations. An example
- * only fills the box: sending costs credits, so the person always does that.
+ * box and four starting points. Examples appear once a starting point is
+ * picked, and only fill the box: sending costs credits, so the person always
+ * does that. `children` come next, then earlier chats behind one button.
  */
 export function AgentWelcome({
   onSend,
@@ -82,19 +77,22 @@ export function AgentWelcome({
   onOpenThread,
   busy,
   error,
+  children,
 }: {
   onSend: (message: string, files?: File[]) => Promise<boolean>
   threads: AgentThread[]
   onOpenThread: (id: string) => void
   busy: boolean
   error?: string
+  children?: ReactNode
 }) {
   const regionalText = useFeatureCopy("agent");
+  const locale = useFormattingLocale()
   const [text, setText] = useState("")
   const attachments = useAgentAttachments()
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const category = AGENT_CATEGORIES.find((c) => c.id === categoryId) ?? null
-  const prompts = category?.prompts ?? DEFAULT_PROMPTS
+  const [showChats, setShowChats] = useState(false)
 
   async function submit(value: string, withFiles = false) {
     const trimmed = value.trim()
@@ -163,7 +161,7 @@ export function AgentWelcome({
                 aria-pressed={on}
                 onClick={() => setCategoryId(on ? null : c.id)}
                 className={cn(
-                  "inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                  "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-base font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
                   on
                     ? "border-primary bg-primary text-primary-foreground shadow-sm"
                     : "bg-card text-foreground hover:border-primary/40 hover:bg-accent"
@@ -182,45 +180,59 @@ export function AgentWelcome({
           </p>
         ) : null}
 
-        <p className="mt-8 text-center text-xs text-muted-foreground">{regionalText("Tap an example to put it in the box, then change it to fit your business. Nothing is sent until you press send.")}</p>
-        <div className="mt-2 grid gap-2 sm:grid-cols-3">
-          {prompts.map((prompt, index) => (
-            <button
-              key={prompt}
-              type="button"
-              disabled={busy}
-              onClick={() => fillExample(prompt)}
-              style={{ animationDelay: `${200 + index * 60}ms` }}
-              className="group flex min-h-16 items-start justify-between gap-2 rounded-xl border bg-card/80 p-3 text-left text-sm text-foreground shadow-xs backdrop-blur transition-colors animate-in fade-in-0 slide-in-from-bottom-2 fill-mode-both hover:border-primary/40 hover:bg-card focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-60"
-            >
-              <span>{prompt}</span>
-              <PencilLine className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden />
-            </button>
-          ))}
-        </div>
+        {category ? (
+          <div className="mt-6">
+            <p className="text-center text-base text-muted-foreground">{regionalText("Tap an example, then change it to fit your business. Nothing is sent until you press send.")}</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-3">
+              {category.prompts.map((prompt) => (
+                <button
+                  key={prompt}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => fillExample(prompt)}
+                  className="group flex min-h-16 items-start justify-between gap-2 rounded-xl border bg-card p-4 text-left text-base text-foreground transition-colors hover:border-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-60"
+                >
+                  <span>{prompt}</span>
+                  <PencilLine className="mt-1 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" aria-hidden />
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {children ? <div className="mt-10 space-y-10">{children}</div> : null}
 
         {threads.length ? (
-          <div className="mt-8">
-            <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{regionalText("Recent conversations")}</h2>
-            <ul className="divide-y rounded-xl border bg-card/80 backdrop-blur">
-              {threads.slice(0, 4).map((thread) => (
-                <li key={thread.id}>
-                  <button
-                    type="button"
-                    onClick={() => onOpenThread(thread.id)}
-                    className="flex w-full min-w-0 items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
-                  >
-                    <MessageSquareText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-                    <span className="min-w-0 flex-1 truncate">{thread.title}</span>
-                    {thread.updatedAt ? (
-                      <span className="shrink-0 text-xs text-muted-foreground">
-                        {formatRelativeTime(thread.updatedAt)}
-                      </span>
-                    ) : null}
-                  </button>
-                </li>
-              ))}
-            </ul>
+          <div className="mt-6">
+            <button
+              type="button"
+              aria-expanded={showChats}
+              onClick={() => setShowChats((open) => !open)}
+              className="-mx-2 inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-base font-medium text-primary transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              <ChevronDown className={cn("size-5 transition-transform duration-200", showChats && "rotate-180")} aria-hidden />
+              {regionalText(showChats ? "Hide earlier chats" : "Go back to an earlier chat")}
+            </button>
+            {showChats ? (
+              <ul className="mt-1 divide-y border-y">
+                {threads.slice(0, 5).map((thread) => (
+                  <li key={thread.id}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenThread(thread.id)}
+                      className="flex min-h-14 w-full min-w-0 items-center gap-3 rounded-md py-2 text-left text-base transition-colors hover:text-primary focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    >
+                      <span className="min-w-0 flex-1 truncate">{thread.title}</span>
+                      {thread.updatedAt ? (
+                        <span className="shrink-0 text-sm text-muted-foreground">
+                          {formatRelativeTime(thread.updatedAt, new Date(), locale)}
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         ) : null}
       </div>

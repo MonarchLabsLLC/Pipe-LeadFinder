@@ -121,12 +121,12 @@ export function LeadSourcesButton() {
         <Button
           variant="outline"
           size="sm"
-          className="h-8 gap-1.5 px-2.5 text-xs font-medium"
+          className="h-8 gap-1.5 px-2.5 text-xs font-medium max-[374px]:hidden"
           aria-label={`Lead sources: ${data.label}`}
         >
           <Database aria-hidden className="size-3.5" />
-          <span className="hidden md:inline">{regionalText("Lead sources")}</span>
-          <span className="text-muted-foreground">{data.label}</span>
+          <span className="hidden lg:inline">{regionalText("Lead sources")}</span>
+          <span className="hidden text-muted-foreground 2xl:inline">{data.label}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent

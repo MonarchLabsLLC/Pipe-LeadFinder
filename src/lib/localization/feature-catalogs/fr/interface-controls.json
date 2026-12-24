@@ -1,17 +1,7 @@
 {
   "Select actions to perform on search results.": "Sélectionnez les actions à effectuer sur les résultats de recherche.",
   ". With the sidebar collapsed to icons, point at your avatar to see the balance. On a phone the balance also shows as a small chip in the header; tap it to open the menu.": ". Lorsque la barre latérale s'est effondrée sur des icônes, pointez à votre avatar pour voir le solde. Sur un téléphone, le solde apparaît aussi comme une petite puce dans l'en-tête; appuyez dessus pour ouvrir le menu.",
-  ". Change any field first — we only fill in what you actually said.": ". Changez d'abord n'importe quel champ — nous ne faisons que remplir ce que vous avez dit.",
-  ". When you run the search we create a list named from your criteria and the date, like \"Dentist – Tampa, FL – Sep 24\". You can still pick one of your existing lists of the same search type, or choose": ". Lorsque vous lancez la recherche, nous créons une liste nommée à partir de vos critères et de la date, comme \"Dentist – Tampa, FL – Sep 24\". Vous pouvez toujours choisir une de vos listes existantes du même type de recherche, ou choisir",
-  ") or pick one of five search cards. Click a card to select it — you'll see a checkmark appear — then fill in the form that appears below and click": ") ou choisissez une des cinq cartes de recherche. Cliquez sur une carte pour la sélectionner — vous verrez apparaître un coche — puis remplissez le formulaire qui apparaît ci-dessous et cliquez sur",
   ". By default we create a new list named after your search, or you can pick an existing one. This lets you keep different campaigns organized in separate lists. Your credit balance is checked before every search — if it's negative, the search won't run until you add more credits.": ". Par défaut, nous créons une nouvelle liste nommée après votre recherche, ou vous pouvez en choisir une existante. Cela vous permet de garder différentes campagnes organisées dans des listes séparées. Votre solde de crédit est vérifié avant chaque recherche — si elle est négative, la recherche ne s'exécutera pas avant d'ajouter plus de crédits.",
-  "Select People Search": "Sélectionne les personnes Recherche",
-  "field. After you type 3 or more characters, a dropdown will appear with matching locations—select one from the list to make sure the spelling is exactly right. This matters: LinkedIn search is location-sensitive.": "champ. Après avoir tapé 3 ou plus de caractères, une liste déroulante apparaîtra avec les emplacements correspondants – sélectionnez-en un dans la liste pour vous assurer que l'orthographe est exacte. LinkedIn recherche est location-sensitive.",
-  ". Then click": ". Cliquez ensuite sur",
-  ". When the search completes, open the list to review the results.": ". Lorsque la recherche est terminée, ouvrez la liste pour examiner les résultats.",
-  "Select Local Search": "Sélectionnez Recherche locale",
-  "Select or create a list, then click": "Sélectionnez ou créez une liste, puis cliquez sur",
-  "Select Domain Search": "Sélectionner le domaine Recherche",
   "Select Platform": "Sélectionner la plate-forme",
   ". Each has platform-specific filters.": ". Chacun a des filtres platform-specific.",
   ". You'll see a grid of list cards — each one represents a set of leads from one or more searches.": ". Vous verrez une grille de cartes de liste — chacune représente un ensemble de prospects d'une ou plusieurs recherches.",
@@ -25,6 +15,5 @@
   ". It walks you through installing Superpowers and connecting your ClickCampaigns account. No API key is needed.": ". Il vous permet d'installer Superpowers et de connecter votre compte ClickCampaigns. Aucune clé API n'est nécessaire.",
   "Select a template...": "Sélectionnez un modèle...",
   "% engagement": "% d'engagement",
-  "Select all": "Tout sélectionner",
-  "Select limit": "Choisir une limite"
+  "Select all": "Tout sélectionner"
 }

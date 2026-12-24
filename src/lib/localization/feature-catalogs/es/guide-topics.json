@@ -156,7 +156,6 @@
   "Out of credits. Searches and enrichment pause until you top up.": "Las búsquedas y el enriquecimiento se detienen hasta recargar.",
   "Search Types": "Tipos de búsqueda",
   "Talk to the agent": "Habla con el agente.",
-  "Describe & Examples": "Describir & ejemplos",
   "Company & Domain": "& Dominio de la empresa",
   "Influencer": "Influencer",
   "Find specific professionals on LinkedIn by role, industry, location, and 15+ advanced filters. Best when you know exactly who you're targeting (e.g., \"Marketing Directors at SaaS companies in Austin\").": "Encuentre profesionales específicos en LinkedIn por función, industria, ubicación y filtros avanzados 15+. Lo mejor cuando sepa exactamente a quién se dirige (por ejemplo, \"Directores de marketing en empresas SaaS en Austin\").",
@@ -302,5 +301,8 @@
   "Not yet. Email found means we found an address; Possible email means it was guessed from the company website or found by treg's email providers. Treat both as unverified.": "Todavía no. «Correo electrónico encontrado» significa que hallamos una dirección; «Posible correo electrónico» significa que se dedujo del sitio web de la empresa o que la encontraron los proveedores de correo de treg. Considere ambas como no verificadas.",
   "treg: person, email or phone": "treg: persona, correo o teléfono",
   "varies": "variable",
-  "Depends on the provider, charged only when found": "Depende del proveedor; se cobra solo si se encuentra"
+  "Depends on the provider, charged only when found": "Depende del proveedor; se cobra solo si se encuentra",
+  "A simpler New Search page": "Una página de nueva búsqueda más sencilla",
+  "New Search now shows one thing at a time. Say who you want in your own words, or fill in a short form with one or two plain questions. You see the most it can cost before you start, and \"Search again\" opens the filled-in form instead of running straight away.": "Nueva búsqueda ahora muestra una sola cosa a la vez. Diga a quién busca con sus palabras o rellene un formulario corto con una o dos preguntas sencillas. Ve el coste máximo antes de empezar, y «Buscar de nuevo» abre el formulario relleno en lugar de ejecutarse de inmediato.",
+  "Describe or fill in a form": "Describir o rellenar un formulario"
 }

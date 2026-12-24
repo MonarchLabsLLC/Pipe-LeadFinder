@@ -117,6 +117,9 @@ for "nothing happens before approval".
   Max (`PROMAX_REQUIRED`) → "Describe who you want" plus the upsell (links to
   `NEXT_PUBLIC_PROMAX_UPGRADE_URL`, default `https://scale.gg/pricing/`);
   agent off → "Describe who you want" only.
+  The page shows one view at a time (`?form=` in the URL): the short forms take
+  the chat's place, the chat stays mounted behind them, and nothing sits under
+  an open conversation.
 - `src/components/focused-agent/agent-panel.tsx` — the header **Agent**
   button and the docked panel. On ≥1024px `html.lf-agent-dock-open` pushes
   the page (`--lf-agent-dock-width` in `globals.css`); on phones it is

@@ -83,7 +83,7 @@ export function ListSelector({ value, onChange, searchType, autoName }: ListSele
         value={isCreating ? CREATE_NEW_VALUE : value || ""}
         onValueChange={handleSelectChange}
       >
-        <SelectTrigger className="w-full">
+        <SelectTrigger className="w-full text-base data-[size=default]:h-12">
           <SelectValue placeholder={listsLoading ? regionalText("Loading lists...") : "Select a list"} />
         </SelectTrigger>
         <SelectContent>

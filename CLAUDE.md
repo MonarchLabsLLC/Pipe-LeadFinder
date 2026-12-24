@@ -63,7 +63,7 @@ Session is available via:
 
 All authenticated pages live under the `(dashboard)` route group, which wraps content in `AppSidebar` + `Topbar` layout:
 
-- `/lead-search/new-search` — search form (People, Local, Company, Domain, Influencer)
+- `/lead-search/new-search` — one view at a time: the chat (or describe box), or with `?form=choose|people|local|company|domain|influencer` a short form in its place (`search-form-parts.tsx` holds the shared form shell)
 - `/lead-search/saved-lists` — list management with leads table
 - `/lead-search/custom-labels` — label CRUD for lead organization
 - `/ai/ai-assistant` — per-lead AI actions (DM, summary, subject lines, etc.)

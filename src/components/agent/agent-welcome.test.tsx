@@ -9,7 +9,10 @@ import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { AGENT_CATEGORIES, AgentWelcome } from "./agent-welcome"
 
-vi.mock("@/lib/localization/account-provider", () => ({ useFeatureCopy: () => (text: string) => text }))
+vi.mock("@/lib/localization/account-provider", () => ({
+  useFeatureCopy: () => (text: string) => text,
+  useFormattingLocale: () => "en",
+}))
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -32,8 +35,15 @@ afterEach(() => {
   host.remove()
 })
 
-it("puts a default example in the box and sends nothing until send is pressed", async () => {
-  const example = "Marketing directors at SaaS companies in Texas"
+it("shows no examples until a starting point is picked", () => {
+  for (const category of AGENT_CATEGORIES)
+    for (const prompt of category.prompts) expect(host.textContent).not.toContain(prompt)
+})
+
+it("puts an example in the box and sends nothing until send is pressed", async () => {
+  const [category] = AGENT_CATEGORIES
+  const example = category.prompts[0]
+  act(() => button(category.label).click())
   act(() => button(example).click())
   expect(box().value).toBe(example)
   expect(onSend).not.toHaveBeenCalled()
