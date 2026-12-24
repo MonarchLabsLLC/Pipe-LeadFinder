@@ -78,6 +78,8 @@ components:
 
 # PipeLeads Suite Design System
 
+> For signed-in light dashboards, the [Scale SaaS Editorial standard](https://github.com/MonarchLabsLLC/ScalePlus-gg-app-Nextjs/blob/main/docs/scale-saas/SCALE-SAAS-DESIGN.md) takes precedence. The app uses the pinned CSS variables in [scale-saas-tokens.css](src/app/scale-saas-tokens.css). Preserve the dark theme, status colors and product artwork below.
+
 This file is the design system for every app in the PipeLeads family and its
 sister apps. The tokens in the front matter above are for tools, as hex. The
 source of truth is PipeLeads Suite's `src/app/globals.css`, in OKLCH, and the
