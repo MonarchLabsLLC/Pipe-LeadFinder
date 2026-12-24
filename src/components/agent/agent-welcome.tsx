@@ -163,8 +163,8 @@ export function AgentWelcome({
                 className={cn(
                   "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-base font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
                   on
-                    ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                    : "bg-card text-foreground hover:border-primary/40 hover:bg-accent"
+                    ? "border-foreground bg-foreground text-background shadow-sm"
+                    : "bg-card text-foreground hover:border-foreground/40 hover:bg-accent"
                 )}
               >
                 <c.icon className="size-4" aria-hidden />

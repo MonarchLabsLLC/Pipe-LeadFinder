@@ -154,7 +154,7 @@ function MessageBubble({
     return (
       <div className="flex flex-col items-end gap-1.5 animate-in fade-in-0 slide-in-from-bottom-1">
         <SentAttachments files={message.metadata?.attachments ?? []} className="max-w-[85%] justify-end" />
-        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm break-words whitespace-pre-wrap text-primary-foreground shadow-sm">
+        <p className="max-w-[85%] rounded-2xl rounded-br-md bg-[var(--ss-navy)] px-4 py-2.5 text-sm break-words whitespace-pre-wrap text-white shadow-sm">
           {message.content}
         </p>
       </div>

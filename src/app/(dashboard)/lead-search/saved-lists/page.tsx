@@ -334,7 +334,7 @@ export default function SavedListsPage() {
               </Select>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter data-editorial-actions="">
             <Button variant="outline" onClick={() => setCreateOpen(false)}>{regionalText("Cancel")}</Button>
             <Button
               onClick={handleCreate}
@@ -361,7 +361,7 @@ export default function SavedListsPage() {
               onKeyDown={(e) => e.key === "Enter" && handleRename()}
             />
           </div>
-          <DialogFooter>
+          <DialogFooter data-editorial-actions="">
             <Button variant="outline" onClick={() => setRenameOpen(false)}>{regionalText("Cancel")}</Button>
             <Button
               onClick={handleRename}
