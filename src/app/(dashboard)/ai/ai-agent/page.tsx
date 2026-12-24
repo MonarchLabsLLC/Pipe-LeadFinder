@@ -308,7 +308,7 @@ export default function AiAgentPage() {
               <Label htmlFor="agent-autosave" className="cursor-pointer font-normal">{regionalText("Auto-save changes")}</Label>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter data-editorial-actions="">
             <Button variant="outline" onClick={() => setCreateOpen(false)}>{regionalText("Cancel")}</Button>
             <Button
               onClick={handleCreate}

@@ -408,13 +408,15 @@
   font-weight: 650;
 }
 
-[data-slot="sidebar-wrapper"]:not(.dark, .dark *) :where(button, a).bg-primary:not(.react-flow *, .ProseMirror *, [contenteditable="true"] *) {
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) :where(button, a).bg-primary:not(.react-flow *, .ProseMirror *, [contenteditable="true"] *),
+[data-editorial-actions]:not(.dark, .dark *) > button.bg-primary[data-variant="default"] {
   background-color: var(--ss-ink);
   color: var(--ss-card);
   border-radius: var(--ss-pill);
 }
 
-[data-slot="sidebar-wrapper"]:not(.dark, .dark *) :where(button, a).bg-primary:not(:disabled):hover:not(.react-flow *, .ProseMirror *, [contenteditable="true"] *) {
+[data-slot="sidebar-wrapper"]:not(.dark, .dark *) :where(button, a).bg-primary:not(:disabled):hover:not(.react-flow *, .ProseMirror *, [contenteditable="true"] *),
+[data-editorial-actions]:not(.dark, .dark *) > button.bg-primary[data-variant="default"]:not(:disabled):hover {
   background-color: #292929;
 }
 
