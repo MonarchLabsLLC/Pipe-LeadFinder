@@ -725,7 +725,7 @@ export default function TutorialsPage() {
                     <strong>{regionalText("Find people")}</strong>, <strong>{regionalText("Find local businesses")}</strong>,{" "}
                     <strong>{regionalText("Find companies")}</strong>{" "}{regionalText("or")}{" "}<strong>{regionalText("Find creators")}</strong>{" "}{regionalText("first. The same conversation opens from")}{" "}<strong>{regionalText("Agent")}</strong>{" "}{regionalText("in the header on any page.")}</p>
                   <div className="space-y-4">
-                    <Step number={1} title={regionalText("Describe who you want")}>{regionalText("For example \"dentists in Tampa, I need their emails\" or \"HR managers in Chicago, 10 results\".")}</Step>
+                    <Step number={1} title={regionalText("Describe who you want")}>{regionalText("For example \"dentists in Tampa, I need their emails\" or \"HR managers in Chicago, 10 results\".")}{" "}{regionalText("Tap an example to put it in the box, then change it to fit your business. Nothing is sent until you press send.")}</Step>
                     <Step number={2} title={regionalText("Answer a quick question or two")}>{regionalText("If something is missing — the city, how many results, which list — the agent asks with tap-to-answer buttons. Tap one, or choose")}{" "}
                       <strong>{regionalText("Something else")}</strong>{" "}{regionalText("and type your own answer.")}</Step>
                     <Step number={3} title={regionalText("Review the approval card")}>{regionalText("The card shows the search type, the criteria, the most it can cost and the list it saves to (a new list is marked")}{" "}<strong>{regionalText("New")}</strong>{regionalText("). Press")}{" "}
