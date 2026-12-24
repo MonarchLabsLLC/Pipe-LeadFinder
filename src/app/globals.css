@@ -453,3 +453,31 @@
   font-weight: 100 900;
   font-display: swap;
 }
+
+/* Only loading placeholders receive the neutral shimmer. Keep live status dots intact. */
+:is(
+  [data-slot="skeleton"][aria-busy="true"],
+  .bg-muted.animate-pulse,
+  .bg-sidebar-accent.animate-pulse
+) {
+  --loading-base: #e9e9e7;
+  --loading-glint: #f4f4f2;
+  background: var(--loading-base);
+  animation: none;
+
+  &:is(.dark, [data-sidebar], .bg-sidebar, .bg-sidebar-accent), :is(.dark, [data-sidebar], .bg-sidebar, .bg-sidebar-accent) & {
+    --loading-base: #303036;
+    --loading-glint: #3b3b42;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    background-image: linear-gradient(100deg, transparent 36%, var(--loading-glint) 50%, transparent 64%);
+    background-size: 230% 100%;
+    animation: scale-loading-shimmer 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes scale-loading-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
