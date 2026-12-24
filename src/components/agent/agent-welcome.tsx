@@ -113,7 +113,7 @@ export function AgentWelcome({
   return (
     <section
       aria-labelledby="agent-welcome-title"
-      className="relative isolate -mx-6 -mt-6 overflow-hidden px-4 pt-14 pb-10 sm:px-6 sm:pt-20"
+      className="relative isolate -mx-3 -mt-3 sm:-mx-4 sm:-mt-4 md:-mx-6 md:-mt-6 overflow-hidden px-4 pt-14 pb-10 sm:px-6 sm:pt-20"
     >
       <div
         aria-hidden
