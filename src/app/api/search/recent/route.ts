@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { resolveWorkspaceScope } from "@/lib/scale-workspace/guest"
 import { prisma } from "@/lib/prisma"
+import { reconcileQuietly } from "@/lib/jobs/reconcile"
 
 const RECENT_SEARCH_LIMIT = 6
 
@@ -19,6 +20,8 @@ export async function GET() {
     path: "/api/search/recent",
   })
   if (!scope.ok) return scope.response
+
+  await reconcileQuietly({ userId: scope.tenantUserId, limit: 50 })
 
   const searches = await prisma.searchHistory.findMany({
     where: { userId: scope.tenantUserId, list: { status: "ACTIVE" } },

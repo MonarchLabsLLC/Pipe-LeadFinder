@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { resolveWorkspaceScope } from "@/lib/scale-workspace/guest"
 import { prisma } from "@/lib/prisma"
+import { reconcileQuietly } from "@/lib/jobs/reconcile"
 
 export async function GET(
   req: NextRequest,
@@ -20,6 +21,8 @@ export async function GET(
   }
 
   const { id: listId } = await params
+
+  await reconcileQuietly({ userId: scope.tenantUserId, limit: 50 })
 
   const history = await prisma.searchHistory.findMany({
     where: { listId, userId: scope.tenantUserId },

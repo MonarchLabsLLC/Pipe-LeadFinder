@@ -1,6 +1,6 @@
 import { PgBoss } from "pg-boss"
 import { getDatabaseConfig, getSslConfig } from "@/lib/prisma"
-import { JOB_QUEUES } from "@/lib/jobs/constants"
+import { JOB_BOSS_SCHEMA, JOB_QUEUES } from "@/lib/jobs/constants"
 
 type JobGlobal = typeof globalThis & {
   pipeLeadsBoss?: PgBoss
@@ -14,7 +14,7 @@ function createBoss() {
   const boss = new PgBoss({
     connectionString,
     ssl: getSslConfig(),
-    schema: "pgboss_pipeleads",
+    schema: JOB_BOSS_SCHEMA,
     application_name: "pipeleads-jobs",
     max: 5,
     persistWarnings: true,
