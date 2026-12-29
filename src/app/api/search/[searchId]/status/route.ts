@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
 import { resolveWorkspaceScope } from "@/lib/scale-workspace/guest"
 import { prisma } from "@/lib/prisma"
+import { reconcileQuietly } from "@/lib/jobs/reconcile"
 
 export async function GET(
   req: NextRequest,
@@ -21,9 +22,17 @@ export async function GET(
 
   const { searchId } = await params
 
-  const search = await prisma.searchHistory.findUnique({
+  let search = await prisma.searchHistory.findUnique({
     where: { id: searchId },
   })
+
+  if (search && search.userId === scope.tenantUserId && (search.status === "PENDING" || search.status === "RUNNING")) {
+    const job = await prisma.jobRun.findUnique({ where: { searchId }, select: { id: true } })
+    if (job) {
+      const { closed } = await reconcileQuietly({ userId: scope.tenantUserId, jobRunIds: [job.id] })
+      if (closed) search = await prisma.searchHistory.findUnique({ where: { id: searchId } })
+    }
+  }
 
   if (!search) {
     return NextResponse.json({ error: "Search not found" }, { status: 404 })

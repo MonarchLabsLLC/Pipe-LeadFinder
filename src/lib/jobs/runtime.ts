@@ -12,6 +12,8 @@ export async function startJobRuntime() {
   const boss = await getJobBoss()
   const { registerJobWorkers } = await import("@/services/job-workers")
   await registerJobWorkers(boss)
+  const { startStuckJobSweeper } = await import("@/lib/jobs/reconcile")
+  startStuckJobSweeper()
   runtimeGlobal.pipeLeadsWorkersStarted = true
 
   if (!runtimeGlobal.pipeLeadsSignalsRegistered) {

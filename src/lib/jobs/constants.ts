@@ -9,6 +9,8 @@ export const JOB_QUEUES = {
   INTEGRATION_DELIVERY: "pipeleads-integration-delivery",
 } as const satisfies Record<JobKind, string>
 
+export const JOB_BOSS_SCHEMA = "pgboss_pipeleads"
+
 export type JobQueueName = (typeof JOB_QUEUES)[JobKind]
 
 export const JOB_RETENTION_SECONDS = 90 * 24 * 60 * 60
